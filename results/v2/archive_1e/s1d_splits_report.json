@@ -1,0 +1,262 @@
+{
+ "taus": {
+  "0.4": {
+   "n_components": 128,
+   "largest": 4777,
+   "largest_pct": 96.25226677412856,
+   "singleton_pct": 1.7328228893814226,
+   "examples": [
+    {
+     "size": 2,
+     "names": [
+      "ethyl beta-d-glucopyranoside",
+      "4-(2-propenyl)phenyl-beta-d-glucopyranoside"
+     ]
+    },
+    {
+     "size": 2,
+     "names": [
+      "2,2,6,7-tetramethylbicyclo[4.3.0]nona-1(9),4-dien-8-one",
+      "2,2,6,7-tetramethylbicyclo-[4.3.0]nona-4,9(1)-dien-8-ol"
+     ]
+    },
+    {
+     "size": 2,
+     "names": [
+      "fema 4394",
+      "fema 4395"
+     ]
+    },
+    {
+     "size": 4,
+     "names": [
+      "2-methyl-5,7-dihydrofuro[3,4-d]pyrimidine",
+      "2-methyl-5,7-dihydrothieno[3,4-d]pyrimidine",
+      "2,7-dimethyl-5,7-dihydrofuro[3,4-d]pyrimidine",
+      "2,5,7-trimethyl-5,7-dihydrofuro[3,4-d]pyrimidine"
+     ]
+    },
+    {
+     "size": 2,
+     "names": [
+      "(1,1'-bicyclohexyl)-4-one",
+      "[1,1'-bicyclopentyl]-2-yl 2-butenoate"
+     ]
+    }
+   ]
+  },
+  "0.5": {
+   "n_components": 372,
+   "largest": 4399,
+   "largest_pct": 88.63590570219625,
+   "singleton_pct": 5.480556115252871,
+   "examples": [
+    {
+     "size": 2,
+     "names": [
+      "rhubafuran",
+      "rhubofix"
+     ]
+    },
+    {
+     "size": 4399,
+     "names": [
+      "ethyl 2-(methyldithio)propionate",
+      "4-hydroxy-2,5-dimethylthiophen-3(2h)-one",
+      "1,1-dimethyl-2-phenylethyl isobutyrate",
+      "4-hydroxy-3,5-dimethoxybenzyl alcohol",
+      "3,7-dimethyloctan-3-ol",
+      "ethyl salicylate"
+     ]
+    },
+    {
+     "size": 2,
+     "names": [
+      "dl-methionine",
+      "dl-threonine"
+     ]
+    },
+    {
+     "size": 2,
+     "names": [
+      "chromia",
+      "chromium(iii) picolinate"
+     ]
+    },
+    {
+     "size": 2,
+     "names": [
+      "ethanone, 1-(2,3,4,7,8,8a-hexahydro-3,6,8,8-tetramethyl-1h-3a,7-methanoazulen-5-yl)-",
+      "1h-3a,7-methanoazulen-5(4h)-one, hexahydro-3,6,8,8-tetramethyl-"
+     ]
+    }
+   ]
+  },
+  "0.6": {
+   "n_components": 951,
+   "largest": 3412,
+   "largest_pct": 68.74874068103969,
+   "singleton_pct": 14.728994559742091,
+   "examples": [
+    {
+     "size": 22,
+     "names": [
+      "4,7-methano-1h-indenemethanol, octahydro-, acetate",
+      "4,7-methano-1h-indenecarboxaldehyde, octahydro-",
+      "4,7-methano-1h-indenemethanol, octahydro-",
+      "3a,4,5,6,7,7a-hexahydromethoxydimethyl-4,7-methano-1h-indene",
+      "4,7-methano-1h-inden-5-ol, octahydro-, 5-acetate",
+      "3a,4,5,6,7,7a-hexahydro-4,7-methano-1h-inden-5-yl isobutyrate"
+     ]
+    },
+    {
+     "size": 3,
+     "names": [
+      "1-(2-hydroxyphenyl)-3-(4-pyridinyl)-1-propanone",
+      "1-(2-hydroxy-4-(2-methylpropoxy)phenyl)-3-(2-pyridinyl)-1-propanone",
+      "1-(2-hydroxy-4-methoxyphenyl)-3-(2-pyridinyl)-1-propanone"
+     ]
+    },
+    {
+     "size": 2,
+     "names": [
+      "4-cyclopentylpentanenitrile",
+      "3-methyl-5-phenylpentanenitrile"
+     ]
+    },
+    {
+     "size": 2,
+     "names": [
+      "calcium 5-((s)-1,2-dihydroxyethyl)-3-hydroxy-4-oxo-4,5-dihydrofuran-2-olate",
+      "calcium;2-[(1s)-1,2-dihydroxyethyl]-3-hydroxy-5-oxo-2h-furan-4-olate;hydrate"
+     ]
+    },
+    {
+     "size": 3,
+     "names": [
+      "3,5-dimethyl-4,5,6,7-tetrahydrobenzofuran",
+      "(+)-menthofuran",
+      "(+)-menthone"
+     ]
+    }
+   ]
+  },
+  "0.7": {
+   "n_components": 1669,
+   "largest": 1920,
+   "largest_pct": 38.686278460608506,
+   "singleton_pct": 25.649808583518034,
+   "examples": [
+    {
+     "size": 3,
+     "names": [
+      "5-methyl-2-(methylthiomethyl)-2-hexenal",
+      "4-methyl-2-(methylthiomethyl)-2-hexenal",
+      "4-methyl-2-(methylthiomethyl)-2-pentenal"
+     ]
+    },
+    {
+     "size": 2,
+     "names": [
+      "6-heptyl-5,6-dihydro-2h-pyran-2-one",
+      "massoia lactone"
+     ]
+    },
+    {
+     "size": 3,
+     "names": [
+      "zingerone",
+      "sodium ferulate",
+      "dehydrozingerone"
+     ]
+    },
+    {
+     "size": 2,
+     "names": [
+      "(2s,5s)-2,4,5-trimethyl-2,5-dihydro-1,3-oxazol-3-ium",
+      "(2r,5s)-2,4,5-trimethyl-2,5-dihydro-1,3-oxazole"
+     ]
+    },
+    {
+     "size": 3,
+     "names": [
+      "(+)-menthone",
+      "3,5-dimethyl-4,5,6,7-tetrahydrobenzofuran",
+      "(+)-menthofuran"
+     ]
+    }
+   ]
+  }
+ },
+ "rule": "lowest tau with largest component <= 10% of molecules (<= 496); else 0.7",
+ "chosen_tau": 0.7,
+ "qualifying_taus": [],
+ "seeds": {
+  "namefam_s0": {
+   "n_test": 993,
+   "n_train": 3970,
+   "frac_test_tanimoto_ge_0p7": 0.0,
+   "frac_test_namecos_ge_tau": 0.0,
+   "max_tanimoto_test_to_train": 0.696969696969697,
+   "max_namecos_test_to_train": 0.6994863956446753,
+   "median_max_namecos": 0.5662081579063564,
+   "median_max_namecos_struct_same_seed": 0.7014543362108461,
+   "n_test_struct_named": 995,
+   "frac_common_test": 0.27391742195367574,
+   "frac_common_train": 0.2518891687657431
+  },
+  "namefam_s1": {
+   "n_test": 993,
+   "n_train": 3970,
+   "frac_test_tanimoto_ge_0p7": 0.0,
+   "frac_test_namecos_ge_tau": 0.0,
+   "max_tanimoto_test_to_train": 0.696969696969697,
+   "max_namecos_test_to_train": 0.6998303809302803,
+   "median_max_namecos": 0.5598811076172971,
+   "median_max_namecos_struct_same_seed": 0.7149793504967015,
+   "n_test_struct_named": 999,
+   "frac_common_test": 0.2628398791540785,
+   "frac_common_train": 0.25465994962216626
+  },
+  "namefam_s2": {
+   "n_test": 993,
+   "n_train": 3970,
+   "frac_test_tanimoto_ge_0p7": 0.0,
+   "frac_test_namecos_ge_tau": 0.0,
+   "max_tanimoto_test_to_train": 0.696969696969697,
+   "max_namecos_test_to_train": 0.6998553850889887,
+   "median_max_namecos": 0.5672263683921102,
+   "median_max_namecos_struct_same_seed": 0.7137220896938382,
+   "n_test_struct_named": 993,
+   "frac_common_test": 0.2719033232628399,
+   "frac_common_train": 0.25239294710327453
+  },
+  "namefam_s3": {
+   "n_test": 993,
+   "n_train": 3970,
+   "frac_test_tanimoto_ge_0p7": 0.0,
+   "frac_test_namecos_ge_tau": 0.0,
+   "max_tanimoto_test_to_train": 0.696969696969697,
+   "max_namecos_test_to_train": 0.6998553850889887,
+   "median_max_namecos": 0.5707220655779145,
+   "median_max_namecos_struct_same_seed": 0.7262274371703346,
+   "n_test_struct_named": 994,
+   "frac_common_test": 0.2598187311178248,
+   "frac_common_train": 0.2554156171284635
+  },
+  "namefam_s4": {
+   "n_test": 993,
+   "n_train": 3970,
+   "frac_test_tanimoto_ge_0p7": 0.0,
+   "frac_test_namecos_ge_tau": 0.0,
+   "max_tanimoto_test_to_train": 0.696969696969697,
+   "max_namecos_test_to_train": 0.6998303809302803,
+   "median_max_namecos": 0.571848789460388,
+   "median_max_namecos_struct_same_seed": 0.713995550081794,
+   "n_test_struct_named": 989,
+   "frac_common_test": 0.30614300100704933,
+   "frac_common_train": 0.24382871536523928
+  }
+ },
+ "runtime_s": 4.175527095794678
+}

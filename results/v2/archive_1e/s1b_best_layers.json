@@ -1,0 +1,62 @@
+{
+ "base_A": {
+  "wproc_pom": 8,
+  "wproc_iso": 11,
+  "procrustes_pom": 9,
+  "procrustes_iso": 12
+ },
+ "base_B": {
+  "wproc_pom": 22,
+  "wproc_iso": 16,
+  "procrustes_pom": 9,
+  "procrustes_iso": 22
+ },
+ "base_ID": {
+  "wproc_pom": 2,
+  "wproc_iso": 22,
+  "procrustes_pom": 14,
+  "procrustes_iso": 14
+ },
+ "base_IUPAC": {
+  "wproc_pom": 8,
+  "wproc_iso": 12,
+  "procrustes_pom": 2,
+  "procrustes_iso": 8
+ },
+ "inst_A": {
+  "wproc_pom": 8,
+  "wproc_iso": 9,
+  "procrustes_pom": 11,
+  "procrustes_iso": 8
+ },
+ "inst_IUPAC": {
+  "wproc_pom": 8,
+  "wproc_iso": 11,
+  "procrustes_pom": 2,
+  "procrustes_iso": 9
+ },
+ "rand_A": {
+  "wproc_pom": 1,
+  "wproc_iso": 1,
+  "procrustes_pom": 1,
+  "procrustes_iso": 1
+ },
+ "base_A_mean": {
+  "wproc_pom": 5,
+  "wproc_iso": 8,
+  "procrustes_pom": 6,
+  "procrustes_iso": 6
+ },
+ "inst_A_mean": {
+  "wproc_pom": 6,
+  "wproc_iso": 8,
+  "procrustes_pom": 6,
+  "procrustes_iso": 6
+ },
+ "rand_A_mean": {
+  "wproc_pom": 0,
+  "wproc_iso": 0,
+  "procrustes_pom": 0,
+  "procrustes_iso": 0
+ }
+}
