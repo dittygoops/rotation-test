@@ -64,6 +64,41 @@ def test_leading_stereo():
     assert clean_prompt_name("x, (1s-(1alpha,3aalpha))-") == "x, (1s-(1alpha,3aalpha))-"
 
 
+def test_group_split_stable():
+    from s1d_splits import group_split_stable, group_split
+    rng = np.random.RandomState(0)
+    sizes = []
+    while sum(sizes) < 3100:
+        sizes.append(int(rng.geometric(0.4)))
+    sizes.append(1900)
+    labels = np.repeat(np.arange(len(sizes)), sizes)
+    N = len(labels)
+    assert N >= 5000
+    perm = rng.permutation(N); labels = labels[perm]
+    big = labels == len(sizes) - 1
+    a = group_split_stable(labels, 3, N)
+    assert (a == group_split_stable(labels, 3, N)).all()
+    # every group wholly train or wholly test
+    for g in np.unique(labels):
+        v = a[labels == g]
+        assert v.all() or not v.any()
+    # test fraction and the giant group
+    jac_s, jac_o = [], []
+    small = [g for g in np.unique(labels) if (labels == g).sum() <= 3]
+    g1, g2 = rng.choice(small, 2, replace=False)
+    labels2 = labels.copy(); labels2[labels2 == g2] = g1
+    for s in range(20):
+        t = group_split_stable(labels, s, N)
+        assert 0.19 * N <= t.sum() <= 0.221 * N, (s, t.sum() / N)
+        assert not t[big].any()
+        t2 = group_split_stable(labels2, s, N)
+        jac_s.append((t & t2).sum() / (t | t2).sum())
+        o, o2 = group_split(labels, s, N), group_split(labels2, s, N)
+        jac_o.append((o & o2).sum() / (o | o2).sum())
+    print(f"  stability mean Jaccard stable {np.mean(jac_s):.3f} old group_split {np.mean(jac_o):.3f}")
+    assert np.mean(jac_s) >= 0.9, np.mean(jac_s)
+
+
 if __name__ == "__main__":
     for k, f in list(globals().items()):
         if k.startswith("test_"):

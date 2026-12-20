@@ -29,6 +29,31 @@ def group_split(group_ids, seed, N):
         test[mem] = True; n_test += len(mem)
     return test
 
+def group_split_stable(labels, seed, N):
+    """Stable under small graph edits: each position gets a fixed uniform draw u (depends only on seed, N);
+    a group's priority is min(u[members]); groups are visited in ascending priority with the same greedy fill
+    as group_split (stop at 20% test, skip a group that would exceed 22%)."""
+    TARGET, CAP = 0.20 * N, 0.22 * N
+    labels = np.asarray(labels)
+    u = np.random.RandomState(seed).random_sample(N)
+    uniq, inv = np.unique(labels, return_inverse=True)
+    prio = np.full(len(uniq), np.inf); np.minimum.at(prio, inv, u)
+    size = np.bincount(inv, minlength=len(uniq))
+    test_g = np.zeros(len(uniq), bool); n_test = 0
+    for g in np.argsort(prio, kind="stable"):
+        if n_test >= TARGET: break
+        if n_test + size[g] > CAP: continue
+        test_g[g] = True; n_test += size[g]
+    return test_g[inv]
+
+def name_cos(names):
+    X = TfidfVectorizer(analyzer="char_wb", ngram_range=(1, 4), min_df=2, sublinear_tf=True).fit_transform(names)  # fit on ALL names, l2 norm
+    C = (X @ X.T).toarray(); np.fill_diagonal(C, 0)
+    return C
+
+def jac(a, b):
+    return float((a & b).sum() / (a | b).sum())
+
 def main():
     t0 = time.time()
     m = load_mols().set_index("mol_id")
@@ -39,8 +64,7 @@ def main():
     T = np.stack([np.asarray(DataStructs.BulkTanimotoSimilarity(f, fps)) for f in fps])
     np.fill_diagonal(T, 0)
     names = m.loc[ids, "prompt_name"].tolist()
-    X = TfidfVectorizer(analyzer="char_wb", ngram_range=(1, 4), min_df=2, sublinear_tf=True).fit_transform(names)  # fit on ALL names, l2 norm
-    C = (X @ X.T).toarray(); np.fill_diagonal(C, 0)
+    C = name_cos(names)
     A_struct = T >= 0.7
     rng = np.random.default_rng(0)
     rep = {"taus": {}}
@@ -87,9 +111,49 @@ def main():
             frac_common_test=float((nt[test] == "common").mean()), frac_common_train=float((nt[~test] == "common").mean()))
         assert (mxT >= 0.7).sum() == 0 and (mt >= tau).sum() == 0, f"leak in namefam_s{s}"
         lg.info(f"namefam_s{s}: " + json.dumps(rep["seeds"][f"namefam_s{s}"]))
+    # compare against the stage 1e archive, column by column on the mol_id index
+    old = pd.read_parquet(f"{PROC}/archive_1e/splits_namefam.parquet").set_index("mol_id")
+    for c in sdf.columns:
+        assert sdf[c].equals(old.loc[sdf.index, c]), f"{c} differs from archive_1e"
+    assert list(old.columns) == list(sdf.columns) and len(old) == len(sdf)
     sdf.reset_index().to_parquet(guard_write(OUT), index=False)
     rep["runtime_s"] = time.time() - t0
     json.dump(rep, open(guard_write(f"{RES}/s1d_splits_report.json"), "w"), indent=1)
+
+    # namefam20: 20 seeds, stable split, same graph and same tau
+    rep20 = dict(chosen_tau=tau, same_tau_as_namefam=True, seeds={})
+    assert tau == rep["chosen_tau"]
+    sdf20 = pd.DataFrame(index=pd.Index(m.index.values, name="mol_id"))
+    tests = []
+    for s in range(20):
+        test = group_split_stable(lab, s, N); tests.append(test)
+        col = pd.Series(np.nan, index=m.index, dtype=object)
+        col.loc[ids] = np.where(test, "test", "train")
+        sdf20[f"namefam20_s{s}"] = col.values
+        mt = max_cos(test)
+        mxT = T[np.ix_(np.where(test)[0], np.where(~test)[0])].max(1)
+        rep20["seeds"][f"namefam20_s{s}"] = dict(
+            n_test=int(test.sum()), n_train=int((~test).sum()),
+            max_tanimoto_test_to_train=float(mxT.max()), max_namecos_test_to_train=float(mt.max()),
+            n_leak_tanimoto=int((mxT >= 0.7).sum()), n_leak_namecos=int((mt >= tau).sum()),
+            frac_common_test=float((nt[test] == "common").mean()), frac_common_train=float((nt[~test] == "common").mean()))
+        assert (mxT >= 0.7).sum() == 0 and (mt >= tau).sum() == 0, f"leak in namefam20_s{s}"
+        lg.info(f"namefam20_s{s}: " + json.dumps(rep20["seeds"][f"namefam20_s{s}"]))
+    pj = [jac(tests[i], tests[j]) for i in range(20) for j in range(i + 1, 20)]
+    rep20["mean_pairwise_test_jaccard"] = float(np.mean(pj))
+    # stability check: rebuild the graph with v1 prompt names (structure edges unchanged), same tau and seeds
+    names1 = m.loc[ids, "prompt_name_v1"].tolist()
+    C1 = name_cos(names1)
+    _, lab1 = connected_components(coo_matrix(A_struct | (C1 >= tau)), directed=False)
+    rep20["v1_name_graph_n_components"] = int(lab1.max() + 1); rep20["v2_name_graph_n_components"] = int(lab.max() + 1)
+    js = [jac(tests[s], group_split_stable(lab1, s, N)) for s in range(20)]
+    jo = [jac(group_split(lab, s, N), group_split(lab1, s, N)) for s in range(20)]
+    rep20["stability_v1_vs_v2_names"] = dict(stable_per_seed=js, stable_mean=float(np.mean(js)),
+                                             old_group_split_per_seed=jo, old_group_split_mean=float(np.mean(jo)))
+    lg.info(f"stability v1 vs v2 names: stable mean {np.mean(js):.3f} (min {min(js):.3f}), old mean {np.mean(jo):.3f}; "
+            f"pairwise Jaccard across seeds {np.mean(pj):.3f}")
+    sdf20.reset_index().to_parquet(guard_write(f"{PROC}/splits_namefam20.parquet"), index=False)
+    json.dump(rep20, open(guard_write(f"{RES}/s1d_splits20_report.json"), "w"), indent=1)
     lg.info(f"wrote {OUT}; chosen tau {tau}; {time.time()-t0:.0f}s")
 
 if __name__ == "__main__":
