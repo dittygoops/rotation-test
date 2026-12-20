@@ -206,6 +206,82 @@ def test_paired_delta_reproduces_s1b():
     assert worst < 1e-9, worst
 
 
+def _synth(shift, splits=("x_s1", "x_s2"), n=60, seed=0):
+    """Tiny per-query table (real schema): letters_name and base_A_mean (wproc k=256, layer 3 plus a decoy layer 5),
+    ridge rows for the combination (k=512) and the @named base (k=256), both targets."""
+    import pandas as pd
+    rng = np.random.default_rng(seed)
+    rows = []
+    def add(fs, layer, method, k, tg, sp, mu):
+        r = np.maximum(1, np.round(rng.exponential(mu, n))).astype(float)
+        rows.append(pd.DataFrame(dict(feature_set=fs, run="r", layer=layer, target=tg, split=sp, k=k, method=method,
+                                      mol_id=np.arange(n), name_type=np.where(np.arange(n) % 2 == 0, "common", "systematic"),
+                                      rank=r, top1_id=0, jac_nn=rng.random(n), jac_top5_mean=0.0, max_letters_cos=0.5)))
+    for sp in splits:
+        for tg in ("pom", "iso"):
+            add("letters_name", np.nan, "wproc", 256, tg, sp, 20.0)
+            add("base_A_mean", 3.0, "wproc", 256, tg, sp, 20.0 / shift)
+            add("base_A_mean", 5.0, "wproc", 256, tg, sp, 500.0)       # decoy layer, must not be used
+            add("rand_A_mean", 3.0, "wproc", 256, tg, sp, 20.0)
+            add("letters_name@named", np.nan, "ridge_concat", 256, tg, sp, 20.0)
+            add("letters_name+base_A_mean", np.nan, "ridge_concat", 512, tg, sp, 20.0 / shift)
+            add("letters_name+rand_A_mean", np.nan, "ridge_concat", 512, tg, sp, 20.0)
+    return pd.concat(rows, ignore_index=True)
+
+
+def test_report_smoke():
+    import s1f_report
+    best = {"base_A_mean": {"wproc_pom": 3, "wproc_iso": 3}, "rand_A_mean": {"wproc_pom": 3, "wproc_iso": 3}}
+    tables = {"struct_v2": _synth(4.0, seed=1), "namefam_v2": _synth(4.0, seed=2), "namefam_v1": _synth(1.0, seed=3)}
+    md = s1f_report.build(tables, {k: best for k in tables})
+    for h in ("## 1.", "## 2.", "## 3.", "## 4."):
+        assert h in md, h
+    assert "A better" in md and "no reliable difference" in md
+    assert "n/a" in md                                  # struct_v1, namefam20 etc. are absent
+    assert "\u2014" not in md and "\u2013" not in md      # no dashes
+    # the decoy layer (mean rank ~500) must not leak into the headline: top1 of base_A_mean stays well above that of a decoy
+    assert " CHANGED |" in md and " same |" in md
+    # missing feature set in a table gives n/a, not a crash
+    t2 = {"namefam_v2": _synth(2.0)[lambda d: d.feature_set != "rand_A_mean"]}
+    md2 = s1f_report.build(t2, {"namefam_v2": best})
+    assert "n/a" in md2
+    # mismatched mol_ids is a real data problem and raises
+    bad = _synth(2.0); bad = bad[~((bad.feature_set == "letters_name") & (bad.mol_id == 0))]
+    assert raises(ValueError, s1f_report.build, {"namefam_v2": bad}, {"namefam_v2": best})
+
+
+def test_report_split_facts():
+    import pandas as pd, s1f_report
+    ids = np.arange(10)
+    def sp(cols):
+        return pd.DataFrame({"mol_id": ids, **cols})
+    a = np.array(["test"] * 4 + ["train"] * 6); b = np.array(["test"] * 2 + ["train"] * 2 + ["test"] * 2 + ["train"] * 4)
+    c = np.array([None] * 2 + ["test"] * 3 + ["train"] * 5)
+    facts = s1f_report.split_facts({"struct": sp({"struct_s0": a, "struct_s1": b}),
+                                    "namefam_v1": sp({"namefam_s0": a}), "namefam_v2": sp({"namefam_s0": b}),
+                                    "namefam20": sp({"namefam20_s0": a, "namefam20_s1": b, "namefam20_s2": c})})
+    assert "Jaccard" in facts and "0.333" in facts      # |a&b|=2, |a|b|=6 -> 1/3 (namefam v1 vs v2, seed 0)
+    assert "0.500" in facts                             # struct_s1 test overlap with s0 test: 2 of 4 = 0.5 (of b's test 4)
+
+
+def test_splitset_selection():
+    import s1d_eval
+    assert sorted(s1d_eval.SPLITSETS) == ["namefam", "namefam20", "namefam_v1"]
+    cases = {"namefam": ("processed_v2/splits_namefam.parquet", [f"namefam_s{i}" for i in range(5)], "results/v2/s1d_perquery.parquet", "data/cache/v2/s1d_parts"),
+             "namefam20": ("processed_v2/splits_namefam20.parquet", [f"namefam20_s{i}" for i in range(20)], "results/v2/s1d20_perquery.parquet", "data/cache/v2/s1d20_parts"),
+             "namefam_v1": ("processed/splits_namefam.parquet", [f"namefam_v1_s{i}" for i in range(5)], "results/v2/s1d_v1splits_perquery.parquet", "data/cache/v2/s1d_v1splits_parts")}
+    for name, (f, cols, out, parts) in cases.items():
+        s1d_eval.select_splitset(name)
+        assert s1d_eval.SPLITSETS[name][0]().endswith(f), name
+        assert s1d_eval.NF == cols, name
+        assert s1d_eval.OUT == f"{ROOT}/{out}" and s1d_eval.PARTS == f"{ROOT}/{parts}", name
+        for c in cols:
+            assert c in s1d_eval.s1e.splits.columns and s1d_eval.s1e.splits[c].notna().any(), c
+    # v1 and v2 namefam columns coexist unambiguously after the v1 load
+    sp = s1d_eval.s1e.splits
+    assert "namefam_v1_s1" in sp.columns and "namefam_s1" in sp.columns
+
+
 if __name__ == "__main__":
     for k, f in list(globals().items()):
         if k.startswith("test_"):

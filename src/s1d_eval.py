@@ -1,5 +1,5 @@
 """Stage 1d part 2: per-query results on the name-family twin-free splits (namefam_s0..s4).
-Usage: s1d_eval.py --splits namefam_s0,...   (writes per-split parts)   |   s1d_eval.py --assemble
+Usage: s1d_eval.py [--splitset namefam|namefam20|namefam_v1] --splits namefam_s0,...   (writes per-split parts)   |   s1d_eval.py [--splitset ...] --assemble
 Frozen protocol: wproc k=256 at the published struct_s0 best layers (results/s1b_best_layers.json); layers are NOT re-picked.
 The namefam columns are loaded into the in-memory s1_eval.splits only. Everything is restricted to the named molecules."""
 import os, sys, time, argparse
@@ -14,13 +14,28 @@ lg = get_logger("s1d_eval")
 s1b, s1e = pq.s1b, pq.s1e
 from s1_procrustes import procrustes_fit
 
-NF = [f"namefam_s{i}" for i in range(5)]
-nf = pd.read_parquet(pread("splits_namefam.parquet")).set_index("mol_id")
-for c in NF:
-    s1e.splits[c] = nf[c].reindex(s1e.splits.index)      # in memory only (s1b.splits is the same object)
-assert s1b.splits is s1e.splits
-OUT = f"{RES}/s1d_perquery.parquet"
-PARTS = f"{CACHE_V}/s1d_parts"
+# split set -> (split file, source columns, in-memory columns, output table, part directory)
+SPLITSETS = {
+    "namefam": (lambda: pread("splits_namefam.parquet"), [f"namefam_s{i}" for i in range(5)], [f"namefam_s{i}" for i in range(5)],
+                "s1d_perquery.parquet", "s1d_parts"),
+    "namefam20": (lambda: pread("splits_namefam20.parquet"), [f"namefam20_s{i}" for i in range(20)], [f"namefam20_s{i}" for i in range(20)],
+                  "s1d20_perquery.parquet", "s1d20_parts"),
+    # v1 split file (read only). Its columns are also called namefam_s*, so they are renamed in memory to keep the per-query
+    # split column unambiguous next to the v2 namefam splits.
+    "namefam_v1": (lambda: f"{PROC_V1}/splits_namefam.parquet", [f"namefam_s{i}" for i in range(5)], [f"namefam_v1_s{i}" for i in range(5)],
+                   "s1d_v1splits_perquery.parquet", "s1d_v1splits_parts"),
+}
+NF = []; OUT = PARTS = None
+
+def select_splitset(name):
+    """Set the module globals NF/OUT/PARTS for a split set and load its columns into the in-memory s1e.splits table."""
+    global NF, OUT, PARTS
+    getp, src, mem, out, parts = SPLITSETS[name]
+    nf = pd.read_parquet(getp()).set_index("mol_id")
+    for c_src, c in zip(src, mem):
+        s1e.splits[c] = nf[c_src].reindex(s1e.splits.index)      # in memory only (s1b.splits is the same object)
+    assert s1b.splits is s1e.splits
+    NF = list(mem); OUT = f"{RES}/{out}"; PARTS = f"{CACHE_V}/{parts}"
 BEST = pq.BEST
 FSETS = ["rand_A", "rand_A_mean", "base_A", "base_A_mean", "inst_A", "inst_A_mean", "letters_name", "letters_iupac",
          "minilm_name", "base_IUPAC", "chem_fp", "base_ID"]
@@ -67,12 +82,13 @@ def assemble():
     lg.info(f"wrote {OUT}: {len(df)} rows, {df.groupby(['feature_set','layer','target','split','k','method']).ngroups} configs")
 
 def main():
-    ap = argparse.ArgumentParser(); ap.add_argument("--splits", default=",".join(NF)); ap.add_argument("--assemble", action="store_true")
-    a = ap.parse_args(); os.makedirs(PARTS, exist_ok=True)
+    ap = argparse.ArgumentParser(); ap.add_argument("--splits", default=None); ap.add_argument("--assemble", action="store_true")
+    ap.add_argument("--splitset", choices=sorted(SPLITSETS), default="namefam")
+    a = ap.parse_args(); select_splitset(a.splitset); os.makedirs(PARTS, exist_ok=True)
     if a.assemble: assemble(); return
     FSs = restricted_fs()
     s1b.COMBOS = [("letters_name", "base_A_mean"), ("letters_name", "rand_A_mean"), ("chem_fp", "base_A_mean")]
-    for split in a.splits.split(","):
+    for split in (a.splits.split(",") if a.splits else NF):
         t0 = time.time()
         cos, _ = pq.letters_cos(split)
         fr = run_wproc(FSs, split, cos); t1 = time.time()
