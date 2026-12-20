@@ -137,6 +137,11 @@ delta_block(PQ1, PQ2, PRIM, "struct", [("base_A_mean", "letters_name"), ("inst_A
 P("")
 # ---------------- 5. namefam ----------------
 P("## 5. s1d name-family splits (wproc k=256; mean over namefam_s1..s4)\n")
+from s1f_report import _test_sets, _jac
+_t1 = _test_sets(pd.read_parquet(f"{ROOT}/data/processed/splits_namefam.parquet"), "namefam_s")
+_t2 = _test_sets(pd.read_parquet(f"{ROOT}/data/processed_v2/splits_namefam.parquet"), "namefam_s")
+P("The v1 and v2 namefam splits are different splits (v2 is built from the v2 prompt names). Test-set Jaccard v1 vs v2 per seed: " +
+  ", ".join(f"s{i} {_jac(_t1[i], _t2[i]):.3f}" for i in sorted(set(_t1) & set(_t2))) + ".\n")
 P("### 5a. Headline\n")
 HEAD = ["rand_A", "rand_A_mean", "base_A", "base_A_mean", "inst_A", "inst_A_mean", "letters_name", "letters_iupac", "minilm_name", "base_IUPAC", "chem_fp", "base_ID"]
 for tg in ("pom", "iso"):
@@ -171,49 +176,8 @@ for tg in ("pom", "iso"):
 P("")
 
 # ---------------- 6. conclusions ----------------
-P("## 6. Do the four conclusions change?\n")
-P("Rule (fixed here, applied identically to v1 and v2): a contrast is `positive` if its mean over the four primary splits is > 0 and at least 3 of 4 split deltas are > 0, `negative` if the mean is < 0 and at least 3 of 4 are < 0, otherwise `mixed`. "
-  "A conclusion is `CHANGED` if the category differs between v1 and v2. Contrasts are point deltas on the primary metric (pom top1, iso nn_jaccard).\n")
-def cat(x):
-    x = np.asarray(x, float)
-    if np.nanmean(x) > 0 and (x > 0).sum() >= 3: return "positive"
-    if np.nanmean(x) < 0 and (x < 0).sum() >= 3: return "negative"
-    return "mixed"
-CH = []
-def conc(name, x1, x2):
-    c1, c2 = cat(x1), cat(x2)
-    CH.append((name, c1, np.nanmean(x1), c2, np.nanmean(x2), "CHANGED" if c1 != c2 else "unchanged"))
-def pq_delta(df, A, Bn, tg, splits, m, sel=None, k=256, method="wproc", kb=None, mb=None):
-    return np.array([pqm(df, A, tg, s, k, method, sel)[m] - pqm(df, Bn, tg, s, kb or k, mb or method, sel)[m] for s in splits])
-for tg, m in (("pom", "top1"), ("iso", "nn_jaccard")):
-    x1 = np.array([g(C1, "base_A_mean", B1["base_A_mean"][f"wproc_{tg}"], tg, s, 256, "wproc", m) - g(C1, "letters_name", -1, tg, s, 256, "wproc", m) for s in PRIM])
-    x2 = np.array([g(C2, "base_A_mean", B2["base_A_mean"][f"wproc_{tg}"], tg, s, 256, "wproc", m) - g(C2, "letters_name", -1, tg, s, 256, "wproc", m) for s in PRIM])
-    conc(f"1. letters vs base_A_mean overall, struct, {tg} {m} (base_A_mean minus letters_name)", x1, x2)
-for tg, m in (("pom", "top1"), ("pom", "top5"), ("iso", "nn_jaccard")):
-    conc(f"2. common-name edge, struct, {tg} {m} (base_A_mean minus letters_name, common)", pq_delta(PQ1, "base_A_mean", "letters_name", tg, PRIM, m, "common"),
-         pq_delta(PQ2, "base_A_mean", "letters_name", tg, PRIM, m, "common"))
-    conc(f"2. common-name edge, namefam, {tg} {m} (base_A_mean minus letters_name, common)", pq_delta(ND1, "base_A_mean", "letters_name", tg, NF_PRIM, m, "common"),
-         pq_delta(ND2, "base_A_mean", "letters_name", tg, NF_PRIM, m, "common"))
-for m, lab in (("delta_top1", "pom top1"), ("delta_auroc138", "auroc138")):
-    conc(f"3. added value over letters, trained: letters_name+base_A_mean minus letters_name, {lab}", dm(C1, "letters_name+base_A_mean", m), dm(C2, "letters_name+base_A_mean", m))
-    conc(f"3. added value over letters, random control: letters_name+rand_A_mean minus letters_name, {lab}", dm(C1, "letters_name+rand_A_mean", m), dm(C2, "letters_name+rand_A_mean", m))
-    t1 = ab(C1, "letters_name+base_A_mean", "pom" if m == "delta_top1" else "labels", "top1" if m == "delta_top1" else "auroc138", method="ridge_concat" if m == "delta_top1" else "probe_concat") - \
-         ab(C1, "letters_name+rand_A_mean", "pom" if m == "delta_top1" else "labels", "top1" if m == "delta_top1" else "auroc138", method="ridge_concat" if m == "delta_top1" else "probe_concat")
-    t2 = ab(C2, "letters_name+base_A_mean", "pom" if m == "delta_top1" else "labels", "top1" if m == "delta_top1" else "auroc138", method="ridge_concat" if m == "delta_top1" else "probe_concat") - \
-         ab(C2, "letters_name+rand_A_mean", "pom" if m == "delta_top1" else "labels", "top1" if m == "delta_top1" else "auroc138", method="ridge_concat" if m == "delta_top1" else "probe_concat")
-    conc(f"3. trained minus random (letters_name+base_A_mean minus letters_name+rand_A_mean), {lab}", t1, t2)
-for m, lab in (("delta_top1", "pom top1"), ("delta_nn_jaccard", "pom nn_jaccard"), ("delta_auroc138", "auroc138")):
-    conc(f"4. over chem_fp: chem_fp+base_A_mean minus chem_fp, {lab}", dm(C1, "chem_fp+base_A_mean", m), dm(C2, "chem_fp+base_A_mean", m))
-for m in ("top1", "nn_jaccard"):
-    conc(f"3. namefam: letters_name+base_A_mean minus letters_name, pom {m}", pq_delta(ND1, "letters_name+base_A_mean", "letters_name@named", "pom", NF_PRIM, m, k=512, method="ridge_concat", kb=256, mb="ridge_concat"),
-         pq_delta(ND2, "letters_name+base_A_mean", "letters_name@named", "pom", NF_PRIM, m, k=512, method="ridge_concat", kb=256, mb="ridge_concat"))
-    conc(f"4. namefam: chem_fp+base_A_mean minus chem_fp, pom {m}", pq_delta(ND1, "chem_fp+base_A_mean", "chem_fp@named", "pom", NF_PRIM, m, k=512, method="ridge_concat", kb=256, mb="ridge_concat"),
-         pq_delta(ND2, "chem_fp+base_A_mean", "chem_fp@named", "pom", NF_PRIM, m, k=512, method="ridge_concat", kb=256, mb="ridge_concat"))
-P("| conclusion / contrast | v1 category | v1 mean | v2 category | v2 mean | verdict |\n|---|---|---|---|---|---|")
-for r in CH: P(f"| {r[0]} | {r[1]} | {r[2]:+.4f} | {r[3]} | {r[4]:+.4f} | {r[5]} |")
-nch = [r for r in CH if r[5] == "CHANGED"]
-P(f"\n{len(nch)} of {len(CH)} contrasts change category." + (" Changed: " + "; ".join(r[0] for r in nch) + "." if nch else " No conclusion changes category."))
-P("")
+P("## 6. Do the conclusions change?\n")
+P("The conclusion verdicts (v1 vs v2, with the hierarchical paired-bootstrap CI rule) are in `results/v2/s1f_conclusions.md`, section 3. This file no longer applies a sign-count rule.\n")
 
 # ---------------- 7. 5-split means ----------------
 P("## 7. Same headline over all five splits (struct_s0..s4)\n")
@@ -224,4 +188,4 @@ P("## 8. Flagged changes in the tables above (|delta| > 0.01, rank_pct > 0.003)\
 P(f"{len(FLAGS)} flagged cells (struct headline, added value, struct name-type deltas, namefam headline and deltas; the same cells are marked `**` above).\n")
 P("| table | row | metric | v1 | v2 | d |\n|---|---|---|---|---|---|")
 for t, r_, m, a, b in FLAGS: P(f"| {t} | {r_} | {m} | {a:.4f} | {b:.4f} | {b-a:+.4f} |")
-open(f"{R2}/v1_vs_v2.md", "w").write("\n".join(out)); print("wrote", f"{R2}/v1_vs_v2.md", "flags", len(FLAGS), "changed", len(nch), "of", len(CH))
+open(f"{R2}/v1_vs_v2.md", "w").write("\n".join(out)); print("wrote", f"{R2}/v1_vs_v2.md", "flags", len(FLAGS))

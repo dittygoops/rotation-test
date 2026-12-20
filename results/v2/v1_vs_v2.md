@@ -93,24 +93,26 @@ v1 = original run (`results/`, `src_v1/`). v2 = rerun with the review fixes (`re
 
 ## 4. Common vs systematic names, struct splits (s1c per-query; wproc k=256; ranking among all test molecules)
 
-Point deltas (A minus letters_name), mean over struct_s1..s4. Name type is now computed from the prompt name, so the common/systematic subsets themselves changed (13 molecules move from systematic to common).
+Point deltas (A minus letters_name), mean over struct_s1..s4. Name type is now computed from the prompt name, so the common/systematic subsets themselves changed (42 molecules move from systematic to common).
 
 | target | pair | subset | top1 v1 | top1 v2 | d | top5 v1 | top5 v2 | d | nn_jaccard v1 | nn_jaccard v2 | d | rank_pct v1 | rank_pct v2 | d | splits>0 top1 v1 / v2 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | pom | base_A_mean - letters_name | all | 0.000 | 0.001 | +0.001 | -0.032 | -0.034 | -0.002 | -0.001 | -0.002 | -0.001 | 0.004 | 0.003 | -0.000 | 2/4 / 2/4 |
-| pom | base_A_mean - letters_name | common | 0.059 | 0.065 | +0.006 | 0.051 | 0.050 | -0.001 | 0.053 | 0.059 | +0.006 | 0.005 | 0.005 | +0.000 | 4/4 / 4/4 |
-| pom | base_A_mean - letters_name | systematic | -0.020 | -0.021 | -0.001 | -0.061 | -0.064 | -0.003 | -0.020 | -0.023 | -0.003 | 0.003 | 0.003 | -0.000 | 1/4 / 1/4 |
+| pom | base_A_mean - letters_name | common | 0.059 | 0.070 | +0.011** | 0.051 | 0.050 | -0.001 | 0.053 | 0.064 | +0.011** | 0.005 | 0.005 | +0.000 | 4/4 / 4/4 |
+| pom | base_A_mean - letters_name | systematic | -0.020 | -0.024 | -0.004 | -0.061 | -0.065 | -0.004 | -0.020 | -0.025 | -0.005 | 0.003 | 0.003 | -0.000 | 1/4 / 0/4 |
 | pom | inst_A_mean - letters_name | all | 0.009 | 0.010 | +0.001 | -0.028 | -0.026 | +0.002 | 0.005 | 0.006 | +0.001 | 0.004 | 0.004 | +0.000 | 3/4 / 3/4 |
-| pom | inst_A_mean - letters_name | common | 0.071 | 0.075 | +0.004 | 0.046 | 0.050 | +0.004 | 0.058 | 0.060 | +0.003 | 0.005 | 0.005 | -0.000 | 4/4 / 4/4 |
-| pom | inst_A_mean - letters_name | systematic | -0.011 | -0.011 | -0.000 | -0.053 | -0.053 | +0.001 | -0.013 | -0.013 | -0.000 | 0.003 | 0.004 | +0.000 | 1/4 / 1/4 |
+| pom | inst_A_mean - letters_name | common | 0.071 | 0.077 | +0.006 | 0.046 | 0.048 | +0.002 | 0.058 | 0.063 | +0.005 | 0.005 | 0.005 | +0.000 | 4/4 / 4/4 |
+| pom | inst_A_mean - letters_name | systematic | -0.011 | -0.013 | -0.002 | -0.053 | -0.053 | +0.001 | -0.013 | -0.014 | -0.002 | 0.003 | 0.003 | +0.000 | 1/4 / 1/4 |
 | iso | base_A_mean - letters_name | all | -0.001 | -0.003 | -0.002 | -0.012 | -0.015 | -0.003 | -0.008 | -0.009 | -0.001 | 0.007 | 0.007 | -0.000 | 1/4 / 1/4 |
-| iso | base_A_mean - letters_name | common | 0.005 | 0.006 | +0.001 | -0.007 | -0.012 | -0.005 | -0.002 | 0.003 | +0.005 | 0.004 | 0.004 | -0.000 | 3/4 / 3/4 |
-| iso | base_A_mean - letters_name | systematic | -0.004 | -0.006 | -0.002 | -0.014 | -0.016 | -0.002 | -0.010 | -0.014 | -0.003 | 0.008 | 0.008 | -0.000 | 1/4 / 1/4 |
+| iso | base_A_mean - letters_name | common | 0.005 | 0.007 | +0.002 | -0.007 | -0.010 | -0.003 | -0.002 | 0.006 | +0.008 | 0.004 | 0.003 | -0.001 | 3/4 / 3/4 |
+| iso | base_A_mean - letters_name | systematic | -0.004 | -0.006 | -0.003 | -0.014 | -0.017 | -0.003 | -0.010 | -0.015 | -0.005 | 0.008 | 0.008 | +0.000 | 1/4 / 1/4 |
 | iso | inst_A_mean - letters_name | all | -0.005 | -0.001 | +0.004 | -0.016 | -0.014 | +0.002 | -0.016 | -0.007 | +0.009 | 0.015 | 0.007 | -0.007** | 0/4 / 1/4 |
-| iso | inst_A_mean - letters_name | common | 0.001 | 0.008 | +0.007 | -0.013 | -0.009 | +0.004 | -0.012 | 0.004 | +0.016** | 0.011 | 0.006 | -0.005** | 2/4 / 3/4 |
-| iso | inst_A_mean - letters_name | systematic | -0.007 | -0.004 | +0.003 | -0.017 | -0.016 | +0.002 | -0.017 | -0.011 | +0.007 | 0.016 | 0.008 | -0.008** | 0/4 / 1/4 |
+| iso | inst_A_mean - letters_name | common | 0.001 | 0.009 | +0.008 | -0.013 | -0.008 | +0.005 | -0.012 | 0.007 | +0.019** | 0.011 | 0.006 | -0.005** | 2/4 / 3/4 |
+| iso | inst_A_mean - letters_name | systematic | -0.007 | -0.004 | +0.003 | -0.017 | -0.016 | +0.001 | -0.017 | -0.012 | +0.005 | 0.016 | 0.008 | -0.008** | 0/4 / 1/4 |
 
 ## 5. s1d name-family splits (wproc k=256; mean over namefam_s1..s4)
+
+The v1 and v2 namefam splits are different splits (v2 is built from the v2 prompt names). Test-set Jaccard v1 vs v2 per seed: s0 0.493, s1 0.498, s2 0.488, s3 0.524, s4 0.485.
 
 ### 5a. Headline
 
@@ -153,17 +155,17 @@ Point deltas (A minus letters_name), mean over struct_s1..s4. Name type is now c
 | target | pair | subset | top1 v1 | top1 v2 | d | top5 v1 | top5 v2 | d | nn_jaccard v1 | nn_jaccard v2 | d | rank_pct v1 | rank_pct v2 | d | splits>0 top1 v1 / v2 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | pom | base_A_mean - letters_name | all | -0.001 | -0.007 | -0.006 | -0.003 | -0.004 | -0.001 | 0.002 | -0.000 | -0.003 | 0.009 | 0.012 | +0.002 | 2/4 / 1/4 |
-| pom | base_A_mean - letters_name | common | -0.003 | 0.006 | +0.009 | -0.003 | 0.030 | +0.033** | 0.019 | 0.016 | -0.003 | 0.005 | 0.018 | +0.012** | 2/4 / 3/4 |
-| pom | base_A_mean - letters_name | systematic | 0.001 | -0.012 | -0.012** | -0.002 | -0.017 | -0.015** | -0.004 | -0.007 | -0.003 | 0.011 | 0.009 | -0.001 | 2/4 / 1/4 |
+| pom | base_A_mean - letters_name | common | -0.003 | 0.007 | +0.010** | -0.003 | 0.036 | +0.039** | 0.019 | 0.017 | -0.002 | 0.005 | 0.018 | +0.012** | 2/4 / 3/4 |
+| pom | base_A_mean - letters_name | systematic | 0.001 | -0.012 | -0.013** | -0.002 | -0.019 | -0.017** | -0.004 | -0.008 | -0.004 | 0.011 | 0.009 | -0.002 | 2/4 / 1/4 |
 | pom | inst_A_mean - letters_name | all | 0.001 | -0.004 | -0.005 | 0.007 | 0.005 | -0.002 | 0.006 | -0.001 | -0.007 | 0.007 | 0.009 | +0.002 | 2/4 / 2/4 |
-| pom | inst_A_mean - letters_name | common | -0.011 | 0.015 | +0.025** | 0.016 | 0.045 | +0.028** | 0.019 | 0.025 | +0.006 | 0.000 | 0.010 | +0.009** | 1/4 / 3/4 |
-| pom | inst_A_mean - letters_name | systematic | 0.006 | -0.011 | -0.016** | 0.004 | -0.010 | -0.014** | 0.001 | -0.011 | -0.012** | 0.009 | 0.009 | -0.000 | 3/4 / 1/4 |
+| pom | inst_A_mean - letters_name | common | -0.011 | 0.016 | +0.027** | 0.016 | 0.045 | +0.029** | 0.019 | 0.026 | +0.007 | 0.000 | 0.011 | +0.011** | 1/4 / 3/4 |
+| pom | inst_A_mean - letters_name | systematic | 0.006 | -0.012 | -0.017** | 0.004 | -0.011 | -0.015** | 0.001 | -0.012 | -0.013** | 0.009 | 0.008 | -0.001 | 3/4 / 0/4 |
 | iso | base_A_mean - letters_name | all | -0.001 | -0.001 | -0.001 | -0.002 | -0.006 | -0.005 | -0.007 | -0.020 | -0.012** | 0.003 | 0.005 | +0.002 | 2/4 / 2/4 |
-| iso | base_A_mean - letters_name | common | 0.005 | 0.001 | -0.003 | -0.001 | 0.001 | +0.002 | -0.004 | -0.042 | -0.037** | -0.006 | 0.001 | +0.007** | 2/4 / 2/4 |
-| iso | base_A_mean - letters_name | systematic | -0.003 | -0.002 | +0.000 | -0.002 | -0.009 | -0.007 | -0.008 | -0.011 | -0.003 | 0.006 | 0.006 | +0.000 | 1/4 / 1/4 |
+| iso | base_A_mean - letters_name | common | 0.005 | 0.002 | -0.002 | -0.001 | 0.001 | +0.002 | -0.004 | -0.040 | -0.036** | -0.006 | 0.004 | +0.009** | 2/4 / 2/4 |
+| iso | base_A_mean - letters_name | systematic | -0.003 | -0.003 | -0.000 | -0.002 | -0.009 | -0.008 | -0.008 | -0.012 | -0.003 | 0.006 | 0.005 | -0.001 | 1/4 / 1/4 |
 | iso | inst_A_mean - letters_name | all | -0.001 | 0.000 | +0.001 | -0.003 | -0.006 | -0.003 | -0.012 | -0.021 | -0.009 | 0.010 | 0.005 | -0.004** | 2/4 / 2/4 |
-| iso | inst_A_mean - letters_name | common | -0.001 | 0.006 | +0.007 | -0.008 | 0.007 | +0.015** | -0.018 | -0.039 | -0.021** | 0.001 | -0.000 | -0.001 | 1/4 / 2/4 |
-| iso | inst_A_mean - letters_name | systematic | -0.001 | -0.002 | -0.001 | -0.001 | -0.010 | -0.009 | -0.010 | -0.014 | -0.004 | 0.013 | 0.007 | -0.006** | 2/4 / 1/4 |
+| iso | inst_A_mean - letters_name | common | -0.001 | 0.007 | +0.008 | -0.008 | 0.007 | +0.015** | -0.018 | -0.038 | -0.020** | 0.001 | 0.002 | +0.001 | 1/4 / 2/4 |
+| iso | inst_A_mean - letters_name | systematic | -0.001 | -0.003 | -0.002 | -0.001 | -0.011 | -0.009 | -0.010 | -0.015 | -0.005 | 0.013 | 0.006 | -0.006** | 2/4 / 1/4 |
 
 Added value (ridge_concat; combination minus base alone, and trained minus random):
 
@@ -178,35 +180,9 @@ Added value (ridge_concat; combination minus base alone, and trained minus rando
 | iso | chem_fp+base_A_mean - chem_fp@named | 0.004 | -0.001 | -0.005 | 0.009 | 0.005 | -0.004 | 0.003 | 0.005 | +0.002 | 0.001 | 0.003 | +0.002 | 3/4 / 3/4 |
 | iso | letters_name+base_A_mean - letters_name+rand_A_mean | 0.001 | 0.002 | +0.001 | 0.011 | 0.010 | -0.001 | 0.009 | 0.012 | +0.003 | -0.014 | -0.012 | +0.002 | 2/4 / 2/4 |
 
-## 6. Do the four conclusions change?
+## 6. Do the conclusions change?
 
-Rule (fixed here, applied identically to v1 and v2): a contrast is `positive` if its mean over the four primary splits is > 0 and at least 3 of 4 split deltas are > 0, `negative` if the mean is < 0 and at least 3 of 4 are < 0, otherwise `mixed`. A conclusion is `CHANGED` if the category differs between v1 and v2. Contrasts are point deltas on the primary metric (pom top1, iso nn_jaccard).
-
-| conclusion / contrast | v1 category | v1 mean | v2 category | v2 mean | verdict |
-|---|---|---|---|---|---|
-| 1. letters vs base_A_mean overall, struct, pom top1 (base_A_mean minus letters_name) | mixed | +0.0003 | mixed | +0.0010 | unchanged |
-| 1. letters vs base_A_mean overall, struct, iso nn_jaccard (base_A_mean minus letters_name) | negative | -0.0077 | negative | -0.0090 | unchanged |
-| 2. common-name edge, struct, pom top1 (base_A_mean minus letters_name, common) | positive | +0.0593 | positive | +0.0649 | unchanged |
-| 2. common-name edge, namefam, pom top1 (base_A_mean minus letters_name, common) | mixed | -0.0034 | positive | +0.0058 | CHANGED |
-| 2. common-name edge, struct, pom top5 (base_A_mean minus letters_name, common) | positive | +0.0509 | positive | +0.0501 | unchanged |
-| 2. common-name edge, namefam, pom top5 (base_A_mean minus letters_name, common) | negative | -0.0034 | positive | +0.0301 | CHANGED |
-| 2. common-name edge, struct, iso nn_jaccard (base_A_mean minus letters_name, common) | negative | -0.0016 | positive | +0.0034 | CHANGED |
-| 2. common-name edge, namefam, iso nn_jaccard (base_A_mean minus letters_name, common) | mixed | -0.0044 | negative | -0.0418 | CHANGED |
-| 3. added value over letters, trained: letters_name+base_A_mean minus letters_name, pom top1 | positive | +0.0551 | positive | +0.0508 | unchanged |
-| 3. added value over letters, random control: letters_name+rand_A_mean minus letters_name, pom top1 | positive | +0.0199 | positive | +0.0164 | unchanged |
-| 3. trained minus random (letters_name+base_A_mean minus letters_name+rand_A_mean), pom top1 | positive | +0.0352 | positive | +0.0345 | unchanged |
-| 3. added value over letters, trained: letters_name+base_A_mean minus letters_name, auroc138 | mixed | +0.0004 | mixed | +0.0007 | unchanged |
-| 3. added value over letters, random control: letters_name+rand_A_mean minus letters_name, auroc138 | negative | -0.0037 | negative | -0.0049 | unchanged |
-| 3. trained minus random (letters_name+base_A_mean minus letters_name+rand_A_mean), auroc138 | positive | +0.0040 | positive | +0.0056 | unchanged |
-| 4. over chem_fp: chem_fp+base_A_mean minus chem_fp, pom top1 | positive | +0.0088 | positive | +0.0138 | unchanged |
-| 4. over chem_fp: chem_fp+base_A_mean minus chem_fp, pom nn_jaccard | positive | +0.0101 | positive | +0.0126 | unchanged |
-| 4. over chem_fp: chem_fp+base_A_mean minus chem_fp, auroc138 | negative | -0.0052 | negative | -0.0055 | unchanged |
-| 3. namefam: letters_name+base_A_mean minus letters_name, pom top1 | positive | +0.0246 | positive | +0.0428 | unchanged |
-| 4. namefam: chem_fp+base_A_mean minus chem_fp, pom top1 | negative | -0.0103 | negative | -0.0136 | unchanged |
-| 3. namefam: letters_name+base_A_mean minus letters_name, pom nn_jaccard | positive | +0.0298 | positive | +0.0426 | unchanged |
-| 4. namefam: chem_fp+base_A_mean minus chem_fp, pom nn_jaccard | negative | -0.0084 | negative | -0.0103 | unchanged |
-
-4 of 21 contrasts change category. Changed: 2. common-name edge, namefam, pom top1 (base_A_mean minus letters_name, common); 2. common-name edge, namefam, pom top5 (base_A_mean minus letters_name, common); 2. common-name edge, struct, iso nn_jaccard (base_A_mean minus letters_name, common); 2. common-name edge, namefam, iso nn_jaccard (base_A_mean minus letters_name, common).
+The conclusion verdicts (v1 vs v2, with the hierarchical paired-bootstrap CI rule) are in `results/v2/s1f_conclusions.md`, section 3. This file no longer applies a sign-count rule.
 
 ## 7. Same headline over all five splits (struct_s0..s4)
 
@@ -254,15 +230,17 @@ Rule (fixed here, applied identically to v1 and v2): a contrast is `positive` if
 
 ## 8. Flagged changes in the tables above (|delta| > 0.01, rank_pct > 0.003)
 
-43 flagged cells (struct headline, added value, struct name-type deltas, namefam headline and deltas; the same cells are marked `**` above).
+45 flagged cells (struct headline, added value, struct name-type deltas, namefam headline and deltas; the same cells are marked `**` above).
 
 | table | row | metric | v1 | v2 | d |
 |---|---|---|---|---|---|
 | headline iso | inst_A_mean | rank_pct | 0.1507 | 0.1430 | -0.0076 |
+| struct pom | base_A_mean-letters_name [common] | top1 | 0.0593 | 0.0702 | +0.0108 |
+| struct pom | base_A_mean-letters_name [common] | nn_jaccard | 0.0531 | 0.0638 | +0.0107 |
 | struct iso | inst_A_mean-letters_name [all] | rank_pct | 0.0148 | 0.0075 | -0.0073 |
-| struct iso | inst_A_mean-letters_name [common] | nn_jaccard | -0.0123 | 0.0040 | +0.0163 |
-| struct iso | inst_A_mean-letters_name [common] | rank_pct | 0.0109 | 0.0064 | -0.0045 |
-| struct iso | inst_A_mean-letters_name [systematic] | rank_pct | 0.0162 | 0.0080 | -0.0082 |
+| struct iso | inst_A_mean-letters_name [common] | nn_jaccard | -0.0123 | 0.0068 | +0.0191 |
+| struct iso | inst_A_mean-letters_name [common] | rank_pct | 0.0109 | 0.0057 | -0.0052 |
+| struct iso | inst_A_mean-letters_name [systematic] | rank_pct | 0.0162 | 0.0082 | -0.0080 |
 | namefam headline pom | rand_A | nn_jaccard | 0.2193 | 0.2334 | +0.0141 |
 | namefam headline pom | base_A | rank_pct | 0.0650 | 0.0613 | -0.0038 |
 | namefam headline pom | base_A_mean | nn_jaccard | 0.3119 | 0.3273 | +0.0154 |
@@ -280,24 +258,24 @@ Rule (fixed here, applied identically to v1 and v2): a contrast is `positive` if
 | namefam headline iso | minilm_name | rank_pct | 0.2441 | 0.2406 | -0.0035 |
 | namefam headline iso | base_IUPAC | rank_pct | 0.1786 | 0.1744 | -0.0042 |
 | namefam headline iso | chem_fp | rank_pct | 0.1419 | 0.1368 | -0.0052 |
-| namefam pom | base_A_mean-letters_name [common] | top5 | -0.0034 | 0.0301 | +0.0335 |
-| namefam pom | base_A_mean-letters_name [common] | rank_pct | 0.0054 | 0.0177 | +0.0123 |
-| namefam pom | base_A_mean-letters_name [systematic] | top1 | 0.0005 | -0.0116 | -0.0121 |
-| namefam pom | base_A_mean-letters_name [systematic] | top5 | -0.0021 | -0.0168 | -0.0147 |
-| namefam pom | inst_A_mean-letters_name [common] | top1 | -0.0107 | 0.0148 | +0.0255 |
-| namefam pom | inst_A_mean-letters_name [common] | top5 | 0.0164 | 0.0445 | +0.0281 |
-| namefam pom | inst_A_mean-letters_name [common] | rank_pct | 0.0004 | 0.0098 | +0.0094 |
-| namefam pom | inst_A_mean-letters_name [systematic] | top1 | 0.0056 | -0.0108 | -0.0164 |
-| namefam pom | inst_A_mean-letters_name [systematic] | top5 | 0.0043 | -0.0100 | -0.0144 |
-| namefam pom | inst_A_mean-letters_name [systematic] | nn_jaccard | 0.0011 | -0.0109 | -0.0120 |
+| namefam pom | base_A_mean-letters_name [common] | top1 | -0.0034 | 0.0068 | +0.0103 |
+| namefam pom | base_A_mean-letters_name [common] | top5 | -0.0034 | 0.0356 | +0.0390 |
+| namefam pom | base_A_mean-letters_name [common] | rank_pct | 0.0054 | 0.0178 | +0.0125 |
+| namefam pom | base_A_mean-letters_name [systematic] | top1 | 0.0005 | -0.0121 | -0.0126 |
+| namefam pom | base_A_mean-letters_name [systematic] | top5 | -0.0021 | -0.0195 | -0.0174 |
+| namefam pom | inst_A_mean-letters_name [common] | top1 | -0.0107 | 0.0164 | +0.0271 |
+| namefam pom | inst_A_mean-letters_name [common] | top5 | 0.0164 | 0.0451 | +0.0287 |
+| namefam pom | inst_A_mean-letters_name [common] | rank_pct | 0.0004 | 0.0109 | +0.0106 |
+| namefam pom | inst_A_mean-letters_name [systematic] | top1 | 0.0056 | -0.0116 | -0.0172 |
+| namefam pom | inst_A_mean-letters_name [systematic] | top5 | 0.0043 | -0.0108 | -0.0151 |
+| namefam pom | inst_A_mean-letters_name [systematic] | nn_jaccard | 0.0011 | -0.0116 | -0.0127 |
 | namefam iso | base_A_mean-letters_name [all] | nn_jaccard | -0.0073 | -0.0197 | -0.0123 |
-| namefam iso | base_A_mean-letters_name [common] | nn_jaccard | -0.0044 | -0.0418 | -0.0374 |
-| namefam iso | base_A_mean-letters_name [common] | rank_pct | -0.0057 | 0.0012 | +0.0069 |
+| namefam iso | base_A_mean-letters_name [common] | nn_jaccard | -0.0044 | -0.0400 | -0.0356 |
+| namefam iso | base_A_mean-letters_name [common] | rank_pct | -0.0057 | 0.0036 | +0.0093 |
 | namefam iso | inst_A_mean-letters_name [all] | rank_pct | 0.0095 | 0.0050 | -0.0045 |
-| namefam iso | inst_A_mean-letters_name [common] | top5 | -0.0078 | 0.0069 | +0.0148 |
-| namefam iso | inst_A_mean-letters_name [common] | nn_jaccard | -0.0179 | -0.0391 | -0.0212 |
-| namefam iso | inst_A_mean-letters_name [systematic] | rank_pct | 0.0128 | 0.0070 | -0.0058 |
+| namefam iso | inst_A_mean-letters_name [common] | top5 | -0.0078 | 0.0067 | +0.0146 |
+| namefam iso | inst_A_mean-letters_name [common] | nn_jaccard | -0.0179 | -0.0375 | -0.0196 |
+| namefam iso | inst_A_mean-letters_name [systematic] | rank_pct | 0.0128 | 0.0063 | -0.0065 |
 | namefam added pom | letters_name+base_A_mean - letters_name@named | top1 | 0.0246 | 0.0428 | +0.0182 |
 | namefam added pom | letters_name+base_A_mean - letters_name@named | nn_jaccard | 0.0298 | 0.0426 | +0.0128 |
 | namefam added pom | letters_name+rand_A_mean - letters_name@named | top1 | 0.0055 | 0.0161 | +0.0106 |
-| headline iso | inst_A_mean | rank_pct | 0.1523 | 0.1442 | -0.0080 |

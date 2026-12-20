@@ -16,8 +16,9 @@
   }
  ],
  "n_collisions_final_v2": 0,
- "n_type_changed": 13,
+ "n_type_changed": 42,
+ "n_type_changes_leading_stereo": 29,
  "type_transitions": {
-  "systematic->common": 13
+  "systematic->common": 42
  }
 }

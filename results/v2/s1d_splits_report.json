@@ -202,8 +202,8 @@
    "median_max_namecos": 0.5662081579063564,
    "median_max_namecos_struct_same_seed": 0.7014543362108461,
    "n_test_struct_named": 995,
-   "frac_common_test": 0.27391742195367574,
-   "frac_common_train": 0.2518891687657431
+   "frac_common_test": 0.283987915407855,
+   "frac_common_train": 0.2566750629722922
   },
   "namefam_s1": {
    "n_test": 993,
@@ -215,8 +215,8 @@
    "median_max_namecos": 0.5598811076172971,
    "median_max_namecos_struct_same_seed": 0.7149793504967015,
    "n_test_struct_named": 999,
-   "frac_common_test": 0.2628398791540785,
-   "frac_common_train": 0.25465994962216626
+   "frac_common_test": 0.26988922457200404,
+   "frac_common_train": 0.26020151133501257
   },
   "namefam_s2": {
    "n_test": 993,
@@ -228,8 +228,8 @@
    "median_max_namecos": 0.5672263683921102,
    "median_max_namecos_struct_same_seed": 0.7137220896938382,
    "n_test_struct_named": 993,
-   "frac_common_test": 0.2719033232628399,
-   "frac_common_train": 0.25239294710327453
+   "frac_common_test": 0.28298086606243705,
+   "frac_common_train": 0.25692695214105793
   },
   "namefam_s3": {
    "n_test": 993,
@@ -241,8 +241,8 @@
    "median_max_namecos": 0.5707220655779145,
    "median_max_namecos_struct_same_seed": 0.7262274371703346,
    "n_test_struct_named": 994,
-   "frac_common_test": 0.2598187311178248,
-   "frac_common_train": 0.2554156171284635
+   "frac_common_test": 0.26988922457200404,
+   "frac_common_train": 0.26020151133501257
   },
   "namefam_s4": {
    "n_test": 993,
@@ -254,9 +254,9 @@
    "median_max_namecos": 0.571848789460388,
    "median_max_namecos_struct_same_seed": 0.713995550081794,
    "n_test_struct_named": 989,
-   "frac_common_test": 0.30614300100704933,
-   "frac_common_train": 0.24382871536523928
+   "frac_common_test": 0.30916414904330314,
+   "frac_common_train": 0.2503778337531486
   }
  },
- "runtime_s": 4.022683143615723
+ "runtime_s": 4.096024990081787
 }

@@ -9,8 +9,8 @@
    "max_namecos_test_to_train": 0.6998553850889887,
    "n_leak_tanimoto": 0,
    "n_leak_namecos": 0,
-   "frac_common_test": 0.26156941649899396,
-   "frac_common_train": 0.25497606449987403
+   "frac_common_test": 0.2665995975855131,
+   "frac_common_train": 0.26102292768959434
   },
   "namefam20_s1": {
    "n_test": 993,
@@ -19,8 +19,8 @@
    "max_namecos_test_to_train": 0.6998553850889887,
    "n_leak_tanimoto": 0,
    "n_leak_namecos": 0,
-   "frac_common_test": 0.2084592145015106,
-   "frac_common_train": 0.2682619647355164
+   "frac_common_test": 0.21450151057401812,
+   "frac_common_train": 0.2740554156171285
   },
   "namefam20_s2": {
    "n_test": 1002,
@@ -29,8 +29,8 @@
    "max_namecos_test_to_train": 0.6996539946438617,
    "n_leak_tanimoto": 0,
    "n_leak_namecos": 0,
-   "frac_common_test": 0.21756487025948104,
-   "frac_common_train": 0.26609442060085836
+   "frac_common_test": 0.2215568862275449,
+   "frac_common_train": 0.27240595809139106
   },
   "namefam20_s3": {
    "n_test": 993,
@@ -39,8 +39,8 @@
    "max_namecos_test_to_train": 0.6996539946438617,
    "n_leak_tanimoto": 0,
    "n_leak_namecos": 0,
-   "frac_common_test": 0.22457200402819738,
-   "frac_common_train": 0.2642317380352645
+   "frac_common_test": 0.23061430010070494,
+   "frac_common_train": 0.2700251889168766
   },
   "namefam20_s4": {
    "n_test": 997,
@@ -49,8 +49,8 @@
    "max_namecos_test_to_train": 0.6996539946438617,
    "n_leak_tanimoto": 0,
    "n_leak_namecos": 0,
-   "frac_common_test": 0.22868605817452356,
-   "frac_common_train": 0.2632375189107413
+   "frac_common_test": 0.23069207622868607,
+   "frac_common_train": 0.2700453857791225
   },
   "namefam20_s5": {
    "n_test": 994,
@@ -59,8 +59,8 @@
    "max_namecos_test_to_train": 0.6996539946438617,
    "n_leak_tanimoto": 0,
    "n_leak_namecos": 0,
-   "frac_common_test": 0.22937625754527163,
-   "frac_common_train": 0.26303854875283444
+   "frac_common_test": 0.2323943661971831,
+   "frac_common_train": 0.2695893172083648
   },
   "namefam20_s6": {
    "n_test": 994,
@@ -69,8 +69,8 @@
    "max_namecos_test_to_train": 0.6998553850889887,
    "n_leak_tanimoto": 0,
    "n_leak_namecos": 0,
-   "frac_common_test": 0.23843058350100604,
-   "frac_common_train": 0.26077097505668934
+   "frac_common_test": 0.23943661971830985,
+   "frac_common_train": 0.2678256487780297
   },
   "namefam20_s7": {
    "n_test": 994,
@@ -79,8 +79,8 @@
    "max_namecos_test_to_train": 0.6995495899605885,
    "n_leak_tanimoto": 0,
    "n_leak_namecos": 0,
-   "frac_common_test": 0.21428571428571427,
-   "frac_common_train": 0.2668178382464097
+   "frac_common_test": 0.21730382293762576,
+   "frac_common_train": 0.27336860670194
   },
   "namefam20_s8": {
    "n_test": 993,
@@ -89,8 +89,8 @@
    "max_namecos_test_to_train": 0.6980952651009188,
    "n_leak_tanimoto": 0,
    "n_leak_namecos": 0,
-   "frac_common_test": 0.23564954682779457,
-   "frac_common_train": 0.2614609571788413
+   "frac_common_test": 0.2406847935548842,
+   "frac_common_train": 0.26750629722921915
   },
   "namefam20_s9": {
    "n_test": 995,
@@ -99,8 +99,8 @@
    "max_namecos_test_to_train": 0.6980952651009188,
    "n_leak_tanimoto": 0,
    "n_leak_namecos": 0,
-   "frac_common_test": 0.2522613065326633,
-   "frac_common_train": 0.2573084677419355
+   "frac_common_test": 0.2542713567839196,
+   "frac_common_train": 0.26411290322580644
   },
   "namefam20_s10": {
    "n_test": 993,
@@ -109,8 +109,8 @@
    "max_namecos_test_to_train": 0.6998553850889887,
    "n_leak_tanimoto": 0,
    "n_leak_namecos": 0,
-   "frac_common_test": 0.24773413897280966,
-   "frac_common_train": 0.2584382871536524
+   "frac_common_test": 0.2497482376636455,
+   "frac_common_train": 0.2652392947103275
   },
   "namefam20_s11": {
    "n_test": 994,
@@ -119,8 +119,8 @@
    "max_namecos_test_to_train": 0.6998553850889887,
    "n_leak_tanimoto": 0,
    "n_leak_namecos": 0,
-   "frac_common_test": 0.22334004024144868,
-   "frac_common_train": 0.26455026455026454
+   "frac_common_test": 0.22535211267605634,
+   "frac_common_train": 0.2713529856386999
   },
   "namefam20_s12": {
    "n_test": 993,
@@ -129,8 +129,8 @@
    "max_namecos_test_to_train": 0.6996539946438617,
    "n_leak_tanimoto": 0,
    "n_leak_namecos": 0,
-   "frac_common_test": 0.23564954682779457,
-   "frac_common_train": 0.2614609571788413
+   "frac_common_test": 0.23766364551863042,
+   "frac_common_train": 0.2682619647355164
   },
   "namefam20_s13": {
    "n_test": 1009,
@@ -139,8 +139,8 @@
    "max_namecos_test_to_train": 0.6996539946438617,
    "n_leak_tanimoto": 0,
    "n_leak_namecos": 0,
-   "frac_common_test": 0.22794846382556988,
-   "frac_common_train": 0.2635306019221042
+   "frac_common_test": 0.22893954410307235,
+   "frac_common_train": 0.270612038442084
   },
   "namefam20_s14": {
    "n_test": 1003,
@@ -149,8 +149,8 @@
    "max_namecos_test_to_train": 0.6996539946438617,
    "n_leak_tanimoto": 0,
    "n_leak_namecos": 0,
-   "frac_common_test": 0.2193419740777667,
-   "frac_common_train": 0.26565656565656565
+   "frac_common_test": 0.22233300099700898,
+   "frac_common_train": 0.2722222222222222
   },
   "namefam20_s15": {
    "n_test": 997,
@@ -159,8 +159,8 @@
    "max_namecos_test_to_train": 0.6998303809302803,
    "n_leak_tanimoto": 0,
    "n_leak_namecos": 0,
-   "frac_common_test": 0.23771313941825475,
-   "frac_common_train": 0.2609682299546142
+   "frac_common_test": 0.238716148445336,
+   "frac_common_train": 0.2680282400403429
   },
   "namefam20_s16": {
    "n_test": 1000,
@@ -169,8 +169,8 @@
    "max_namecos_test_to_train": 0.6995495899605885,
    "n_leak_tanimoto": 0,
    "n_leak_namecos": 0,
-   "frac_common_test": 0.245,
-   "frac_common_train": 0.2591471107746657
+   "frac_common_test": 0.247,
+   "frac_common_train": 0.26596013121372697
   },
   "namefam20_s17": {
    "n_test": 994,
@@ -180,7 +180,7 @@
    "n_leak_tanimoto": 0,
    "n_leak_namecos": 0,
    "frac_common_test": 0.22032193158953722,
-   "frac_common_train": 0.2653061224489796
+   "frac_common_train": 0.272612748803225
   },
   "namefam20_s18": {
    "n_test": 993,
@@ -189,8 +189,8 @@
    "max_namecos_test_to_train": 0.6998553850889887,
    "n_leak_tanimoto": 0,
    "n_leak_namecos": 0,
-   "frac_common_test": 0.21852970795568982,
-   "frac_common_train": 0.26574307304785894
+   "frac_common_test": 0.2215508559919436,
+   "frac_common_train": 0.27229219143576827
   },
   "namefam20_s19": {
    "n_test": 993,
@@ -199,8 +199,8 @@
    "max_namecos_test_to_train": 0.6996539946438617,
    "n_leak_tanimoto": 0,
    "n_leak_namecos": 0,
-   "frac_common_test": 0.23867069486404835,
-   "frac_common_train": 0.2607052896725441
+   "frac_common_test": 0.24471299093655588,
+   "frac_common_train": 0.2664987405541562
   }
  },
  "mean_pairwise_test_jaccard": 0.47771620725021247,

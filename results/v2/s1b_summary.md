@@ -51,7 +51,7 @@ Each protocol at its own struct_s0-best layer. pom: top1 at k=256 for both. iso:
 
 Blocks = train-fit PCA-256, whitened, concatenated; ridge with alpha from a 10% inner validation slice. LLM blocks use the run's wproc-pom best layer: base_A L8, base_A_mean L5, inst_A L8, rand_A L1, rand_A_mean L0. Each base alone is `base@named`, on the same molecules as its combinations (all 4,963 named molecules; chem_fp@named is chem_fp restricted to those).
 
-### 3a. Absolute scores (mean ± sd over 5 struct splits)
+### 3a. Absolute scores (mean ± sd over struct s1..s4 [5-split mean])
 
 | feature set | pom top1 | pom rank_pct | pom nn_jaccard | pom dim_r | iso rank_pct | iso nn_jaccard | iso dim_r | auroc138 | auroc_lf113 |
 |---|---|---|---|---|---|---|---|---|---|
@@ -123,20 +123,20 @@ wproc k=256, pom target, struct splits, each run at its best pom layer. top1 and
 
 | feature set | layer | top1 common | top1 systematic | nn_jaccard common | nn_jaccard systematic |
 |---|---|---|---|---|---|
-| base_A | 8 (0.29) | 0.196 ± 0.012 [5-split 0.202] | 0.246 ± 0.005 [5-split 0.249] | 0.368 ± 0.006 [5-split 0.375] | 0.386 ± 0.005 [5-split 0.386] |
-| base_A_mean | 5 (0.18) | 0.269 ± 0.024 [5-split 0.270] | 0.290 ± 0.015 [5-split 0.296] | 0.439 ± 0.020 [5-split 0.441] | 0.424 ± 0.015 [5-split 0.426] |
-| inst_A | 8 (0.29) | 0.201 ± 0.004 [5-split 0.201] | 0.246 ± 0.002 [5-split 0.245] | 0.370 ± 0.007 [5-split 0.374] | 0.387 ± 0.008 [5-split 0.382] |
-| rand_A | 1 (0.04) | 0.147 ± 0.007 [5-split 0.147] | 0.227 ± 0.020 [5-split 0.230] | 0.295 ± 0.026 [5-split 0.290] | 0.356 ± 0.013 [5-split 0.356] |
-| letters_name | - | 0.204 ± 0.022 [5-split 0.209] | 0.311 ± 0.010 [5-split 0.315] | 0.379 ± 0.021 [5-split 0.380] | 0.447 ± 0.004 [5-split 0.449] |
-| minilm_name | - | 0.212 ± 0.016 [5-split 0.206] | 0.264 ± 0.009 [5-split 0.262] | 0.360 ± 0.004 [5-split 0.356] | 0.392 ± 0.012 [5-split 0.391] |
-| chem_fp | - | 0.642 ± 0.042 [5-split 0.645] | 0.636 ± 0.026 [5-split 0.650] | 0.766 ± 0.023 [5-split 0.770] | 0.726 ± 0.019 [5-split 0.736] |
+| base_A | 8 (0.29) | 0.193 ± 0.010 [5-split 0.201] | 0.247 ± 0.005 [5-split 0.250] | 0.365 ± 0.005 [5-split 0.374] | 0.387 ± 0.005 [5-split 0.387] |
+| base_A_mean | 5 (0.18) | 0.272 ± 0.025 [5-split 0.273] | 0.289 ± 0.016 [5-split 0.296] | 0.441 ± 0.021 [5-split 0.443] | 0.423 ± 0.015 [5-split 0.425] |
+| inst_A | 8 (0.29) | 0.200 ± 0.005 [5-split 0.202] | 0.247 ± 0.003 [5-split 0.245] | 0.368 ± 0.006 [5-split 0.374] | 0.387 ± 0.009 [5-split 0.382] |
+| rand_A | 1 (0.04) | 0.143 ± 0.007 [5-split 0.143] | 0.229 ± 0.020 [5-split 0.232] | 0.291 ± 0.026 [5-split 0.286] | 0.358 ± 0.014 [5-split 0.358] |
+| letters_name | - | 0.202 ± 0.024 [5-split 0.207] | 0.313 ± 0.010 [5-split 0.317] | 0.377 ± 0.021 [5-split 0.378] | 0.448 ± 0.005 [5-split 0.450] |
+| minilm_name | - | 0.214 ± 0.014 [5-split 0.208] | 0.264 ± 0.009 [5-split 0.262] | 0.362 ± 0.004 [5-split 0.358] | 0.392 ± 0.013 [5-split 0.390] |
+| chem_fp | - | 0.645 ± 0.043 [5-split 0.649] | 0.635 ± 0.026 [5-split 0.648] | 0.767 ± 0.023 [5-split 0.772] | 0.725 ± 0.019 [5-split 0.735] |
 
 **auroc138 delta by name type** (combination minus letters_name alone; probe trained on all train molecules, evaluated on the test subgroup; labels with >= 5 positives in the subgroup)
 
-- letters_name+base_A, common: mean ± sd -0.006 ± 0.010 [5-split -0.004], splits > 0: 1/4 (2/5), labels used per split [66, 72, 67, 76, 74]; per split +0.004 [-0.008, +0.017], -0.003 [-0.017, +0.011], -0.019 [-0.035, -0.003], -0.006 [-0.020, +0.009], +0.005 [-0.008, +0.017]
-- letters_name+base_A, systematic: mean ± sd -0.004 ± 0.006 [5-split -0.004], splits > 0: 1/4 (1/5), labels used per split [131, 127, 122, 130, 128]; per split -0.003 [-0.011, +0.005], -0.007 [-0.015, -0.000], +0.004 [-0.004, +0.012], -0.011 [-0.018, -0.004], -0.002 [-0.011, +0.005]
-- letters_name+base_A_mean, common: mean ± sd 0.005 ± 0.006 [5-split 0.006], splits > 0: 3/4 (4/5), labels used per split [66, 72, 67, 76, 74]; per split +0.011 [-0.003, +0.026], +0.009 [-0.004, +0.022], -0.005 [-0.020, +0.012], +0.007 [-0.007, +0.022], +0.007 [-0.009, +0.021]
-- letters_name+base_A_mean, systematic: mean ± sd 0.002 ± 0.001 [5-split 0.002], splits > 0: 4/4 (5/5), labels used per split [131, 127, 122, 130, 128]; per split +0.003 [-0.002, +0.008], +0.001 [-0.004, +0.005], +0.003 [-0.002, +0.009], +0.001 [-0.003, +0.005], +0.003 [-0.003, +0.008]
+- letters_name+base_A, common: mean ± sd -0.005 ± 0.010 [5-split -0.003], splits > 0: 1/4 (2/5), labels used per split [68, 73, 67, 76, 74]; per split +0.003 [-0.011, +0.015], -0.003 [-0.017, +0.011], -0.018 [-0.034, -0.004], -0.004 [-0.019, +0.010], +0.005 [-0.006, +0.018]
+- letters_name+base_A, systematic: mean ± sd -0.004 ± 0.006 [5-split -0.004], splits > 0: 1/4 (1/5), labels used per split [131, 127, 122, 130, 127]; per split -0.003 [-0.010, +0.005], -0.007 [-0.015, -0.000], +0.004 [-0.004, +0.012], -0.011 [-0.018, -0.003], -0.003 [-0.011, +0.005]
+- letters_name+base_A_mean, common: mean ± sd 0.004 ± 0.006 [5-split 0.005], splits > 0: 3/4 (4/5), labels used per split [68, 73, 67, 76, 74]; per split +0.010 [-0.004, +0.024], +0.008 [-0.004, +0.022], -0.005 [-0.022, +0.012], +0.007 [-0.007, +0.022], +0.006 [-0.008, +0.019]
+- letters_name+base_A_mean, systematic: mean ± sd 0.002 ± 0.001 [5-split 0.002], splits > 0: 4/4 (5/5), labels used per split [131, 127, 122, 130, 127]; per split +0.003 [-0.002, +0.008], +0.001 [-0.004, +0.006], +0.004 [-0.002, +0.009], +0.001 [-0.003, +0.005], +0.003 [-0.003, +0.010]
 
 ## 5. k sweep (wproc, best layer, struct mean)
 
