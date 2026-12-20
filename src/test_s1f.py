@@ -3,6 +3,7 @@ Run: .venv-llm/bin/python -I src/test_s1f.py"""
 import os, sys, tempfile
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 os.environ["RT_VERSION"] = "v2"
+import numpy as np
 import common_s1
 from common_s1 import *
 
@@ -97,6 +98,94 @@ def test_group_split_stable():
         jac_o.append((o & o2).sum() / (o | o2).sum())
     print(f"  stability mean Jaccard stable {np.mean(jac_s):.3f} old group_split {np.mean(jac_o):.3f}")
     assert np.mean(jac_s) >= 0.9, np.mean(jac_s)
+
+def _frames(rng, n=300, splits=("s0", "s1", "s2", "s3"), kind="better"):
+    import pandas as pd
+    pa, pb = [], []
+    for sp in splits:
+        rb = rng.integers(1, 60, n).astype(float)
+        if kind == "better":
+            ra = np.where(rb > 1, rb - 1, rb)
+        elif kind == "same":
+            ra = rb.copy()
+        else:
+            ra = rng.integers(1, 60, n).astype(float)
+        base = dict(split=sp, mol_id=np.arange(n), name_type="named", jac_nn=0.0)
+        pa.append(pd.DataFrame(base | {"rank": ra}))
+        pb.append(pd.DataFrame(base | {"rank": rb}))
+    return pd.concat(pa, ignore_index=True), pd.concat(pb, ignore_index=True)
+
+
+def test_paired_delta():
+    from s1f_stats import paired_delta
+    sp = ["s0", "s1", "s2", "s3"]
+    rng = np.random.default_rng(0)
+    pa, pb = _frames(rng, kind="better")
+    for m in ("top1", "rank_pct"):
+        r = paired_delta(pa, pb, m, sp)
+        assert r["verdict"] == "A better", (m, r)
+        assert r["lo"] <= r["mean"] <= r["hi"], r
+    assert paired_delta(pa, pb, "rank_pct", sp)["mean"] < 0
+    assert paired_delta(pa, pb, "top1", sp)["n_better"] == 4
+    pa, pb = _frames(rng, kind="same")
+    r = paired_delta(pa, pb, "top1", sp)
+    assert r["mean"] == 0 and r["verdict"] == "no reliable difference", r
+    # pure noise: 95% interval coverage over 20 seeds
+    ok = 0
+    for seed in range(1, 21):
+        pa, pb = _frames(np.random.default_rng(seed), kind="noise")
+        r = paired_delta(pa, pb, "top5", sp, seed=seed)
+        assert r["lo"] <= r["mean"] <= r["hi"], r
+        ok += r["verdict"] == "no reliable difference"
+    print(f"  noise coverage {ok}/20")
+    assert ok >= 17, ok
+    # mismatched mol_id sets
+    pa, pb = _frames(rng, kind="better")
+    pa = pa.drop(pa.index[5])
+    assert raises(ValueError, paired_delta, pa, pb, "top1", sp)
+    # subset filter on name_type
+    pa, pb = _frames(rng, kind="better")
+    pa["name_type"] = pb["name_type"] = np.where(pa["mol_id"] < 100, "named", "other")
+    r = paired_delta(pa, pb, "top1", sp, subset="named")
+    assert r["n_splits"] == 4
+
+
+def test_rank_pct_uses_full_n_test():
+    import pandas as pd
+    from s1f_stats import perq_values
+    df = pd.DataFrame({"rank": [1.0, 3.0, 5.0, 11.0], "name_type": ["a", "b", "a", "b"], "jac_nn": [0.1, 0.2, 0.3, 0.4]})
+    assert np.allclose(perq_values(df, "rank_pct"), [0, 2 / 3, 4 / 3, 10 / 3])
+    sub = df[df.name_type == "a"]
+    assert np.allclose(perq_values(df, "rank_pct")[[0, 2]], [0, 4 / 3])
+    assert np.allclose(perq_values(df, "nn_jaccard"), df.jac_nn)
+    assert (perq_values(df, "top5") == [1, 1, 1, 0]).all()
+
+
+def test_paired_delta_reproduces_s1b():
+    import json
+    import pandas as pd
+    from s1f_stats import perq_values
+    R = f"{ROOT}/results/v2"
+    best = json.load(open(f"{R}/s1b_best_layers.json"))
+    res = pd.read_csv(f"{R}/s1b_results.csv")
+    pq = pd.read_parquet(f"{R}/s1c_perquery.parquet")
+    worst = 0.0
+    for fs in ("base_A_mean", "letters_name"):
+        layer = best.get(fs, {}).get("wproc_pom") if fs in best else None
+        rs = res[(res.feature_set == fs) & (res.method == "wproc") & (res.control == "none") & (res.k == 256)
+                 & (res.target == "pom") & (res.metric == "top1")]
+        qs = pq[(pq.feature_set == fs) & (pq.method == "wproc") & (pq.k == 256) & (pq.target == "pom")]
+        if fs == "letters_name":
+            layer = None
+        else:
+            rs = rs[rs.layer == layer]; qs = qs[qs.layer == layer]
+        for s in [f"struct_s{i}" for i in range(5)]:
+            ref = rs[rs.split == s].value
+            assert len(ref) == 1, (fs, s, len(ref))
+            got = perq_values(qs[qs.split == s], "top1").mean()
+            worst = max(worst, abs(got - ref.iloc[0]))
+    print(f"  reproduction max abs diff {worst:.2e}")
+    assert worst < 1e-9, worst
 
 
 if __name__ == "__main__":
