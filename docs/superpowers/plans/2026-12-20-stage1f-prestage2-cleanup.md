@@ -210,3 +210,27 @@ Review finding (Important 2): the stage 1e conclusion rule (mean sign plus 3 of 
   - the section 3 v1-vs-v2 verdict table
   - runtime
 - [ ] **Step 7:** Commit: "stage 1f task 6: rerun, letters SVD check, protocol update".
+
+### Task 7: Molecule-cluster bootstrap (plan defect found after Task 6)
+
+The Task 6 results expose a defect in Task 4's design. The 20 namefam20 test sets overlap heavily (mean pairwise Jaccard 0.478; 769 unique common-name molecules across 20 seeds of about 270 each). The hierarchical bootstrap treats each seed's queries as independent draws, so on namefam20 its CI is about 1.7-1.9x too narrow. The controller's check with a molecule-cluster bootstrap (reference script `/private/tmp/claude-501/s/223095374198/scratchpad/clus/clus.py`) gives, for `base_A_mean` vs `letters_name`, pom, common, top1 on namefam20: +0.0282 [+0.0049, +0.0533], against the hierarchical [+0.0137, +0.0421]. The independent sampling unit is the molecule.
+
+**Files:**
+- Modify: `src/s1f_stats.py` (add the cluster CI to `paired_delta`; the verdict uses both CIs)
+- Modify: `src/s1f_report.py` (show the cluster CI column; the verdict text follows the new rule; state the rule in the report header)
+- Modify: `docs/PROTOCOL_v2.md` section H (state the rule)
+- Test: `src/test_s1f.py`
+
+**Interfaces:**
+- `paired_delta(...)` keeps its signature. It adds return keys `lo_clu, hi_clu`.
+  - Cluster bootstrap: pool the paired per-query deltas of all requested splits (after the subset filter). Each draw gives every unique mol_id a multinomial weight (n_unique draws, equal probability, `np.random.default_rng(seed)`, B draws). The estimate is the mean over splits of each split's weighted mean delta. A split whose weights sum to 0 in a draw is skipped in that draw's mean (nanmean).
+  - `verdict` is "A better" / "B better" only if BOTH the hierarchical CI (`lo, hi`) and the cluster CI (`lo_clu, hi_clu`) exclude 0 on the same side (with the rank_pct sign flip). Otherwise it is "no reliable difference".
+- [ ] **Step 1: Failing tests:**
+  - (a) Fully overlapping splits: 20 splits with the same 300 mol_ids and identical deltas in every split. Cluster CI width > 3 × hierarchical CI width.
+  - (b) Disjoint splits (each mol_id in one split only): the cluster and molecule-only CIs agree within 25% in width.
+  - (c) Verdict needs both: a frame set where the hierarchical CI excludes 0 but the cluster CI does not gives "no reliable difference".
+  - (d) Real-data reference: on `results/v2/s1d20_perquery.parquet`, `base_A_mean` (pom best layer) vs `letters_name`, pom, common, top1, all 20 seeds: `mean` = +0.0282 ± 0.0001 and the cluster CI is within ±0.004 of [+0.0049, +0.0533].
+- [ ] **Step 2:** Run. Expected: FAIL.
+- [ ] **Step 3:** Implement (vectorised, like the existing hierarchical code). Regenerate `results/v2/s1f_conclusions.md` with `src/s1f_report.py` (no evaluation rerun). Update PROTOCOL H.
+- [ ] **Step 4:** Run all test files. Expected: PASS. List the section 3 verdict changes vs the Task 6 version of `s1f_conclusions.md` (keep a copy as `/private/tmp/claude-501/s/223095374198/scratchpad/t7/s1f_conclusions_task6.md` before regenerating).
+- [ ] **Step 5:** Commit: "stage 1f task 7: molecule-cluster bootstrap for overlapping splits".
