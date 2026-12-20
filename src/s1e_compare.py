@@ -48,7 +48,7 @@ ROWS = [("shuffled control (base_A)", "SHUF"), ("rand_A", "rand_A"), ("rand_A_me
 def hl(B, fs, tg):
     if fs == "SHUF": return B["base_A"][f"wproc_{tg}"]
     return B[fs][f"wproc_{tg}"] if fs in LLM else -1
-def headline(splits, tag):
+def headline(splits, tag, record=True):
     for tg in ("pom", "iso"):
         P(f"### {tag} {tg}\n")
         mets = ("top1", "top5", "rank_pct", "nn_jaccard")
@@ -61,7 +61,7 @@ def headline(splits, tag):
                 v1 = mean_over(C1, f, hl(B1, fs, tg), tg, splits, 256, "wproc", m, ctl)
                 v2 = mean_over(C2, f, hl(B2, fs, tg), tg, splits, 256, "wproc", m, ctl)
                 cells.append(cell(v1, v2, m))
-                if abs(v2 - v1) > thr(m): FLAGS.append(("headline " + tg, lab, m, v1, v2))
+                if record and abs(v2 - v1) > thr(m): FLAGS.append(("headline " + tg, lab, m, v1, v2))
             P(f"| {lab} | " + " | ".join(cells) + " |")
         P("")
 headline(PRIM, "1.")
@@ -112,7 +112,11 @@ def pmean(df, fs, tg, splits, sel=None, **kw):
     M = [pqm(df, fs, tg, s, sel=sel, **kw) for s in splits]
     return {m: float(np.mean([x[m] for x in M])) for m in M[0]}
 P("## 4. Common vs systematic names, struct splits (s1c per-query; wproc k=256; ranking among all test molecules)\n")
-P("Point deltas (A minus letters_name), mean over struct_s1..s4. Name type is now computed from the prompt name, so the common/systematic subsets themselves changed (13 molecules move from systematic to common).\n")
+_mol = load_mols()
+N_TYPE_CHG = int(((_mol.name_type_v1 == "systematic") & (_mol.name_type == "common")).sum())
+N_TYPE_ANY = int((_mol.name_type.notna() & (_mol.name_type != _mol.name_type_v1)).sum())
+assert N_TYPE_CHG == N_TYPE_ANY, (N_TYPE_CHG, N_TYPE_ANY)   # all changes go systematic -> common
+P(f"Point deltas (A minus letters_name), mean over struct_s1..s4. Name type is now computed from the prompt name, so the common/systematic subsets themselves changed ({N_TYPE_CHG} molecules move from systematic to common).\n")
 DMET = ("top1", "top5", "nn_jaccard", "rank_pct")
 def delta_block(df1, df2, splits, tag, pairs, tgs=("pom", "iso"), key="struct"):
     P("| target | pair | subset | " + " | ".join(f"{m} v1 | {m} v2 | d" for m in DMET) + " | splits>0 top1 v1 / v2 |\n|---|---|---|" + "---|---|---|" * len(DMET) + "---|")
@@ -213,7 +217,7 @@ P("")
 
 # ---------------- 7. 5-split means ----------------
 P("## 7. Same headline over all five splits (struct_s0..s4)\n")
-headline(ALL5, "7.")
+headline(ALL5, "7.", record=False)
 
 # ---------------- 8. flagged ----------------
 P("## 8. Flagged changes in the tables above (|delta| > 0.01, rank_pct > 0.003)\n")

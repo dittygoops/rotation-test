@@ -60,6 +60,8 @@ def run_wproc(FSs, split, cosmap):
     return frames
 
 def assemble():
+    miss = [s for s in NF if not os.path.exists(f"{PARTS}/{s}.parquet")]
+    assert not miss, f"missing part files: {miss}"
     df = pd.concat([pd.read_parquet(f"{PARTS}/{s}.parquet") for s in NF], ignore_index=True)
     df.to_parquet(guard_write(OUT), index=False)
     lg.info(f"wrote {OUT}: {len(df)} rows, {df.groupby(['feature_set','layer','target','split','k','method']).ngroups} configs")

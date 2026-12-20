@@ -1,5 +1,5 @@
 """Stage 1c part 2 and 3: tables from the per-query file (results/s1c_summary.md) and fig_rootfree.
-Mean ± sd over the 5 struct splits. Paired deltas get a per-split bootstrap 95% CI over test molecules
+Primary = mean ± sd over struct s1..s4 (s0 selected the layers), 5-split mean in brackets. Paired deltas get a per-split bootstrap 95% CI over test molecules
 (1,000 resamples, seed 0, same resampling scheme as s1b.boot_delta) and the number of splits with delta > 0."""
 import os, sys, re, json
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))

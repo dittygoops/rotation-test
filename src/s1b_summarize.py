@@ -1,4 +1,4 @@
-"""Stage 1b summary tables (results/s1b_summary.md) and figures. Means ± sd over the 5 struct splits; best layers from
+"""Stage 1b summary tables (results/s1b_summary.md) and figures. Primary = mean ± sd over struct s1..s4 (s0 selected the layers), 5-split mean in brackets; best layers from
 results/s1b_best_layers.json (chosen on struct_s0 only)."""
 import os, sys, json
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -91,7 +91,7 @@ P("## 3. Added value (Part D)\n")
 P("Blocks = train-fit PCA-256, whitened, concatenated; ridge with alpha from a 10% inner validation slice. LLM blocks use the run's wproc-pom best layer: " +
   ", ".join(f"{r} L{bl(r,'pom')}" for r in ["base_A", "base_A_mean", "inst_A", "rand_A", "rand_A_mean"]) +
   ". Each base alone is `base@named`, on the same molecules as its combinations (all 4,963 named molecules; chem_fp@named is chem_fp restricted to those).\n")
-P("### 3a. Absolute scores (mean ± sd over 5 struct splits)\n")
+P("### 3a. Absolute scores (mean ± sd over struct s1..s4 [5-split mean])\n")
 P("| feature set | pom top1 | pom rank_pct | pom nn_jaccard | pom dim_r | iso rank_pct | iso nn_jaccard | iso dim_r | auroc138 | auroc_lf113 |\n|---|---|---|---|---|---|---|---|---|---|")
 names = []
 for base, add in COMBOS:

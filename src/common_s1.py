@@ -1,8 +1,8 @@
 """Shared helpers for stage 1 (and the v2 rerun, stage 1e).
-Output locations are controlled by one setting, RT_VERSION (default v2):
+Output locations (RT_VERSION must be v2; anything else raises):
   v2: features -> data/features_v2, changed processed files -> data/processed_v2 (unchanged ones are read from data/processed),
       results -> results/v2, figures -> results/v2/figs.
-  v1: the original locations (kept only so the frozen src_v1 numbers can be reproduced; never use it to write over v1 files).
+  v1 is reproduced by src_v1/, not by this module.
 """
 import os, re, json, logging
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -11,37 +11,42 @@ os.environ["HF_HUB_DISABLE_TELEMETRY"] = "1"
 import numpy as np, pandas as pd
 
 VERSION = os.environ.get("RT_VERSION", "v2")
-assert VERSION in ("v1", "v2"), VERSION
+if VERSION != "v2":
+    raise RuntimeError("v1 is reproduced by src_v1/, not by RT_VERSION=v1")
 PROC_V1 = f"{ROOT}/data/processed"                       # read-only for v2
 V1_DIRS = (f"{ROOT}/data/features", f"{ROOT}/data/processed", f"{ROOT}/results")
-if VERSION == "v2":
-    PROC = f"{ROOT}/data/processed_v2"                   # outputs of v2 (changed files only)
-    FEAT = f"{ROOT}/data/features_v2"
-    RES = f"{ROOT}/results/v2"
-    CACHE_V = f"{ROOT}/data/cache/v2"
-else:
-    PROC, FEAT, RES, CACHE_V = PROC_V1, f"{ROOT}/data/features", f"{ROOT}/results", f"{ROOT}/data/cache"
-LOGS = f"{ROOT}/logs" if VERSION == "v1" else f"{ROOT}/logs/v2"
+PROC = f"{ROOT}/data/processed_v2"                       # outputs of v2 (changed files only)
+FEAT = f"{ROOT}/data/features_v2"
+RES = f"{ROOT}/results/v2"
+CACHE_V = f"{ROOT}/data/cache/v2"
+LOGS = f"{ROOT}/logs/v2"
 FIGS = f"{RES}/figs"
 for d in (PROC, FEAT, RES, FIGS, LOGS, CACHE_V):
     os.makedirs(d, exist_ok=True)
 
+# processed files that must exist in PROC (v2); a missing one is an error, never a silent fallback to the v1 copy
+REQUIRE_V2 = frozenset({"molecules.parquet", "splits_namefam.parquet", "splits_namefam20.parquet"})
+
 
 def guard_write(path):
-    """Writing into a v1 location from a v2 run is a bug. Call this before writing any output file."""
-    if VERSION == "v2":
-        p = os.path.abspath(path)
-        bad = (p.startswith(f"{ROOT}/data/features/") or p.startswith(f"{ROOT}/data/processed/")
-               or (p.startswith(f"{ROOT}/results/") and not p.startswith(f"{ROOT}/results/v2/")))
-        if bad:
-            raise RuntimeError(f"refusing to write into a v1 location: {path}")
+    """Writing into a v1 location is a bug. Call this before writing any output file."""
+    p = os.path.abspath(path)
+    bad = (p.startswith(f"{ROOT}/data/features/") or p.startswith(f"{ROOT}/data/processed/")
+           or (p.startswith(f"{ROOT}/results/") and not p.startswith(f"{ROOT}/results/v2/")))
+    if bad:
+        raise RuntimeError(f"refusing to write into a v1 location: {path}")
     return path
 
 
 def pread(name):
-    """Path of a processed file: the v2 copy if one exists, otherwise the unchanged v1 file (read only)."""
+    """Path of a processed file: the v2 copy if one exists, otherwise the unchanged v1 file (read only).
+    Files in REQUIRE_V2 have no v1 fallback."""
     p2 = f"{PROC}/{name}"
-    return p2 if os.path.exists(p2) else f"{PROC_V1}/{name}"
+    if os.path.exists(p2):
+        return p2
+    if name in REQUIRE_V2:
+        raise FileNotFoundError(f"{p2} is required (v2 file); run the stage 1e builders")
+    return f"{PROC_V1}/{name}"
 
 
 MODELS = {
@@ -134,12 +139,10 @@ def name_type(s):
 
 def load_mols():
     """molecules table. v2: data/processed_v2/molecules.parquet (built by s1e_names.py) already carries prompt_name (v2 cleaning)
-    and name_type computed from the prompt name. v1: prompt_name from the v1 regex, name_type from the raw name."""
+    and name_type computed from the prompt name."""
     p = pread("molecules.parquet")
     m = pd.read_parquet(p)
-    if "prompt_name" not in m.columns:
-        assert VERSION == "v1", "v2 needs data/processed_v2/molecules.parquet (run s1e_names.py first)"
-        m["prompt_name"] = [clean_prompt_name_v1(x) if isinstance(x, str) else None for x in m["name"]]
+    assert "prompt_name" in m.columns, "v2 needs data/processed_v2/molecules.parquet (run s1e_names.py first)"
     return m
 
 
