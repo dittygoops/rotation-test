@@ -169,6 +169,76 @@ def test_paired_delta():
         assert r["verdict"] == "B better", (m, r)
 
 
+def _const_frames(splits, n=300, p=0.3, seed=0, disjoint=False):
+    """A beats B on a fixed 0/1 pattern. Overlapping: the same mol_ids and identical deltas in every split."""
+    import pandas as pd
+    rng = np.random.default_rng(seed)
+    win = rng.random(n) < p
+    pa, pb = [], []
+    for i, sp in enumerate(splits):
+        if disjoint:
+            win = np.random.default_rng(seed + 1 + i).random(n) < p
+        ids = np.arange(n) + (i * n if disjoint else 0)
+        base = dict(split=sp, mol_id=ids, name_type="common", jac_nn=0.0)
+        pa.append(pd.DataFrame(base | {"rank": np.where(win, 1.0, 5.0)}))
+        pb.append(pd.DataFrame(base | {"rank": np.full(n, 5.0)}))
+    return pd.concat(pa, ignore_index=True), pd.concat(pb, ignore_index=True)
+
+
+def test_cluster_overlap_widens():
+    from s1f_stats import paired_delta
+    sp = [f"s{i}" for i in range(20)]
+    pa, pb = _const_frames(sp)
+    r = paired_delta(pa, pb, "top1", sp)
+    wc, wh = r["hi_clu"] - r["lo_clu"], r["hi"] - r["lo"]
+    print(f"  overlap widths cluster {wc:.4f} hier {wh:.4f}")
+    assert wc > 3 * wh, (wc, wh)
+
+
+def test_cluster_disjoint_agrees():
+    from s1f_stats import paired_delta
+    sp = [f"s{i}" for i in range(8)]
+    pa, pb = _const_frames(sp, disjoint=True)
+    r = paired_delta(pa, pb, "top1", sp)
+    wc, wm = r["hi_clu"] - r["lo_clu"], r["hi_mol"] - r["lo_mol"]
+    print(f"  disjoint widths cluster {wc:.4f} mol {wm:.4f}")
+    assert abs(wc - wm) / wm < 0.25, (wc, wm)
+
+
+def test_verdict_needs_both_cis():
+    import pandas as pd
+    from s1f_stats import paired_delta, _verdict_both
+    assert _verdict_both(0.01, 0.05, -0.01, 0.05) == "no reliable difference"
+    assert _verdict_both(0.01, 0.05, 0.005, 0.06) == "A better"
+    assert _verdict_both(-0.05, -0.01, -0.06, 0.01) == "no reliable difference"
+    assert _verdict_both(-0.05, -0.01, -0.06, -0.005) == "B better"
+    # end to end: 20 fully overlapping splits, 300 molecules, ~1.5% win rate (seed 4). Hier CI excludes 0, cluster CI does not
+    sp = [f"s{i}" for i in range(20)]
+    pa, pb = _const_frames(sp, n=300, p=0.015, seed=4)
+    r = paired_delta(pa, pb, "top1", sp)
+    print(f"  mean {r['mean']:.4f} hier [{r['lo']:.4f},{r['hi']:.4f}] clu [{r['lo_clu']:.4f},{r['hi_clu']:.4f}] {r['verdict']}")
+    assert r["lo"] > 0 and r["lo_clu"] <= 0, r
+    assert r["verdict"] == "no reliable difference", r
+    r2 = paired_delta(pb, pa, "top1", sp)   # swapped: B better would need both CIs
+    assert r2["hi"] < 0 and r2["hi_clu"] >= 0 and r2["verdict"] == "no reliable difference", r2
+
+
+def test_cluster_real_reference():
+    import json, pandas as pd
+    from s1f_stats import paired_delta
+    R = f"{ROOT}/results/v2"
+    q = pd.read_parquet(f"{R}/s1d20_perquery.parquet")
+    B = json.load(open(f"{R}/s1b_best_layers.json"))
+    splits = [f"namefam20_s{i}" for i in range(20)]
+    a = q[(q.feature_set == "base_A_mean") & (q.target == "pom") & (q.method == "wproc") & (q.k == 256) &
+          (q.layer == B["base_A_mean"]["wproc_pom"])]
+    b = q[(q.feature_set == "letters_name") & (q.target == "pom") & (q.method == "wproc") & (q.k == 256)]
+    r = paired_delta(a, b, "top1", splits, "common")
+    print(f"  real mean {r['mean']:+.4f} clu [{r['lo_clu']:+.4f},{r['hi_clu']:+.4f}] hier [{r['lo']:+.4f},{r['hi']:+.4f}]")
+    assert abs(r["mean"] - 0.0282) <= 0.0001, r["mean"]
+    assert abs(r["lo_clu"] - 0.0049) <= 0.004 and abs(r["hi_clu"] - 0.0533) <= 0.004, r
+
+
 def test_rank_pct_uses_full_n_test():
     import pandas as pd
     from s1f_stats import perq_values

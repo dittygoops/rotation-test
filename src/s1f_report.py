@@ -126,10 +126,11 @@ def _compute_contrasts(tabs):
 def _section2(tabs, res):
     L = ["## 2. Contrasts (A minus B)\n",
          "Mean is the raw A minus B over the splits (for rank_pct negative favours A). hier CI resamples splits then queries; mol CI resamples queries "
-         "only. Verdict uses the hierarchical CI.\n"]
+         "only; cluster CI resamples molecules (the independent unit, shared across overlapping splits) and recomputes every split's mean. "
+         "Verdict rule: A better or B better only if the hierarchical CI and the cluster CI both exclude 0 on the same side; otherwise no reliable difference.\n"]
     for key, tab in tabs.items():
         L.append(f"### {TABLE_KEYS[key][0]}\n")
-        L.append("| contrast | target | subset | metric | mean | hier CI | mol CI | n_better/n_splits | verdict |\n|---|---|---|---|---|---|---|---|---|")
+        L.append("| contrast | target | subset | metric | mean | hier CI | mol CI | cluster CI | n_better/n_splits | verdict |\n|---|---|---|---|---|---|---|---|---|---|")
         for cid, A, B, subs in CONTRASTS:
             for tg in ("pom", "iso"):
                 for sn in subs:
@@ -137,10 +138,10 @@ def _section2(tabs, res):
                         r = res[(key, cid, tg, sn, m)]
                         lab = f"{cid}. {A} vs {B}"
                         if r is None:
-                            L.append(f"| {lab} | {tg} | {sn} | {m} | n/a | n/a | n/a | n/a | n/a |")
+                            L.append(f"| {lab} | {tg} | {sn} | {m} | n/a | n/a | n/a | n/a | n/a | n/a |")
                         else:
                             L.append(f"| {lab} | {tg} | {sn} | {m} | {_fmt(r['mean'])} | [{_fmt(r['lo'])}, {_fmt(r['hi'])}] | "
-                                     f"[{_fmt(r['lo_mol'])}, {_fmt(r['hi_mol'])}] | {r['n_better']}/{r['n_splits']} | {r['verdict']} |")
+                                     f"[{_fmt(r['lo_mol'])}, {_fmt(r['hi_mol'])}] | [{_fmt(r['lo_clu'])}, {_fmt(r['hi_clu'])}] | {r['n_better']}/{r['n_splits']} | {r['verdict']} |")
         L.append("")
     return L
 
@@ -157,7 +158,7 @@ def _changed(r1, r2):
 
 def _section3(tabs, res):
     cols = list(TABLE_KEYS)
-    L = ["## 3. v1 vs v2 under the CI rule\n",
+    L = ["## 3. v1 vs v2 under the two-CI rule\n",
          "Side by side, not a cross-table delta: per-query pairing across code versions is not meaningful because the name types differ. "
          "Each cell is the mean A minus B and the verdict. CHANGED marks a differing verdict for struct (v1 vs v2) and for namefam "
          "(v1 vs v2 code on v2 splits).\n",
@@ -223,6 +224,8 @@ def build(tables, best, splits=None):
     tabs = {k: _Table(k, tables[k], best[k]) for k in TABLE_KEYS if k in tables}
     res = _compute_contrasts(tabs)
     L = ["# Stage 1f conclusions\n",
+         "Verdict rule: for each contrast A minus B, A better or B better only if both the hierarchical CI and the molecule-cluster CI exclude 0 "
+         "on the same side (rank_pct: lower is better); otherwise no reliable difference.\n",
          "Tables present: " + ", ".join(TABLE_KEYS[k][0] for k in tabs) + "; absent: " +
          (", ".join(TABLE_KEYS[k][0] for k in TABLE_KEYS if k not in tabs) or "none") + " (n/a cells).\n"]
     return "\n".join(L + _section1(tabs) + _section2(tabs, res) + _section3(tabs, res) + _section4(splits))

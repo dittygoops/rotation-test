@@ -1,5 +1,7 @@
 # Stage 1f conclusions
 
+Verdict rule: for each contrast A minus B, A better or B better only if both the hierarchical CI and the molecule-cluster CI exclude 0 on the same side (rank_pct: lower is better); otherwise no reliable difference.
+
 Tables present: struct v1, struct v2, namefam v1 (v1 code, v1 splits), namefam v2 code, v1 splits, namefam v2 code, v2 splits, namefam20 (all 20); absent: none (n/a cells).
 
 ## 1. Headline per split set
@@ -704,519 +706,519 @@ Mean ± sd over the split set's test splits (struct and namefam sets exclude _s0
 
 ## 2. Contrasts (A minus B)
 
-Mean is the raw A minus B over the splits (for rank_pct negative favours A). hier CI resamples splits then queries; mol CI resamples queries only. Verdict uses the hierarchical CI.
+Mean is the raw A minus B over the splits (for rank_pct negative favours A). hier CI resamples splits then queries; mol CI resamples queries only; cluster CI resamples molecules (the independent unit, shared across overlapping splits) and recomputes every split's mean. Verdict rule: A better or B better only if the hierarchical CI and the cluster CI both exclude 0 on the same side; otherwise no reliable difference.
 
 ### struct v1
 
-| contrast | target | subset | metric | mean | hier CI | mol CI | n_better/n_splits | verdict |
-|---|---|---|---|---|---|---|---|---|
-| a. base_A_mean vs letters_name | pom | all | top1 | +0.0003 | [-0.0191, +0.0189] | [-0.0141, +0.0138] | 2/4 | no reliable difference |
-| a. base_A_mean vs letters_name | pom | all | top5 | -0.0325 | [-0.0512, -0.0138] | [-0.0456, -0.0174] | 0/4 | B better |
-| a. base_A_mean vs letters_name | pom | all | rank_pct | +0.0035 | [+0.0009, +0.0065] | [+0.0012, +0.0058] | 0/4 | B better |
-| a. base_A_mean vs letters_name | pom | all | nn_jaccard | -0.0014 | [-0.0212, +0.0159] | [-0.0140, +0.0112] | 2/4 | no reliable difference |
-| a. base_A_mean vs letters_name | pom | common | top1 | +0.0593 | [+0.0270, +0.0896] | [+0.0325, +0.0841] | 4/4 | A better |
-| a. base_A_mean vs letters_name | pom | common | top5 | +0.0509 | [+0.0118, +0.0896] | [+0.0237, +0.0789] | 4/4 | A better |
-| a. base_A_mean vs letters_name | pom | common | rank_pct | +0.0050 | [-0.0050, +0.0148] | [-0.0016, +0.0116] | 2/4 | no reliable difference |
-| a. base_A_mean vs letters_name | pom | common | nn_jaccard | +0.0531 | [+0.0249, +0.0832] | [+0.0284, +0.0762] | 4/4 | A better |
-| a. base_A_mean vs letters_name | pom | systematic | top1 | -0.0201 | [-0.0470, +0.0064] | [-0.0371, -0.0036] | 1/4 | no reliable difference |
-| a. base_A_mean vs letters_name | pom | systematic | top5 | -0.0610 | [-0.0803, -0.0402] | [-0.0774, -0.0445] | 0/4 | B better |
-| a. base_A_mean vs letters_name | pom | systematic | rank_pct | +0.0030 | [+0.0012, +0.0050] | [+0.0012, +0.0049] | 0/4 | B better |
-| a. base_A_mean vs letters_name | pom | systematic | nn_jaccard | -0.0200 | [-0.0428, +0.0018] | [-0.0347, -0.0052] | 1/4 | no reliable difference |
-| a. base_A_mean vs letters_name | iso | all | top1 | -0.0013 | [-0.0088, +0.0063] | [-0.0080, +0.0053] | 1/4 | no reliable difference |
-| a. base_A_mean vs letters_name | iso | all | top5 | -0.0116 | [-0.0250, +0.0020] | [-0.0216, -0.0015] | 0/4 | no reliable difference |
-| a. base_A_mean vs letters_name | iso | all | rank_pct | +0.0069 | [-0.0010, +0.0149] | [+0.0018, +0.0119] | 1/4 | no reliable difference |
-| a. base_A_mean vs letters_name | iso | all | nn_jaccard | -0.0077 | [-0.0165, +0.0017] | [-0.0153, -0.0007] | 0/4 | no reliable difference |
-| a. base_A_mean vs letters_name | iso | common | top1 | +0.0054 | [-0.0084, +0.0186] | [-0.0065, +0.0180] | 3/4 | no reliable difference |
-| a. base_A_mean vs letters_name | iso | common | top5 | -0.0065 | [-0.0300, +0.0167] | [-0.0274, +0.0144] | 1/4 | no reliable difference |
-| a. base_A_mean vs letters_name | iso | common | rank_pct | +0.0042 | [-0.0115, +0.0193] | [-0.0078, +0.0156] | 1/4 | no reliable difference |
-| a. base_A_mean vs letters_name | iso | common | nn_jaccard | -0.0016 | [-0.0228, +0.0218] | [-0.0179, +0.0157] | 1/4 | no reliable difference |
-| a. base_A_mean vs letters_name | iso | systematic | top1 | -0.0037 | [-0.0120, +0.0044] | [-0.0112, +0.0034] | 1/4 | no reliable difference |
-| a. base_A_mean vs letters_name | iso | systematic | top5 | -0.0137 | [-0.0310, +0.0024] | [-0.0257, -0.0022] | 0/4 | no reliable difference |
-| a. base_A_mean vs letters_name | iso | systematic | rank_pct | +0.0079 | [-0.0008, +0.0178] | [+0.0023, +0.0137] | 0/4 | no reliable difference |
-| a. base_A_mean vs letters_name | iso | systematic | nn_jaccard | -0.0103 | [-0.0212, +0.0004] | [-0.0181, -0.0020] | 1/4 | no reliable difference |
-| b. inst_A_mean vs letters_name | pom | all | top1 | +0.0093 | [-0.0078, +0.0265] | [-0.0053, +0.0237] | 3/4 | no reliable difference |
-| b. inst_A_mean vs letters_name | pom | all | top5 | -0.0282 | [-0.0456, -0.0098] | [-0.0415, -0.0143] | 0/4 | B better |
-| b. inst_A_mean vs letters_name | pom | all | rank_pct | +0.0038 | [+0.0008, +0.0076] | [+0.0015, +0.0061] | 0/4 | B better |
-| b. inst_A_mean vs letters_name | pom | all | nn_jaccard | +0.0050 | [-0.0125, +0.0223] | [-0.0077, +0.0177] | 2/4 | no reliable difference |
-| b. inst_A_mean vs letters_name | pom | common | top1 | +0.0711 | [+0.0414, +0.1061] | [+0.0451, +0.0973] | 4/4 | A better |
-| b. inst_A_mean vs letters_name | pom | common | top5 | +0.0460 | [+0.0141, +0.0797] | [+0.0167, +0.0752] | 4/4 | A better |
-| b. inst_A_mean vs letters_name | pom | common | rank_pct | +0.0053 | [-0.0051, +0.0187] | [-0.0014, +0.0122] | 2/4 | no reliable difference |
-| b. inst_A_mean vs letters_name | pom | common | nn_jaccard | +0.0576 | [+0.0300, +0.0847] | [+0.0328, +0.0821] | 4/4 | A better |
-| b. inst_A_mean vs letters_name | iso | all | top1 | -0.0053 | [-0.0126, +0.0022] | [-0.0121, +0.0015] | 0/4 | no reliable difference |
-| b. inst_A_mean vs letters_name | iso | all | top5 | -0.0161 | [-0.0283, -0.0035] | [-0.0269, -0.0058] | 0/4 | B better |
-| b. inst_A_mean vs letters_name | iso | all | rank_pct | +0.0148 | [+0.0058, +0.0245] | [+0.0093, +0.0203] | 0/4 | B better |
-| b. inst_A_mean vs letters_name | iso | all | nn_jaccard | -0.0157 | [-0.0257, -0.0054] | [-0.0236, -0.0084] | 0/4 | B better |
-| b. inst_A_mean vs letters_name | iso | common | top1 | +0.0007 | [-0.0138, +0.0156] | [-0.0129, +0.0145] | 2/4 | no reliable difference |
-| b. inst_A_mean vs letters_name | iso | common | top5 | -0.0134 | [-0.0374, +0.0118] | [-0.0359, +0.0099] | 0/4 | no reliable difference |
-| b. inst_A_mean vs letters_name | iso | common | rank_pct | +0.0109 | [-0.0049, +0.0264] | [-0.0018, +0.0231] | 1/4 | no reliable difference |
-| b. inst_A_mean vs letters_name | iso | common | nn_jaccard | -0.0123 | [-0.0342, +0.0103] | [-0.0291, +0.0051] | 1/4 | no reliable difference |
-| c. base_A_mean vs rand_A_mean | pom | all | top1 | +0.0554 | [+0.0331, +0.0789] | [+0.0426, +0.0682] | 4/4 | A better |
-| c. base_A_mean vs rand_A_mean | pom | all | top5 | +0.0681 | [+0.0427, +0.0944] | [+0.0538, +0.0824] | 4/4 | A better |
-| c. base_A_mean vs rand_A_mean | pom | all | rank_pct | -0.0110 | [-0.0156, -0.0071] | [-0.0138, -0.0081] | 4/4 | A better |
-| c. base_A_mean vs rand_A_mean | pom | all | nn_jaccard | +0.0566 | [+0.0378, +0.0750] | [+0.0445, +0.0682] | 4/4 | A better |
-| c. base_A_mean vs rand_A_mean | iso | all | top1 | +0.0053 | [-0.0028, +0.0133] | [-0.0005, +0.0111] | 3/4 | no reliable difference |
-| c. base_A_mean vs rand_A_mean | iso | all | top5 | +0.0143 | [+0.0040, +0.0247] | [+0.0043, +0.0244] | 4/4 | A better |
-| c. base_A_mean vs rand_A_mean | iso | all | rank_pct | -0.0287 | [-0.0345, -0.0227] | [-0.0344, -0.0227] | 4/4 | A better |
-| c. base_A_mean vs rand_A_mean | iso | all | nn_jaccard | +0.0215 | [+0.0107, +0.0321] | [+0.0142, +0.0284] | 4/4 | A better |
-| d. letters_name+base_A_mean vs letters_name@named | pom | all | top1 | +0.0551 | [+0.0430, +0.0671] | [+0.0453, +0.0657] | 4/4 | A better |
-| d. letters_name+base_A_mean vs letters_name@named | pom | all | top5 | +0.0589 | [+0.0468, +0.0718] | [+0.0488, +0.0687] | 4/4 | A better |
-| d. letters_name+base_A_mean vs letters_name@named | pom | all | rank_pct | -0.0062 | [-0.0078, -0.0046] | [-0.0076, -0.0048] | 4/4 | A better |
-| d. letters_name+base_A_mean vs letters_name@named | pom | all | nn_jaccard | +0.0461 | [+0.0367, +0.0558] | [+0.0372, +0.0548] | 4/4 | A better |
-| d. letters_name+base_A_mean vs letters_name@named | iso | all | top1 | +0.0051 | [-0.0022, +0.0121] | [+0.0003, +0.0101] | 3/4 | no reliable difference |
-| d. letters_name+base_A_mean vs letters_name@named | iso | all | top5 | +0.0103 | [+0.0030, +0.0179] | [+0.0033, +0.0174] | 4/4 | A better |
-| d. letters_name+base_A_mean vs letters_name@named | iso | all | rank_pct | -0.0087 | [-0.0124, -0.0056] | [-0.0111, -0.0063] | 4/4 | A better |
-| d. letters_name+base_A_mean vs letters_name@named | iso | all | nn_jaccard | +0.0133 | [+0.0042, +0.0220] | [+0.0082, +0.0185] | 4/4 | A better |
-| e. letters_name+rand_A_mean vs letters_name@named | pom | all | top1 | +0.0199 | [+0.0088, +0.0297] | [+0.0103, +0.0290] | 4/4 | A better |
-| e. letters_name+rand_A_mean vs letters_name@named | pom | all | top5 | +0.0287 | [+0.0174, +0.0399] | [+0.0196, +0.0380] | 4/4 | A better |
-| e. letters_name+rand_A_mean vs letters_name@named | pom | all | rank_pct | -0.0014 | [-0.0030, +0.0002] | [-0.0028, -0.0000] | 4/4 | no reliable difference |
-| e. letters_name+rand_A_mean vs letters_name@named | pom | all | nn_jaccard | +0.0146 | [+0.0050, +0.0236] | [+0.0061, +0.0228] | 4/4 | A better |
-| e. letters_name+rand_A_mean vs letters_name@named | iso | all | top1 | +0.0068 | [+0.0008, +0.0129] | [+0.0023, +0.0116] | 4/4 | A better |
-| e. letters_name+rand_A_mean vs letters_name@named | iso | all | top5 | +0.0035 | [-0.0055, +0.0126] | [-0.0035, +0.0103] | 3/4 | no reliable difference |
-| e. letters_name+rand_A_mean vs letters_name@named | iso | all | rank_pct | +0.0014 | [-0.0010, +0.0038] | [-0.0008, +0.0036] | 1/4 | no reliable difference |
-| e. letters_name+rand_A_mean vs letters_name@named | iso | all | nn_jaccard | +0.0080 | [+0.0025, +0.0138] | [+0.0031, +0.0129] | 4/4 | A better |
-| f. letters_name+base_A_mean vs letters_name+rand_A_mean | pom | all | top1 | +0.0352 | [+0.0218, +0.0480] | [+0.0243, +0.0460] | 4/4 | A better |
-| f. letters_name+base_A_mean vs letters_name+rand_A_mean | pom | all | top5 | +0.0302 | [+0.0173, +0.0453] | [+0.0209, +0.0400] | 4/4 | A better |
-| f. letters_name+base_A_mean vs letters_name+rand_A_mean | pom | all | rank_pct | -0.0047 | [-0.0070, -0.0027] | [-0.0064, -0.0033] | 4/4 | A better |
-| f. letters_name+base_A_mean vs letters_name+rand_A_mean | pom | all | nn_jaccard | +0.0315 | [+0.0191, +0.0435] | [+0.0222, +0.0408] | 4/4 | A better |
-| f. letters_name+base_A_mean vs letters_name+rand_A_mean | iso | all | top1 | -0.0018 | [-0.0073, +0.0035] | [-0.0070, +0.0035] | 0/4 | no reliable difference |
-| f. letters_name+base_A_mean vs letters_name+rand_A_mean | iso | all | top5 | +0.0068 | [-0.0018, +0.0156] | [-0.0003, +0.0141] | 4/4 | no reliable difference |
-| f. letters_name+base_A_mean vs letters_name+rand_A_mean | iso | all | rank_pct | -0.0101 | [-0.0139, -0.0065] | [-0.0126, -0.0075] | 4/4 | A better |
-| f. letters_name+base_A_mean vs letters_name+rand_A_mean | iso | all | nn_jaccard | +0.0053 | [-0.0018, +0.0121] | [-0.0001, +0.0106] | 4/4 | no reliable difference |
-| g. chem_fp+base_A_mean vs chem_fp@named | pom | all | top1 | +0.0088 | [-0.0108, +0.0266] | [-0.0040, +0.0211] | 3/4 | no reliable difference |
-| g. chem_fp+base_A_mean vs chem_fp@named | pom | all | top5 | +0.0045 | [-0.0095, +0.0237] | [-0.0033, +0.0123] | 1/4 | no reliable difference |
-| g. chem_fp+base_A_mean vs chem_fp@named | pom | all | rank_pct | -0.0005 | [-0.0011, -0.0000] | [-0.0007, -0.0003] | 4/4 | A better |
-| g. chem_fp+base_A_mean vs chem_fp@named | pom | all | nn_jaccard | +0.0101 | [-0.0084, +0.0274] | [-0.0003, +0.0205] | 3/4 | no reliable difference |
-| g. chem_fp+base_A_mean vs chem_fp@named | iso | all | top1 | +0.0020 | [-0.0063, +0.0103] | [-0.0033, +0.0076] | 3/4 | no reliable difference |
-| g. chem_fp+base_A_mean vs chem_fp@named | iso | all | top5 | +0.0146 | [+0.0045, +0.0244] | [+0.0053, +0.0244] | 4/4 | A better |
-| g. chem_fp+base_A_mean vs chem_fp@named | iso | all | rank_pct | -0.0017 | [-0.0040, +0.0006] | [-0.0037, +0.0003] | 4/4 | no reliable difference |
-| g. chem_fp+base_A_mean vs chem_fp@named | iso | all | nn_jaccard | +0.0056 | [-0.0007, +0.0123] | [-0.0002, +0.0116] | 4/4 | no reliable difference |
+| contrast | target | subset | metric | mean | hier CI | mol CI | cluster CI | n_better/n_splits | verdict |
+|---|---|---|---|---|---|---|---|---|---|
+| a. base_A_mean vs letters_name | pom | all | top1 | +0.0003 | [-0.0191, +0.0189] | [-0.0141, +0.0138] | [-0.0149, +0.0161] | 2/4 | no reliable difference |
+| a. base_A_mean vs letters_name | pom | all | top5 | -0.0325 | [-0.0512, -0.0138] | [-0.0456, -0.0174] | [-0.0478, -0.0168] | 0/4 | B better |
+| a. base_A_mean vs letters_name | pom | all | rank_pct | +0.0035 | [+0.0009, +0.0065] | [+0.0012, +0.0058] | [+0.0007, +0.0063] | 0/4 | B better |
+| a. base_A_mean vs letters_name | pom | all | nn_jaccard | -0.0014 | [-0.0212, +0.0159] | [-0.0140, +0.0112] | [-0.0149, +0.0123] | 2/4 | no reliable difference |
+| a. base_A_mean vs letters_name | pom | common | top1 | +0.0593 | [+0.0270, +0.0896] | [+0.0325, +0.0841] | [+0.0308, +0.0884] | 4/4 | A better |
+| a. base_A_mean vs letters_name | pom | common | top5 | +0.0509 | [+0.0118, +0.0896] | [+0.0237, +0.0789] | [+0.0200, +0.0822] | 4/4 | A better |
+| a. base_A_mean vs letters_name | pom | common | rank_pct | +0.0050 | [-0.0050, +0.0148] | [-0.0016, +0.0116] | [-0.0035, +0.0130] | 2/4 | no reliable difference |
+| a. base_A_mean vs letters_name | pom | common | nn_jaccard | +0.0531 | [+0.0249, +0.0832] | [+0.0284, +0.0762] | [+0.0271, +0.0803] | 4/4 | A better |
+| a. base_A_mean vs letters_name | pom | systematic | top1 | -0.0201 | [-0.0470, +0.0064] | [-0.0371, -0.0036] | [-0.0389, -0.0017] | 1/4 | no reliable difference |
+| a. base_A_mean vs letters_name | pom | systematic | top5 | -0.0610 | [-0.0803, -0.0402] | [-0.0774, -0.0445] | [-0.0784, -0.0430] | 0/4 | B better |
+| a. base_A_mean vs letters_name | pom | systematic | rank_pct | +0.0030 | [+0.0012, +0.0050] | [+0.0012, +0.0049] | [+0.0004, +0.0054] | 0/4 | B better |
+| a. base_A_mean vs letters_name | pom | systematic | nn_jaccard | -0.0200 | [-0.0428, +0.0018] | [-0.0347, -0.0052] | [-0.0360, -0.0041] | 1/4 | no reliable difference |
+| a. base_A_mean vs letters_name | iso | all | top1 | -0.0013 | [-0.0088, +0.0063] | [-0.0080, +0.0053] | [-0.0087, +0.0056] | 1/4 | no reliable difference |
+| a. base_A_mean vs letters_name | iso | all | top5 | -0.0116 | [-0.0250, +0.0020] | [-0.0216, -0.0015] | [-0.0228, -0.0004] | 0/4 | no reliable difference |
+| a. base_A_mean vs letters_name | iso | all | rank_pct | +0.0069 | [-0.0010, +0.0149] | [+0.0018, +0.0119] | [+0.0009, +0.0128] | 1/4 | no reliable difference |
+| a. base_A_mean vs letters_name | iso | all | nn_jaccard | -0.0077 | [-0.0165, +0.0017] | [-0.0153, -0.0007] | [-0.0158, +0.0008] | 0/4 | no reliable difference |
+| a. base_A_mean vs letters_name | iso | common | top1 | +0.0054 | [-0.0084, +0.0186] | [-0.0065, +0.0180] | [-0.0070, +0.0188] | 3/4 | no reliable difference |
+| a. base_A_mean vs letters_name | iso | common | top5 | -0.0065 | [-0.0300, +0.0167] | [-0.0274, +0.0144] | [-0.0310, +0.0165] | 1/4 | no reliable difference |
+| a. base_A_mean vs letters_name | iso | common | rank_pct | +0.0042 | [-0.0115, +0.0193] | [-0.0078, +0.0156] | [-0.0095, +0.0174] | 1/4 | no reliable difference |
+| a. base_A_mean vs letters_name | iso | common | nn_jaccard | -0.0016 | [-0.0228, +0.0218] | [-0.0179, +0.0157] | [-0.0190, +0.0176] | 1/4 | no reliable difference |
+| a. base_A_mean vs letters_name | iso | systematic | top1 | -0.0037 | [-0.0120, +0.0044] | [-0.0112, +0.0034] | [-0.0120, +0.0041] | 1/4 | no reliable difference |
+| a. base_A_mean vs letters_name | iso | systematic | top5 | -0.0137 | [-0.0310, +0.0024] | [-0.0257, -0.0022] | [-0.0269, -0.0001] | 0/4 | no reliable difference |
+| a. base_A_mean vs letters_name | iso | systematic | rank_pct | +0.0079 | [-0.0008, +0.0178] | [+0.0023, +0.0137] | [+0.0011, +0.0148] | 0/4 | no reliable difference |
+| a. base_A_mean vs letters_name | iso | systematic | nn_jaccard | -0.0103 | [-0.0212, +0.0004] | [-0.0181, -0.0020] | [-0.0191, -0.0013] | 1/4 | no reliable difference |
+| b. inst_A_mean vs letters_name | pom | all | top1 | +0.0093 | [-0.0078, +0.0265] | [-0.0053, +0.0237] | [-0.0068, +0.0259] | 3/4 | no reliable difference |
+| b. inst_A_mean vs letters_name | pom | all | top5 | -0.0282 | [-0.0456, -0.0098] | [-0.0415, -0.0143] | [-0.0444, -0.0128] | 0/4 | B better |
+| b. inst_A_mean vs letters_name | pom | all | rank_pct | +0.0038 | [+0.0008, +0.0076] | [+0.0015, +0.0061] | [+0.0012, +0.0066] | 0/4 | B better |
+| b. inst_A_mean vs letters_name | pom | all | nn_jaccard | +0.0050 | [-0.0125, +0.0223] | [-0.0077, +0.0177] | [-0.0092, +0.0191] | 2/4 | no reliable difference |
+| b. inst_A_mean vs letters_name | pom | common | top1 | +0.0711 | [+0.0414, +0.1061] | [+0.0451, +0.0973] | [+0.0422, +0.0997] | 4/4 | A better |
+| b. inst_A_mean vs letters_name | pom | common | top5 | +0.0460 | [+0.0141, +0.0797] | [+0.0167, +0.0752] | [+0.0116, +0.0781] | 4/4 | A better |
+| b. inst_A_mean vs letters_name | pom | common | rank_pct | +0.0053 | [-0.0051, +0.0187] | [-0.0014, +0.0122] | [-0.0032, +0.0131] | 2/4 | no reliable difference |
+| b. inst_A_mean vs letters_name | pom | common | nn_jaccard | +0.0576 | [+0.0300, +0.0847] | [+0.0328, +0.0821] | [+0.0305, +0.0839] | 4/4 | A better |
+| b. inst_A_mean vs letters_name | iso | all | top1 | -0.0053 | [-0.0126, +0.0022] | [-0.0121, +0.0015] | [-0.0133, +0.0023] | 0/4 | no reliable difference |
+| b. inst_A_mean vs letters_name | iso | all | top5 | -0.0161 | [-0.0283, -0.0035] | [-0.0269, -0.0058] | [-0.0281, -0.0044] | 0/4 | B better |
+| b. inst_A_mean vs letters_name | iso | all | rank_pct | +0.0148 | [+0.0058, +0.0245] | [+0.0093, +0.0203] | [+0.0084, +0.0213] | 0/4 | B better |
+| b. inst_A_mean vs letters_name | iso | all | nn_jaccard | -0.0157 | [-0.0257, -0.0054] | [-0.0236, -0.0084] | [-0.0243, -0.0067] | 0/4 | B better |
+| b. inst_A_mean vs letters_name | iso | common | top1 | +0.0007 | [-0.0138, +0.0156] | [-0.0129, +0.0145] | [-0.0138, +0.0146] | 2/4 | no reliable difference |
+| b. inst_A_mean vs letters_name | iso | common | top5 | -0.0134 | [-0.0374, +0.0118] | [-0.0359, +0.0099] | [-0.0389, +0.0116] | 0/4 | no reliable difference |
+| b. inst_A_mean vs letters_name | iso | common | rank_pct | +0.0109 | [-0.0049, +0.0264] | [-0.0018, +0.0231] | [-0.0037, +0.0255] | 1/4 | no reliable difference |
+| b. inst_A_mean vs letters_name | iso | common | nn_jaccard | -0.0123 | [-0.0342, +0.0103] | [-0.0291, +0.0051] | [-0.0317, +0.0068] | 1/4 | no reliable difference |
+| c. base_A_mean vs rand_A_mean | pom | all | top1 | +0.0554 | [+0.0331, +0.0789] | [+0.0426, +0.0682] | [+0.0401, +0.0705] | 4/4 | A better |
+| c. base_A_mean vs rand_A_mean | pom | all | top5 | +0.0681 | [+0.0427, +0.0944] | [+0.0538, +0.0824] | [+0.0525, +0.0844] | 4/4 | A better |
+| c. base_A_mean vs rand_A_mean | pom | all | rank_pct | -0.0110 | [-0.0156, -0.0071] | [-0.0138, -0.0081] | [-0.0141, -0.0079] | 4/4 | A better |
+| c. base_A_mean vs rand_A_mean | pom | all | nn_jaccard | +0.0566 | [+0.0378, +0.0750] | [+0.0445, +0.0682] | [+0.0431, +0.0705] | 4/4 | A better |
+| c. base_A_mean vs rand_A_mean | iso | all | top1 | +0.0053 | [-0.0028, +0.0133] | [-0.0005, +0.0111] | [-0.0012, +0.0115] | 3/4 | no reliable difference |
+| c. base_A_mean vs rand_A_mean | iso | all | top5 | +0.0143 | [+0.0040, +0.0247] | [+0.0043, +0.0244] | [+0.0031, +0.0259] | 4/4 | A better |
+| c. base_A_mean vs rand_A_mean | iso | all | rank_pct | -0.0287 | [-0.0345, -0.0227] | [-0.0344, -0.0227] | [-0.0354, -0.0222] | 4/4 | A better |
+| c. base_A_mean vs rand_A_mean | iso | all | nn_jaccard | +0.0215 | [+0.0107, +0.0321] | [+0.0142, +0.0284] | [+0.0137, +0.0293] | 4/4 | A better |
+| d. letters_name+base_A_mean vs letters_name@named | pom | all | top1 | +0.0551 | [+0.0430, +0.0671] | [+0.0453, +0.0657] | [+0.0441, +0.0658] | 4/4 | A better |
+| d. letters_name+base_A_mean vs letters_name@named | pom | all | top5 | +0.0589 | [+0.0468, +0.0718] | [+0.0488, +0.0687] | [+0.0486, +0.0697] | 4/4 | A better |
+| d. letters_name+base_A_mean vs letters_name@named | pom | all | rank_pct | -0.0062 | [-0.0078, -0.0046] | [-0.0076, -0.0048] | [-0.0078, -0.0046] | 4/4 | A better |
+| d. letters_name+base_A_mean vs letters_name@named | pom | all | nn_jaccard | +0.0461 | [+0.0367, +0.0558] | [+0.0372, +0.0548] | [+0.0365, +0.0555] | 4/4 | A better |
+| d. letters_name+base_A_mean vs letters_name@named | iso | all | top1 | +0.0051 | [-0.0022, +0.0121] | [+0.0003, +0.0101] | [+0.0000, +0.0099] | 3/4 | no reliable difference |
+| d. letters_name+base_A_mean vs letters_name@named | iso | all | top5 | +0.0103 | [+0.0030, +0.0179] | [+0.0033, +0.0174] | [+0.0030, +0.0179] | 4/4 | A better |
+| d. letters_name+base_A_mean vs letters_name@named | iso | all | rank_pct | -0.0087 | [-0.0124, -0.0056] | [-0.0111, -0.0063] | [-0.0114, -0.0061] | 4/4 | A better |
+| d. letters_name+base_A_mean vs letters_name@named | iso | all | nn_jaccard | +0.0133 | [+0.0042, +0.0220] | [+0.0082, +0.0185] | [+0.0078, +0.0188] | 4/4 | A better |
+| e. letters_name+rand_A_mean vs letters_name@named | pom | all | top1 | +0.0199 | [+0.0088, +0.0297] | [+0.0103, +0.0290] | [+0.0101, +0.0297] | 4/4 | A better |
+| e. letters_name+rand_A_mean vs letters_name@named | pom | all | top5 | +0.0287 | [+0.0174, +0.0399] | [+0.0196, +0.0380] | [+0.0191, +0.0383] | 4/4 | A better |
+| e. letters_name+rand_A_mean vs letters_name@named | pom | all | rank_pct | -0.0014 | [-0.0030, +0.0002] | [-0.0028, -0.0000] | [-0.0030, +0.0002] | 4/4 | no reliable difference |
+| e. letters_name+rand_A_mean vs letters_name@named | pom | all | nn_jaccard | +0.0146 | [+0.0050, +0.0236] | [+0.0061, +0.0228] | [+0.0064, +0.0233] | 4/4 | A better |
+| e. letters_name+rand_A_mean vs letters_name@named | iso | all | top1 | +0.0068 | [+0.0008, +0.0129] | [+0.0023, +0.0116] | [+0.0023, +0.0115] | 4/4 | A better |
+| e. letters_name+rand_A_mean vs letters_name@named | iso | all | top5 | +0.0035 | [-0.0055, +0.0126] | [-0.0035, +0.0103] | [-0.0034, +0.0109] | 3/4 | no reliable difference |
+| e. letters_name+rand_A_mean vs letters_name@named | iso | all | rank_pct | +0.0014 | [-0.0010, +0.0038] | [-0.0008, +0.0036] | [-0.0011, +0.0040] | 1/4 | no reliable difference |
+| e. letters_name+rand_A_mean vs letters_name@named | iso | all | nn_jaccard | +0.0080 | [+0.0025, +0.0138] | [+0.0031, +0.0129] | [+0.0032, +0.0130] | 4/4 | A better |
+| f. letters_name+base_A_mean vs letters_name+rand_A_mean | pom | all | top1 | +0.0352 | [+0.0218, +0.0480] | [+0.0243, +0.0460] | [+0.0241, +0.0466] | 4/4 | A better |
+| f. letters_name+base_A_mean vs letters_name+rand_A_mean | pom | all | top5 | +0.0302 | [+0.0173, +0.0453] | [+0.0209, +0.0400] | [+0.0205, +0.0399] | 4/4 | A better |
+| f. letters_name+base_A_mean vs letters_name+rand_A_mean | pom | all | rank_pct | -0.0047 | [-0.0070, -0.0027] | [-0.0064, -0.0033] | [-0.0066, -0.0030] | 4/4 | A better |
+| f. letters_name+base_A_mean vs letters_name+rand_A_mean | pom | all | nn_jaccard | +0.0315 | [+0.0191, +0.0435] | [+0.0222, +0.0408] | [+0.0211, +0.0416] | 4/4 | A better |
+| f. letters_name+base_A_mean vs letters_name+rand_A_mean | iso | all | top1 | -0.0018 | [-0.0073, +0.0035] | [-0.0070, +0.0035] | [-0.0073, +0.0037] | 0/4 | no reliable difference |
+| f. letters_name+base_A_mean vs letters_name+rand_A_mean | iso | all | top5 | +0.0068 | [-0.0018, +0.0156] | [-0.0003, +0.0141] | [-0.0007, +0.0145] | 4/4 | no reliable difference |
+| f. letters_name+base_A_mean vs letters_name+rand_A_mean | iso | all | rank_pct | -0.0101 | [-0.0139, -0.0065] | [-0.0126, -0.0075] | [-0.0130, -0.0073] | 4/4 | A better |
+| f. letters_name+base_A_mean vs letters_name+rand_A_mean | iso | all | nn_jaccard | +0.0053 | [-0.0018, +0.0121] | [-0.0001, +0.0106] | [-0.0004, +0.0108] | 4/4 | no reliable difference |
+| g. chem_fp+base_A_mean vs chem_fp@named | pom | all | top1 | +0.0088 | [-0.0108, +0.0266] | [-0.0040, +0.0211] | [-0.0047, +0.0226] | 3/4 | no reliable difference |
+| g. chem_fp+base_A_mean vs chem_fp@named | pom | all | top5 | +0.0045 | [-0.0095, +0.0237] | [-0.0033, +0.0123] | [-0.0042, +0.0134] | 1/4 | no reliable difference |
+| g. chem_fp+base_A_mean vs chem_fp@named | pom | all | rank_pct | -0.0005 | [-0.0011, -0.0000] | [-0.0007, -0.0003] | [-0.0007, -0.0003] | 4/4 | A better |
+| g. chem_fp+base_A_mean vs chem_fp@named | pom | all | nn_jaccard | +0.0101 | [-0.0084, +0.0274] | [-0.0003, +0.0205] | [-0.0007, +0.0212] | 3/4 | no reliable difference |
+| g. chem_fp+base_A_mean vs chem_fp@named | iso | all | top1 | +0.0020 | [-0.0063, +0.0103] | [-0.0033, +0.0076] | [-0.0039, +0.0078] | 3/4 | no reliable difference |
+| g. chem_fp+base_A_mean vs chem_fp@named | iso | all | top5 | +0.0146 | [+0.0045, +0.0244] | [+0.0053, +0.0244] | [+0.0047, +0.0250] | 4/4 | A better |
+| g. chem_fp+base_A_mean vs chem_fp@named | iso | all | rank_pct | -0.0017 | [-0.0040, +0.0006] | [-0.0037, +0.0003] | [-0.0042, +0.0007] | 4/4 | no reliable difference |
+| g. chem_fp+base_A_mean vs chem_fp@named | iso | all | nn_jaccard | +0.0056 | [-0.0007, +0.0123] | [-0.0002, +0.0116] | [-0.0008, +0.0121] | 4/4 | no reliable difference |
 
 ### struct v2
 
-| contrast | target | subset | metric | mean | hier CI | mol CI | n_better/n_splits | verdict |
-|---|---|---|---|---|---|---|---|---|
-| a. base_A_mean vs letters_name | pom | all | top1 | +0.0010 | [-0.0163, +0.0172] | [-0.0137, +0.0148] | 2/4 | no reliable difference |
-| a. base_A_mean vs letters_name | pom | all | top5 | -0.0345 | [-0.0534, -0.0143] | [-0.0486, -0.0194] | 0/4 | B better |
-| a. base_A_mean vs letters_name | pom | all | rank_pct | +0.0034 | [+0.0008, +0.0063] | [+0.0011, +0.0057] | 0/4 | B better |
-| a. base_A_mean vs letters_name | pom | all | nn_jaccard | -0.0020 | [-0.0204, +0.0139] | [-0.0142, +0.0105] | 2/4 | no reliable difference |
-| a. base_A_mean vs letters_name | pom | common | top1 | +0.0702 | [+0.0414, +0.0981] | [+0.0451, +0.0949] | 4/4 | A better |
-| a. base_A_mean vs letters_name | pom | common | top5 | +0.0503 | [+0.0130, +0.0894] | [+0.0228, +0.0788] | 4/4 | A better |
-| a. base_A_mean vs letters_name | pom | common | rank_pct | +0.0054 | [-0.0043, +0.0160] | [-0.0012, +0.0125] | 2/4 | no reliable difference |
-| a. base_A_mean vs letters_name | pom | common | nn_jaccard | +0.0638 | [+0.0343, +0.0930] | [+0.0402, +0.0867] | 4/4 | A better |
-| a. base_A_mean vs letters_name | pom | systematic | top1 | -0.0237 | [-0.0461, -0.0010] | [-0.0404, -0.0064] | 0/4 | B better |
-| a. base_A_mean vs letters_name | pom | systematic | top5 | -0.0648 | [-0.0846, -0.0443] | [-0.0802, -0.0481] | 0/4 | B better |
-| a. base_A_mean vs letters_name | pom | systematic | rank_pct | +0.0028 | [+0.0009, +0.0046] | [+0.0009, +0.0046] | 0/4 | B better |
-| a. base_A_mean vs letters_name | pom | systematic | nn_jaccard | -0.0254 | [-0.0447, -0.0065] | [-0.0400, -0.0103] | 0/4 | B better |
-| a. base_A_mean vs letters_name | iso | all | top1 | -0.0028 | [-0.0111, +0.0057] | [-0.0091, +0.0033] | 1/4 | no reliable difference |
-| a. base_A_mean vs letters_name | iso | all | top5 | -0.0146 | [-0.0254, -0.0030] | [-0.0249, -0.0042] | 0/4 | B better |
-| a. base_A_mean vs letters_name | iso | all | rank_pct | +0.0067 | [-0.0011, +0.0146] | [+0.0015, +0.0117] | 1/4 | no reliable difference |
-| a. base_A_mean vs letters_name | iso | all | nn_jaccard | -0.0090 | [-0.0186, +0.0014] | [-0.0166, -0.0023] | 0/4 | no reliable difference |
-| a. base_A_mean vs letters_name | iso | common | top1 | +0.0072 | [-0.0075, +0.0218] | [-0.0050, +0.0195] | 3/4 | no reliable difference |
-| a. base_A_mean vs letters_name | iso | common | top5 | -0.0097 | [-0.0396, +0.0196] | [-0.0306, +0.0114] | 1/4 | no reliable difference |
-| a. base_A_mean vs letters_name | iso | common | rank_pct | +0.0033 | [-0.0117, +0.0171] | [-0.0092, +0.0147] | 1/4 | no reliable difference |
-| a. base_A_mean vs letters_name | iso | common | nn_jaccard | +0.0063 | [-0.0152, +0.0268] | [-0.0104, +0.0223] | 3/4 | no reliable difference |
-| a. base_A_mean vs letters_name | iso | systematic | top1 | -0.0064 | [-0.0151, +0.0022] | [-0.0135, +0.0011] | 1/4 | no reliable difference |
-| a. base_A_mean vs letters_name | iso | systematic | top5 | -0.0169 | [-0.0343, -0.0001] | [-0.0294, -0.0052] | 0/4 | B better |
-| a. base_A_mean vs letters_name | iso | systematic | rank_pct | +0.0080 | [-0.0007, +0.0182] | [+0.0023, +0.0142] | 0/4 | no reliable difference |
-| a. base_A_mean vs letters_name | iso | systematic | nn_jaccard | -0.0149 | [-0.0266, -0.0034] | [-0.0232, -0.0072] | 0/4 | B better |
-| b. inst_A_mean vs letters_name | pom | all | top1 | +0.0103 | [-0.0075, +0.0287] | [-0.0043, +0.0247] | 3/4 | no reliable difference |
-| b. inst_A_mean vs letters_name | pom | all | top5 | -0.0264 | [-0.0424, -0.0083] | [-0.0402, -0.0123] | 0/4 | B better |
-| b. inst_A_mean vs letters_name | pom | all | rank_pct | +0.0039 | [+0.0008, +0.0078] | [+0.0016, +0.0062] | 0/4 | B better |
-| b. inst_A_mean vs letters_name | pom | all | nn_jaccard | +0.0056 | [-0.0118, +0.0240] | [-0.0075, +0.0181] | 2/4 | no reliable difference |
-| b. inst_A_mean vs letters_name | pom | common | top1 | +0.0767 | [+0.0448, +0.1101] | [+0.0499, +0.1012] | 4/4 | A better |
-| b. inst_A_mean vs letters_name | pom | common | top5 | +0.0483 | [+0.0170, +0.0788] | [+0.0195, +0.0763] | 4/4 | A better |
-| b. inst_A_mean vs letters_name | pom | common | rank_pct | +0.0055 | [-0.0051, +0.0193] | [-0.0012, +0.0123] | 2/4 | no reliable difference |
-| b. inst_A_mean vs letters_name | pom | common | nn_jaccard | +0.0628 | [+0.0358, +0.0887] | [+0.0388, +0.0858] | 4/4 | A better |
-| b. inst_A_mean vs letters_name | iso | all | top1 | -0.0010 | [-0.0101, +0.0085] | [-0.0078, +0.0057] | 1/4 | no reliable difference |
-| b. inst_A_mean vs letters_name | iso | all | top5 | -0.0138 | [-0.0255, -0.0018] | [-0.0242, -0.0035] | 0/4 | B better |
-| b. inst_A_mean vs letters_name | iso | all | rank_pct | +0.0075 | [-0.0003, +0.0150] | [+0.0022, +0.0126] | 1/4 | no reliable difference |
-| b. inst_A_mean vs letters_name | iso | all | nn_jaccard | -0.0067 | [-0.0167, +0.0039] | [-0.0146, +0.0005] | 1/4 | no reliable difference |
-| b. inst_A_mean vs letters_name | iso | common | top1 | +0.0086 | [-0.0057, +0.0222] | [-0.0032, +0.0204] | 3/4 | no reliable difference |
-| b. inst_A_mean vs letters_name | iso | common | top5 | -0.0083 | [-0.0364, +0.0185] | [-0.0303, +0.0132] | 1/4 | no reliable difference |
-| b. inst_A_mean vs letters_name | iso | common | rank_pct | +0.0057 | [-0.0101, +0.0204] | [-0.0067, +0.0174] | 1/4 | no reliable difference |
-| b. inst_A_mean vs letters_name | iso | common | nn_jaccard | +0.0068 | [-0.0141, +0.0263] | [-0.0090, +0.0230] | 3/4 | no reliable difference |
-| c. base_A_mean vs rand_A_mean | pom | all | top1 | +0.0559 | [+0.0352, +0.0764] | [+0.0426, +0.0692] | 4/4 | A better |
-| c. base_A_mean vs rand_A_mean | pom | all | top5 | +0.0709 | [+0.0456, +0.0968] | [+0.0573, +0.0849] | 4/4 | A better |
-| c. base_A_mean vs rand_A_mean | pom | all | rank_pct | -0.0111 | [-0.0156, -0.0072] | [-0.0139, -0.0083] | 4/4 | A better |
-| c. base_A_mean vs rand_A_mean | pom | all | nn_jaccard | +0.0561 | [+0.0369, +0.0734] | [+0.0438, +0.0680] | 4/4 | A better |
-| c. base_A_mean vs rand_A_mean | iso | all | top1 | +0.0030 | [-0.0053, +0.0115] | [-0.0030, +0.0088] | 2/4 | no reliable difference |
-| c. base_A_mean vs rand_A_mean | iso | all | top5 | +0.0121 | [+0.0015, +0.0226] | [+0.0020, +0.0224] | 4/4 | A better |
-| c. base_A_mean vs rand_A_mean | iso | all | rank_pct | -0.0288 | [-0.0347, -0.0229] | [-0.0346, -0.0228] | 4/4 | A better |
-| c. base_A_mean vs rand_A_mean | iso | all | nn_jaccard | +0.0193 | [+0.0082, +0.0298] | [+0.0119, +0.0263] | 4/4 | A better |
-| d. letters_name+base_A_mean vs letters_name@named | pom | all | top1 | +0.0508 | [+0.0379, +0.0634] | [+0.0405, +0.0619] | 4/4 | A better |
-| d. letters_name+base_A_mean vs letters_name@named | pom | all | top5 | +0.0697 | [+0.0553, +0.0836] | [+0.0594, +0.0805] | 4/4 | A better |
-| d. letters_name+base_A_mean vs letters_name@named | pom | all | rank_pct | -0.0066 | [-0.0084, -0.0049] | [-0.0081, -0.0052] | 4/4 | A better |
-| d. letters_name+base_A_mean vs letters_name@named | pom | all | nn_jaccard | +0.0451 | [+0.0353, +0.0552] | [+0.0364, +0.0547] | 4/4 | A better |
-| d. letters_name+base_A_mean vs letters_name@named | iso | all | top1 | +0.0048 | [-0.0003, +0.0098] | [+0.0000, +0.0098] | 4/4 | no reliable difference |
-| d. letters_name+base_A_mean vs letters_name@named | iso | all | top5 | +0.0128 | [+0.0035, +0.0227] | [+0.0058, +0.0201] | 4/4 | A better |
-| d. letters_name+base_A_mean vs letters_name@named | iso | all | rank_pct | -0.0092 | [-0.0127, -0.0058] | [-0.0115, -0.0069] | 4/4 | A better |
-| d. letters_name+base_A_mean vs letters_name@named | iso | all | nn_jaccard | +0.0139 | [+0.0066, +0.0211] | [+0.0088, +0.0191] | 4/4 | A better |
-| e. letters_name+rand_A_mean vs letters_name@named | pom | all | top1 | +0.0164 | [+0.0051, +0.0275] | [+0.0068, +0.0262] | 4/4 | A better |
-| e. letters_name+rand_A_mean vs letters_name@named | pom | all | top5 | +0.0357 | [+0.0234, +0.0484] | [+0.0261, +0.0453] | 4/4 | A better |
-| e. letters_name+rand_A_mean vs letters_name@named | pom | all | rank_pct | -0.0015 | [-0.0030, +0.0000] | [-0.0029, -0.0001] | 4/4 | no reliable difference |
-| e. letters_name+rand_A_mean vs letters_name@named | pom | all | nn_jaccard | +0.0132 | [+0.0037, +0.0229] | [+0.0048, +0.0218] | 4/4 | A better |
-| e. letters_name+rand_A_mean vs letters_name@named | iso | all | top1 | +0.0033 | [-0.0023, +0.0088] | [-0.0015, +0.0081] | 3/4 | no reliable difference |
-| e. letters_name+rand_A_mean vs letters_name@named | iso | all | top5 | +0.0111 | [-0.0007, +0.0227] | [+0.0038, +0.0179] | 3/4 | no reliable difference |
-| e. letters_name+rand_A_mean vs letters_name@named | iso | all | rank_pct | +0.0015 | [-0.0009, +0.0039] | [-0.0007, +0.0038] | 0/4 | no reliable difference |
-| e. letters_name+rand_A_mean vs letters_name@named | iso | all | nn_jaccard | +0.0054 | [-0.0001, +0.0111] | [+0.0002, +0.0106] | 4/4 | no reliable difference |
-| f. letters_name+base_A_mean vs letters_name+rand_A_mean | pom | all | top1 | +0.0345 | [+0.0209, +0.0486] | [+0.0241, +0.0453] | 4/4 | A better |
-| f. letters_name+base_A_mean vs letters_name+rand_A_mean | pom | all | top5 | +0.0340 | [+0.0203, +0.0503] | [+0.0241, +0.0441] | 4/4 | A better |
-| f. letters_name+base_A_mean vs letters_name+rand_A_mean | pom | all | rank_pct | -0.0051 | [-0.0074, -0.0030] | [-0.0068, -0.0035] | 4/4 | A better |
-| f. letters_name+base_A_mean vs letters_name+rand_A_mean | pom | all | nn_jaccard | +0.0319 | [+0.0203, +0.0436] | [+0.0226, +0.0411] | 4/4 | A better |
-| f. letters_name+base_A_mean vs letters_name+rand_A_mean | iso | all | top1 | +0.0015 | [-0.0048, +0.0079] | [-0.0038, +0.0071] | 2/4 | no reliable difference |
-| f. letters_name+base_A_mean vs letters_name+rand_A_mean | iso | all | top5 | +0.0018 | [-0.0068, +0.0113] | [-0.0055, +0.0093] | 1/4 | no reliable difference |
-| f. letters_name+base_A_mean vs letters_name+rand_A_mean | iso | all | rank_pct | -0.0108 | [-0.0140, -0.0075] | [-0.0131, -0.0082] | 4/4 | A better |
-| f. letters_name+base_A_mean vs letters_name+rand_A_mean | iso | all | nn_jaccard | +0.0085 | [+0.0002, +0.0168] | [+0.0030, +0.0143] | 4/4 | A better |
-| g. chem_fp+base_A_mean vs chem_fp@named | pom | all | top1 | +0.0138 | [-0.0008, +0.0281] | [+0.0007, +0.0267] | 4/4 | no reliable difference |
-| g. chem_fp+base_A_mean vs chem_fp@named | pom | all | top5 | +0.0063 | [-0.0101, +0.0272] | [-0.0012, +0.0141] | 2/4 | no reliable difference |
-| g. chem_fp+base_A_mean vs chem_fp@named | pom | all | rank_pct | -0.0005 | [-0.0011, -0.0000] | [-0.0006, -0.0003] | 4/4 | A better |
-| g. chem_fp+base_A_mean vs chem_fp@named | pom | all | nn_jaccard | +0.0126 | [-0.0002, +0.0262] | [+0.0016, +0.0227] | 4/4 | no reliable difference |
-| g. chem_fp+base_A_mean vs chem_fp@named | iso | all | top1 | +0.0020 | [-0.0043, +0.0088] | [-0.0038, +0.0083] | 3/4 | no reliable difference |
-| g. chem_fp+base_A_mean vs chem_fp@named | iso | all | top5 | +0.0068 | [-0.0038, +0.0175] | [-0.0028, +0.0166] | 3/4 | no reliable difference |
-| g. chem_fp+base_A_mean vs chem_fp@named | iso | all | rank_pct | -0.0016 | [-0.0038, +0.0008] | [-0.0036, +0.0004] | 4/4 | no reliable difference |
-| g. chem_fp+base_A_mean vs chem_fp@named | iso | all | nn_jaccard | +0.0020 | [-0.0047, +0.0089] | [-0.0042, +0.0085] | 3/4 | no reliable difference |
+| contrast | target | subset | metric | mean | hier CI | mol CI | cluster CI | n_better/n_splits | verdict |
+|---|---|---|---|---|---|---|---|---|---|
+| a. base_A_mean vs letters_name | pom | all | top1 | +0.0010 | [-0.0163, +0.0172] | [-0.0137, +0.0148] | [-0.0151, +0.0176] | 2/4 | no reliable difference |
+| a. base_A_mean vs letters_name | pom | all | top5 | -0.0345 | [-0.0534, -0.0143] | [-0.0486, -0.0194] | [-0.0505, -0.0186] | 0/4 | B better |
+| a. base_A_mean vs letters_name | pom | all | rank_pct | +0.0034 | [+0.0008, +0.0063] | [+0.0011, +0.0057] | [+0.0006, +0.0062] | 0/4 | B better |
+| a. base_A_mean vs letters_name | pom | all | nn_jaccard | -0.0020 | [-0.0204, +0.0139] | [-0.0142, +0.0105] | [-0.0161, +0.0121] | 2/4 | no reliable difference |
+| a. base_A_mean vs letters_name | pom | common | top1 | +0.0702 | [+0.0414, +0.0981] | [+0.0451, +0.0949] | [+0.0419, +0.0991] | 4/4 | A better |
+| a. base_A_mean vs letters_name | pom | common | top5 | +0.0503 | [+0.0130, +0.0894] | [+0.0228, +0.0788] | [+0.0195, +0.0806] | 4/4 | A better |
+| a. base_A_mean vs letters_name | pom | common | rank_pct | +0.0054 | [-0.0043, +0.0160] | [-0.0012, +0.0125] | [-0.0026, +0.0136] | 2/4 | no reliable difference |
+| a. base_A_mean vs letters_name | pom | common | nn_jaccard | +0.0638 | [+0.0343, +0.0930] | [+0.0402, +0.0867] | [+0.0367, +0.0905] | 4/4 | A better |
+| a. base_A_mean vs letters_name | pom | systematic | top1 | -0.0237 | [-0.0461, -0.0010] | [-0.0404, -0.0064] | [-0.0433, -0.0047] | 0/4 | B better |
+| a. base_A_mean vs letters_name | pom | systematic | top5 | -0.0648 | [-0.0846, -0.0443] | [-0.0802, -0.0481] | [-0.0835, -0.0472] | 0/4 | B better |
+| a. base_A_mean vs letters_name | pom | systematic | rank_pct | +0.0028 | [+0.0009, +0.0046] | [+0.0009, +0.0046] | [+0.0002, +0.0051] | 0/4 | B better |
+| a. base_A_mean vs letters_name | pom | systematic | nn_jaccard | -0.0254 | [-0.0447, -0.0065] | [-0.0400, -0.0103] | [-0.0419, -0.0085] | 0/4 | B better |
+| a. base_A_mean vs letters_name | iso | all | top1 | -0.0028 | [-0.0111, +0.0057] | [-0.0091, +0.0033] | [-0.0102, +0.0041] | 1/4 | no reliable difference |
+| a. base_A_mean vs letters_name | iso | all | top5 | -0.0146 | [-0.0254, -0.0030] | [-0.0249, -0.0042] | [-0.0257, -0.0029] | 0/4 | B better |
+| a. base_A_mean vs letters_name | iso | all | rank_pct | +0.0067 | [-0.0011, +0.0146] | [+0.0015, +0.0117] | [+0.0006, +0.0127] | 1/4 | no reliable difference |
+| a. base_A_mean vs letters_name | iso | all | nn_jaccard | -0.0090 | [-0.0186, +0.0014] | [-0.0166, -0.0023] | [-0.0173, -0.0009] | 0/4 | no reliable difference |
+| a. base_A_mean vs letters_name | iso | common | top1 | +0.0072 | [-0.0075, +0.0218] | [-0.0050, +0.0195] | [-0.0056, +0.0205] | 3/4 | no reliable difference |
+| a. base_A_mean vs letters_name | iso | common | top5 | -0.0097 | [-0.0396, +0.0196] | [-0.0306, +0.0114] | [-0.0329, +0.0144] | 1/4 | no reliable difference |
+| a. base_A_mean vs letters_name | iso | common | rank_pct | +0.0033 | [-0.0117, +0.0171] | [-0.0092, +0.0147] | [-0.0106, +0.0168] | 1/4 | no reliable difference |
+| a. base_A_mean vs letters_name | iso | common | nn_jaccard | +0.0063 | [-0.0152, +0.0268] | [-0.0104, +0.0223] | [-0.0101, +0.0248] | 3/4 | no reliable difference |
+| a. base_A_mean vs letters_name | iso | systematic | top1 | -0.0064 | [-0.0151, +0.0022] | [-0.0135, +0.0011] | [-0.0147, +0.0014] | 1/4 | no reliable difference |
+| a. base_A_mean vs letters_name | iso | systematic | top5 | -0.0169 | [-0.0343, -0.0001] | [-0.0294, -0.0052] | [-0.0298, -0.0034] | 0/4 | B better |
+| a. base_A_mean vs letters_name | iso | systematic | rank_pct | +0.0080 | [-0.0007, +0.0182] | [+0.0023, +0.0142] | [+0.0015, +0.0153] | 0/4 | no reliable difference |
+| a. base_A_mean vs letters_name | iso | systematic | nn_jaccard | -0.0149 | [-0.0266, -0.0034] | [-0.0232, -0.0072] | [-0.0239, -0.0062] | 0/4 | B better |
+| b. inst_A_mean vs letters_name | pom | all | top1 | +0.0103 | [-0.0075, +0.0287] | [-0.0043, +0.0247] | [-0.0066, +0.0267] | 3/4 | no reliable difference |
+| b. inst_A_mean vs letters_name | pom | all | top5 | -0.0264 | [-0.0424, -0.0083] | [-0.0402, -0.0123] | [-0.0438, -0.0103] | 0/4 | B better |
+| b. inst_A_mean vs letters_name | pom | all | rank_pct | +0.0039 | [+0.0008, +0.0078] | [+0.0016, +0.0062] | [+0.0013, +0.0067] | 0/4 | B better |
+| b. inst_A_mean vs letters_name | pom | all | nn_jaccard | +0.0056 | [-0.0118, +0.0240] | [-0.0075, +0.0181] | [-0.0093, +0.0202] | 2/4 | no reliable difference |
+| b. inst_A_mean vs letters_name | pom | common | top1 | +0.0767 | [+0.0448, +0.1101] | [+0.0499, +0.1012] | [+0.0474, +0.1057] | 4/4 | A better |
+| b. inst_A_mean vs letters_name | pom | common | top5 | +0.0483 | [+0.0170, +0.0788] | [+0.0195, +0.0763] | [+0.0151, +0.0809] | 4/4 | A better |
+| b. inst_A_mean vs letters_name | pom | common | rank_pct | +0.0055 | [-0.0051, +0.0193] | [-0.0012, +0.0123] | [-0.0024, +0.0134] | 2/4 | no reliable difference |
+| b. inst_A_mean vs letters_name | pom | common | nn_jaccard | +0.0628 | [+0.0358, +0.0887] | [+0.0388, +0.0858] | [+0.0354, +0.0892] | 4/4 | A better |
+| b. inst_A_mean vs letters_name | iso | all | top1 | -0.0010 | [-0.0101, +0.0085] | [-0.0078, +0.0057] | [-0.0089, +0.0064] | 1/4 | no reliable difference |
+| b. inst_A_mean vs letters_name | iso | all | top5 | -0.0138 | [-0.0255, -0.0018] | [-0.0242, -0.0035] | [-0.0252, -0.0021] | 0/4 | B better |
+| b. inst_A_mean vs letters_name | iso | all | rank_pct | +0.0075 | [-0.0003, +0.0150] | [+0.0022, +0.0126] | [+0.0013, +0.0136] | 1/4 | no reliable difference |
+| b. inst_A_mean vs letters_name | iso | all | nn_jaccard | -0.0067 | [-0.0167, +0.0039] | [-0.0146, +0.0005] | [-0.0154, +0.0015] | 1/4 | no reliable difference |
+| b. inst_A_mean vs letters_name | iso | common | top1 | +0.0086 | [-0.0057, +0.0222] | [-0.0032, +0.0204] | [-0.0045, +0.0223] | 3/4 | no reliable difference |
+| b. inst_A_mean vs letters_name | iso | common | top5 | -0.0083 | [-0.0364, +0.0185] | [-0.0303, +0.0132] | [-0.0318, +0.0161] | 1/4 | no reliable difference |
+| b. inst_A_mean vs letters_name | iso | common | rank_pct | +0.0057 | [-0.0101, +0.0204] | [-0.0067, +0.0174] | [-0.0082, +0.0199] | 1/4 | no reliable difference |
+| b. inst_A_mean vs letters_name | iso | common | nn_jaccard | +0.0068 | [-0.0141, +0.0263] | [-0.0090, +0.0230] | [-0.0113, +0.0251] | 3/4 | no reliable difference |
+| c. base_A_mean vs rand_A_mean | pom | all | top1 | +0.0559 | [+0.0352, +0.0764] | [+0.0426, +0.0692] | [+0.0411, +0.0709] | 4/4 | A better |
+| c. base_A_mean vs rand_A_mean | pom | all | top5 | +0.0709 | [+0.0456, +0.0968] | [+0.0573, +0.0849] | [+0.0556, +0.0866] | 4/4 | A better |
+| c. base_A_mean vs rand_A_mean | pom | all | rank_pct | -0.0111 | [-0.0156, -0.0072] | [-0.0139, -0.0083] | [-0.0142, -0.0081] | 4/4 | A better |
+| c. base_A_mean vs rand_A_mean | pom | all | nn_jaccard | +0.0561 | [+0.0369, +0.0734] | [+0.0438, +0.0680] | [+0.0428, +0.0703] | 4/4 | A better |
+| c. base_A_mean vs rand_A_mean | iso | all | top1 | +0.0030 | [-0.0053, +0.0115] | [-0.0030, +0.0088] | [-0.0035, +0.0092] | 2/4 | no reliable difference |
+| c. base_A_mean vs rand_A_mean | iso | all | top5 | +0.0121 | [+0.0015, +0.0226] | [+0.0020, +0.0224] | [+0.0012, +0.0234] | 4/4 | A better |
+| c. base_A_mean vs rand_A_mean | iso | all | rank_pct | -0.0288 | [-0.0347, -0.0229] | [-0.0346, -0.0228] | [-0.0358, -0.0223] | 4/4 | A better |
+| c. base_A_mean vs rand_A_mean | iso | all | nn_jaccard | +0.0193 | [+0.0082, +0.0298] | [+0.0119, +0.0263] | [+0.0114, +0.0272] | 4/4 | A better |
+| d. letters_name+base_A_mean vs letters_name@named | pom | all | top1 | +0.0508 | [+0.0379, +0.0634] | [+0.0405, +0.0619] | [+0.0402, +0.0621] | 4/4 | A better |
+| d. letters_name+base_A_mean vs letters_name@named | pom | all | top5 | +0.0697 | [+0.0553, +0.0836] | [+0.0594, +0.0805] | [+0.0582, +0.0814] | 4/4 | A better |
+| d. letters_name+base_A_mean vs letters_name@named | pom | all | rank_pct | -0.0066 | [-0.0084, -0.0049] | [-0.0081, -0.0052] | [-0.0083, -0.0049] | 4/4 | A better |
+| d. letters_name+base_A_mean vs letters_name@named | pom | all | nn_jaccard | +0.0451 | [+0.0353, +0.0552] | [+0.0364, +0.0547] | [+0.0354, +0.0550] | 4/4 | A better |
+| d. letters_name+base_A_mean vs letters_name@named | iso | all | top1 | +0.0048 | [-0.0003, +0.0098] | [+0.0000, +0.0098] | [+0.0002, +0.0096] | 4/4 | no reliable difference |
+| d. letters_name+base_A_mean vs letters_name@named | iso | all | top5 | +0.0128 | [+0.0035, +0.0227] | [+0.0058, +0.0201] | [+0.0051, +0.0209] | 4/4 | A better |
+| d. letters_name+base_A_mean vs letters_name@named | iso | all | rank_pct | -0.0092 | [-0.0127, -0.0058] | [-0.0115, -0.0069] | [-0.0118, -0.0066] | 4/4 | A better |
+| d. letters_name+base_A_mean vs letters_name@named | iso | all | nn_jaccard | +0.0139 | [+0.0066, +0.0211] | [+0.0088, +0.0191] | [+0.0087, +0.0193] | 4/4 | A better |
+| e. letters_name+rand_A_mean vs letters_name@named | pom | all | top1 | +0.0164 | [+0.0051, +0.0275] | [+0.0068, +0.0262] | [+0.0066, +0.0271] | 4/4 | A better |
+| e. letters_name+rand_A_mean vs letters_name@named | pom | all | top5 | +0.0357 | [+0.0234, +0.0484] | [+0.0261, +0.0453] | [+0.0252, +0.0464] | 4/4 | A better |
+| e. letters_name+rand_A_mean vs letters_name@named | pom | all | rank_pct | -0.0015 | [-0.0030, +0.0000] | [-0.0029, -0.0001] | [-0.0032, +0.0002] | 4/4 | no reliable difference |
+| e. letters_name+rand_A_mean vs letters_name@named | pom | all | nn_jaccard | +0.0132 | [+0.0037, +0.0229] | [+0.0048, +0.0218] | [+0.0044, +0.0221] | 4/4 | A better |
+| e. letters_name+rand_A_mean vs letters_name@named | iso | all | top1 | +0.0033 | [-0.0023, +0.0088] | [-0.0015, +0.0081] | [-0.0019, +0.0083] | 3/4 | no reliable difference |
+| e. letters_name+rand_A_mean vs letters_name@named | iso | all | top5 | +0.0111 | [-0.0007, +0.0227] | [+0.0038, +0.0179] | [+0.0036, +0.0184] | 3/4 | no reliable difference |
+| e. letters_name+rand_A_mean vs letters_name@named | iso | all | rank_pct | +0.0015 | [-0.0009, +0.0039] | [-0.0007, +0.0038] | [-0.0012, +0.0043] | 0/4 | no reliable difference |
+| e. letters_name+rand_A_mean vs letters_name@named | iso | all | nn_jaccard | +0.0054 | [-0.0001, +0.0111] | [+0.0002, +0.0106] | [-0.0001, +0.0108] | 4/4 | no reliable difference |
+| f. letters_name+base_A_mean vs letters_name+rand_A_mean | pom | all | top1 | +0.0345 | [+0.0209, +0.0486] | [+0.0241, +0.0453] | [+0.0227, +0.0459] | 4/4 | A better |
+| f. letters_name+base_A_mean vs letters_name+rand_A_mean | pom | all | top5 | +0.0340 | [+0.0203, +0.0503] | [+0.0241, +0.0441] | [+0.0233, +0.0443] | 4/4 | A better |
+| f. letters_name+base_A_mean vs letters_name+rand_A_mean | pom | all | rank_pct | -0.0051 | [-0.0074, -0.0030] | [-0.0068, -0.0035] | [-0.0072, -0.0031] | 4/4 | A better |
+| f. letters_name+base_A_mean vs letters_name+rand_A_mean | pom | all | nn_jaccard | +0.0319 | [+0.0203, +0.0436] | [+0.0226, +0.0411] | [+0.0214, +0.0421] | 4/4 | A better |
+| f. letters_name+base_A_mean vs letters_name+rand_A_mean | iso | all | top1 | +0.0015 | [-0.0048, +0.0079] | [-0.0038, +0.0071] | [-0.0040, +0.0072] | 2/4 | no reliable difference |
+| f. letters_name+base_A_mean vs letters_name+rand_A_mean | iso | all | top5 | +0.0018 | [-0.0068, +0.0113] | [-0.0055, +0.0093] | [-0.0066, +0.0096] | 1/4 | no reliable difference |
+| f. letters_name+base_A_mean vs letters_name+rand_A_mean | iso | all | rank_pct | -0.0108 | [-0.0140, -0.0075] | [-0.0131, -0.0082] | [-0.0136, -0.0080] | 4/4 | A better |
+| f. letters_name+base_A_mean vs letters_name+rand_A_mean | iso | all | nn_jaccard | +0.0085 | [+0.0002, +0.0168] | [+0.0030, +0.0143] | [+0.0027, +0.0146] | 4/4 | A better |
+| g. chem_fp+base_A_mean vs chem_fp@named | pom | all | top1 | +0.0138 | [-0.0008, +0.0281] | [+0.0007, +0.0267] | [-0.0004, +0.0286] | 4/4 | no reliable difference |
+| g. chem_fp+base_A_mean vs chem_fp@named | pom | all | top5 | +0.0063 | [-0.0101, +0.0272] | [-0.0012, +0.0141] | [-0.0015, +0.0148] | 2/4 | no reliable difference |
+| g. chem_fp+base_A_mean vs chem_fp@named | pom | all | rank_pct | -0.0005 | [-0.0011, -0.0000] | [-0.0006, -0.0003] | [-0.0007, -0.0002] | 4/4 | A better |
+| g. chem_fp+base_A_mean vs chem_fp@named | pom | all | nn_jaccard | +0.0126 | [-0.0002, +0.0262] | [+0.0016, +0.0227] | [+0.0015, +0.0243] | 4/4 | no reliable difference |
+| g. chem_fp+base_A_mean vs chem_fp@named | iso | all | top1 | +0.0020 | [-0.0043, +0.0088] | [-0.0038, +0.0083] | [-0.0041, +0.0082] | 3/4 | no reliable difference |
+| g. chem_fp+base_A_mean vs chem_fp@named | iso | all | top5 | +0.0068 | [-0.0038, +0.0175] | [-0.0028, +0.0166] | [-0.0035, +0.0168] | 3/4 | no reliable difference |
+| g. chem_fp+base_A_mean vs chem_fp@named | iso | all | rank_pct | -0.0016 | [-0.0038, +0.0008] | [-0.0036, +0.0004] | [-0.0040, +0.0007] | 4/4 | no reliable difference |
+| g. chem_fp+base_A_mean vs chem_fp@named | iso | all | nn_jaccard | +0.0020 | [-0.0047, +0.0089] | [-0.0042, +0.0085] | [-0.0049, +0.0088] | 3/4 | no reliable difference |
 
 ### namefam v1 (v1 code, v1 splits)
 
-| contrast | target | subset | metric | mean | hier CI | mol CI | n_better/n_splits | verdict |
-|---|---|---|---|---|---|---|---|---|
-| a. base_A_mean vs letters_name | pom | all | top1 | -0.0005 | [-0.0146, +0.0143] | [-0.0126, +0.0113] | 2/4 | no reliable difference |
-| a. base_A_mean vs letters_name | pom | all | top5 | -0.0025 | [-0.0224, +0.0168] | [-0.0174, +0.0123] | 2/4 | no reliable difference |
-| a. base_A_mean vs letters_name | pom | all | rank_pct | +0.0094 | [+0.0054, +0.0133] | [+0.0063, +0.0124] | 0/4 | B better |
-| a. base_A_mean vs letters_name | pom | all | nn_jaccard | +0.0024 | [-0.0142, +0.0200] | [-0.0086, +0.0141] | 2/4 | no reliable difference |
-| a. base_A_mean vs letters_name | pom | common | top1 | -0.0034 | [-0.0330, +0.0271] | [-0.0265, +0.0194] | 2/4 | no reliable difference |
-| a. base_A_mean vs letters_name | pom | common | top5 | -0.0034 | [-0.0319, +0.0273] | [-0.0308, +0.0243] | 1/4 | no reliable difference |
-| a. base_A_mean vs letters_name | pom | common | rank_pct | +0.0054 | [-0.0053, +0.0148] | [-0.0026, +0.0133] | 1/4 | no reliable difference |
-| a. base_A_mean vs letters_name | pom | common | nn_jaccard | +0.0192 | [-0.0059, +0.0456] | [-0.0050, +0.0424] | 3/4 | no reliable difference |
-| a. base_A_mean vs letters_name | pom | systematic | top1 | +0.0005 | [-0.0168, +0.0173] | [-0.0140, +0.0158] | 2/4 | no reliable difference |
-| a. base_A_mean vs letters_name | pom | systematic | top5 | -0.0021 | [-0.0245, +0.0203] | [-0.0208, +0.0161] | 2/4 | no reliable difference |
-| a. base_A_mean vs letters_name | pom | systematic | rank_pct | +0.0109 | [+0.0068, +0.0150] | [+0.0079, +0.0140] | 0/4 | B better |
-| a. base_A_mean vs letters_name | pom | systematic | nn_jaccard | -0.0036 | [-0.0221, +0.0145] | [-0.0178, +0.0104] | 2/4 | no reliable difference |
-| a. base_A_mean vs letters_name | iso | all | top1 | -0.0008 | [-0.0063, +0.0050] | [-0.0055, +0.0043] | 2/4 | no reliable difference |
-| a. base_A_mean vs letters_name | iso | all | top5 | -0.0018 | [-0.0118, +0.0088] | [-0.0101, +0.0068] | 2/4 | no reliable difference |
-| a. base_A_mean vs letters_name | iso | all | rank_pct | +0.0027 | [-0.0062, +0.0112] | [-0.0033, +0.0084] | 1/4 | no reliable difference |
-| a. base_A_mean vs letters_name | iso | all | nn_jaccard | -0.0073 | [-0.0183, +0.0026] | [-0.0143, -0.0003] | 0/4 | no reliable difference |
-| a. base_A_mean vs letters_name | iso | common | top1 | +0.0047 | [-0.0081, +0.0185] | [-0.0050, +0.0149] | 2/4 | no reliable difference |
-| a. base_A_mean vs letters_name | iso | common | top5 | -0.0013 | [-0.0251, +0.0245] | [-0.0189, +0.0162] | 1/4 | no reliable difference |
-| a. base_A_mean vs letters_name | iso | common | rank_pct | -0.0057 | [-0.0214, +0.0100] | [-0.0195, +0.0076] | 2/4 | no reliable difference |
-| a. base_A_mean vs letters_name | iso | common | nn_jaccard | -0.0044 | [-0.0276, +0.0175] | [-0.0203, +0.0121] | 3/4 | no reliable difference |
-| a. base_A_mean vs letters_name | iso | systematic | top1 | -0.0027 | [-0.0102, +0.0046] | [-0.0086, +0.0034] | 1/4 | no reliable difference |
-| a. base_A_mean vs letters_name | iso | systematic | top5 | -0.0019 | [-0.0155, +0.0127] | [-0.0118, +0.0075] | 1/4 | no reliable difference |
-| a. base_A_mean vs letters_name | iso | systematic | rank_pct | +0.0057 | [-0.0037, +0.0152] | [-0.0011, +0.0124] | 1/4 | no reliable difference |
-| a. base_A_mean vs letters_name | iso | systematic | nn_jaccard | -0.0084 | [-0.0181, +0.0009] | [-0.0159, -0.0005] | 0/4 | no reliable difference |
-| b. inst_A_mean vs letters_name | pom | all | top1 | +0.0013 | [-0.0141, +0.0173] | [-0.0111, +0.0136] | 2/4 | no reliable difference |
-| b. inst_A_mean vs letters_name | pom | all | top5 | +0.0073 | [-0.0171, +0.0294] | [-0.0076, +0.0229] | 3/4 | no reliable difference |
-| b. inst_A_mean vs letters_name | pom | all | rank_pct | +0.0065 | [+0.0027, +0.0105] | [+0.0036, +0.0095] | 0/4 | B better |
-| b. inst_A_mean vs letters_name | pom | all | nn_jaccard | +0.0059 | [-0.0098, +0.0220] | [-0.0065, +0.0183] | 3/4 | no reliable difference |
-| b. inst_A_mean vs letters_name | pom | common | top1 | -0.0107 | [-0.0365, +0.0175] | [-0.0348, +0.0135] | 1/4 | no reliable difference |
-| b. inst_A_mean vs letters_name | pom | common | top5 | +0.0164 | [-0.0241, +0.0557] | [-0.0123, +0.0456] | 2/4 | no reliable difference |
-| b. inst_A_mean vs letters_name | pom | common | rank_pct | +0.0004 | [-0.0102, +0.0103] | [-0.0074, +0.0078] | 2/4 | no reliable difference |
-| b. inst_A_mean vs letters_name | pom | common | nn_jaccard | +0.0185 | [-0.0073, +0.0450] | [-0.0054, +0.0425] | 4/4 | no reliable difference |
-| b. inst_A_mean vs letters_name | iso | all | top1 | -0.0010 | [-0.0070, +0.0048] | [-0.0058, +0.0038] | 2/4 | no reliable difference |
-| b. inst_A_mean vs letters_name | iso | all | top5 | -0.0030 | [-0.0138, +0.0078] | [-0.0118, +0.0058] | 2/4 | no reliable difference |
-| b. inst_A_mean vs letters_name | iso | all | rank_pct | +0.0095 | [+0.0019, +0.0171] | [+0.0029, +0.0159] | 0/4 | B better |
-| b. inst_A_mean vs letters_name | iso | all | nn_jaccard | -0.0121 | [-0.0251, -0.0014] | [-0.0194, -0.0050] | 0/4 | B better |
-| b. inst_A_mean vs letters_name | iso | common | top1 | -0.0007 | [-0.0120, +0.0100] | [-0.0107, +0.0098] | 1/4 | no reliable difference |
-| b. inst_A_mean vs letters_name | iso | common | top5 | -0.0078 | [-0.0308, +0.0133] | [-0.0269, +0.0106] | 1/4 | no reliable difference |
-| b. inst_A_mean vs letters_name | iso | common | rank_pct | +0.0006 | [-0.0151, +0.0158] | [-0.0144, +0.0150] | 2/4 | no reliable difference |
-| b. inst_A_mean vs letters_name | iso | common | nn_jaccard | -0.0179 | [-0.0398, +0.0020] | [-0.0340, -0.0009] | 0/4 | no reliable difference |
-| c. base_A_mean vs rand_A_mean | pom | all | top1 | +0.0478 | [+0.0352, +0.0609] | [+0.0367, +0.0591] | 4/4 | A better |
-| c. base_A_mean vs rand_A_mean | pom | all | top5 | +0.0913 | [+0.0684, +0.1134] | [+0.0767, +0.1059] | 4/4 | A better |
-| c. base_A_mean vs rand_A_mean | pom | all | rank_pct | -0.0255 | [-0.0314, -0.0197] | [-0.0296, -0.0214] | 4/4 | A better |
-| c. base_A_mean vs rand_A_mean | pom | all | nn_jaccard | +0.0689 | [+0.0571, +0.0815] | [+0.0578, +0.0801] | 4/4 | A better |
-| c. base_A_mean vs rand_A_mean | iso | all | top1 | +0.0060 | [+0.0013, +0.0113] | [+0.0015, +0.0111] | 4/4 | A better |
-| c. base_A_mean vs rand_A_mean | iso | all | top5 | +0.0118 | [+0.0013, +0.0227] | [+0.0033, +0.0199] | 4/4 | A better |
-| c. base_A_mean vs rand_A_mean | iso | all | rank_pct | -0.0479 | [-0.0599, -0.0354] | [-0.0551, -0.0412] | 4/4 | A better |
-| c. base_A_mean vs rand_A_mean | iso | all | nn_jaccard | +0.0307 | [+0.0219, +0.0400] | [+0.0239, +0.0378] | 4/4 | A better |
-| d. letters_name+base_A_mean vs letters_name@named | pom | all | top1 | +0.0246 | [+0.0128, +0.0365] | [+0.0158, +0.0340] | 4/4 | A better |
-| d. letters_name+base_A_mean vs letters_name@named | pom | all | top5 | +0.0561 | [+0.0408, +0.0734] | [+0.0458, +0.0669] | 4/4 | A better |
-| d. letters_name+base_A_mean vs letters_name@named | pom | all | rank_pct | -0.0107 | [-0.0134, -0.0080] | [-0.0126, -0.0089] | 4/4 | A better |
-| d. letters_name+base_A_mean vs letters_name@named | pom | all | nn_jaccard | +0.0298 | [+0.0204, +0.0400] | [+0.0214, +0.0383] | 4/4 | A better |
-| d. letters_name+base_A_mean vs letters_name@named | iso | all | top1 | +0.0025 | [-0.0028, +0.0075] | [-0.0013, +0.0063] | 3/4 | no reliable difference |
-| d. letters_name+base_A_mean vs letters_name@named | iso | all | top5 | +0.0103 | [+0.0035, +0.0171] | [+0.0043, +0.0163] | 4/4 | A better |
-| d. letters_name+base_A_mean vs letters_name@named | iso | all | rank_pct | -0.0113 | [-0.0151, -0.0077] | [-0.0140, -0.0084] | 4/4 | A better |
-| d. letters_name+base_A_mean vs letters_name@named | iso | all | nn_jaccard | +0.0085 | [+0.0026, +0.0141] | [+0.0036, +0.0132] | 4/4 | A better |
-| e. letters_name+rand_A_mean vs letters_name@named | pom | all | top1 | +0.0055 | [-0.0043, +0.0151] | [-0.0025, +0.0138] | 3/4 | no reliable difference |
-| e. letters_name+rand_A_mean vs letters_name@named | pom | all | top5 | +0.0128 | [-0.0053, +0.0292] | [+0.0035, +0.0229] | 3/4 | no reliable difference |
-| e. letters_name+rand_A_mean vs letters_name@named | pom | all | rank_pct | -0.0007 | [-0.0032, +0.0017] | [-0.0023, +0.0009] | 2/4 | no reliable difference |
-| e. letters_name+rand_A_mean vs letters_name@named | pom | all | nn_jaccard | +0.0027 | [-0.0064, +0.0122] | [-0.0048, +0.0107] | 2/4 | no reliable difference |
-| e. letters_name+rand_A_mean vs letters_name@named | iso | all | top1 | +0.0013 | [-0.0033, +0.0058] | [-0.0025, +0.0048] | 2/4 | no reliable difference |
-| e. letters_name+rand_A_mean vs letters_name@named | iso | all | top5 | -0.0002 | [-0.0068, +0.0068] | [-0.0065, +0.0058] | 2/4 | no reliable difference |
-| e. letters_name+rand_A_mean vs letters_name@named | iso | all | rank_pct | +0.0030 | [-0.0005, +0.0064] | [-0.0000, +0.0059] | 1/4 | no reliable difference |
-| e. letters_name+rand_A_mean vs letters_name@named | iso | all | nn_jaccard | -0.0003 | [-0.0067, +0.0063] | [-0.0052, +0.0043] | 2/4 | no reliable difference |
-| f. letters_name+base_A_mean vs letters_name+rand_A_mean | pom | all | top1 | +0.0191 | [+0.0096, +0.0289] | [+0.0100, +0.0277] | 4/4 | A better |
-| f. letters_name+base_A_mean vs letters_name+rand_A_mean | pom | all | top5 | +0.0433 | [+0.0287, +0.0568] | [+0.0322, +0.0543] | 4/4 | A better |
-| f. letters_name+base_A_mean vs letters_name+rand_A_mean | pom | all | rank_pct | -0.0100 | [-0.0122, -0.0080] | [-0.0122, -0.0079] | 4/4 | A better |
-| f. letters_name+base_A_mean vs letters_name+rand_A_mean | pom | all | nn_jaccard | +0.0271 | [+0.0185, +0.0355] | [+0.0184, +0.0351] | 4/4 | A better |
-| f. letters_name+base_A_mean vs letters_name+rand_A_mean | iso | all | top1 | +0.0013 | [-0.0038, +0.0060] | [-0.0030, +0.0053] | 2/4 | no reliable difference |
-| f. letters_name+base_A_mean vs letters_name+rand_A_mean | iso | all | top5 | +0.0106 | [+0.0030, +0.0181] | [+0.0040, +0.0173] | 4/4 | A better |
-| f. letters_name+base_A_mean vs letters_name+rand_A_mean | iso | all | rank_pct | -0.0143 | [-0.0190, -0.0098] | [-0.0174, -0.0109] | 4/4 | A better |
-| f. letters_name+base_A_mean vs letters_name+rand_A_mean | iso | all | nn_jaccard | +0.0087 | [+0.0020, +0.0157] | [+0.0036, +0.0138] | 4/4 | A better |
-| g. chem_fp+base_A_mean vs chem_fp@named | pom | all | top1 | -0.0103 | [-0.0249, +0.0030] | [-0.0221, +0.0018] | 0/4 | no reliable difference |
-| g. chem_fp+base_A_mean vs chem_fp@named | pom | all | top5 | +0.0015 | [-0.0106, +0.0131] | [-0.0065, +0.0098] | 2/4 | no reliable difference |
-| g. chem_fp+base_A_mean vs chem_fp@named | pom | all | rank_pct | +0.0003 | [+0.0000, +0.0008] | [+0.0001, +0.0007] | 0/4 | B better |
-| g. chem_fp+base_A_mean vs chem_fp@named | pom | all | nn_jaccard | -0.0084 | [-0.0196, +0.0024] | [-0.0183, +0.0018] | 0/4 | no reliable difference |
-| g. chem_fp+base_A_mean vs chem_fp@named | iso | all | top1 | +0.0038 | [-0.0025, +0.0111] | [-0.0015, +0.0093] | 3/4 | no reliable difference |
-| g. chem_fp+base_A_mean vs chem_fp@named | iso | all | top5 | +0.0088 | [-0.0005, +0.0174] | [-0.0003, +0.0171] | 4/4 | no reliable difference |
-| g. chem_fp+base_A_mean vs chem_fp@named | iso | all | rank_pct | +0.0005 | [-0.0026, +0.0038] | [-0.0020, +0.0031] | 2/4 | no reliable difference |
-| g. chem_fp+base_A_mean vs chem_fp@named | iso | all | nn_jaccard | +0.0034 | [-0.0073, +0.0142] | [-0.0026, +0.0096] | 2/4 | no reliable difference |
+| contrast | target | subset | metric | mean | hier CI | mol CI | cluster CI | n_better/n_splits | verdict |
+|---|---|---|---|---|---|---|---|---|---|
+| a. base_A_mean vs letters_name | pom | all | top1 | -0.0005 | [-0.0146, +0.0143] | [-0.0126, +0.0113] | [-0.0148, +0.0137] | 2/4 | no reliable difference |
+| a. base_A_mean vs letters_name | pom | all | top5 | -0.0025 | [-0.0224, +0.0168] | [-0.0174, +0.0123] | [-0.0208, +0.0151] | 2/4 | no reliable difference |
+| a. base_A_mean vs letters_name | pom | all | rank_pct | +0.0094 | [+0.0054, +0.0133] | [+0.0063, +0.0124] | [+0.0054, +0.0136] | 0/4 | B better |
+| a. base_A_mean vs letters_name | pom | all | nn_jaccard | +0.0024 | [-0.0142, +0.0200] | [-0.0086, +0.0141] | [-0.0110, +0.0161] | 2/4 | no reliable difference |
+| a. base_A_mean vs letters_name | pom | common | top1 | -0.0034 | [-0.0330, +0.0271] | [-0.0265, +0.0194] | [-0.0300, +0.0218] | 2/4 | no reliable difference |
+| a. base_A_mean vs letters_name | pom | common | top5 | -0.0034 | [-0.0319, +0.0273] | [-0.0308, +0.0243] | [-0.0368, +0.0280] | 1/4 | no reliable difference |
+| a. base_A_mean vs letters_name | pom | common | rank_pct | +0.0054 | [-0.0053, +0.0148] | [-0.0026, +0.0133] | [-0.0054, +0.0156] | 1/4 | no reliable difference |
+| a. base_A_mean vs letters_name | pom | common | nn_jaccard | +0.0192 | [-0.0059, +0.0456] | [-0.0050, +0.0424] | [-0.0076, +0.0453] | 3/4 | no reliable difference |
+| a. base_A_mean vs letters_name | pom | systematic | top1 | +0.0005 | [-0.0168, +0.0173] | [-0.0140, +0.0158] | [-0.0163, +0.0172] | 2/4 | no reliable difference |
+| a. base_A_mean vs letters_name | pom | systematic | top5 | -0.0021 | [-0.0245, +0.0203] | [-0.0208, +0.0161] | [-0.0230, +0.0196] | 2/4 | no reliable difference |
+| a. base_A_mean vs letters_name | pom | systematic | rank_pct | +0.0109 | [+0.0068, +0.0150] | [+0.0079, +0.0140] | [+0.0070, +0.0147] | 0/4 | B better |
+| a. base_A_mean vs letters_name | pom | systematic | nn_jaccard | -0.0036 | [-0.0221, +0.0145] | [-0.0178, +0.0104] | [-0.0197, +0.0128] | 2/4 | no reliable difference |
+| a. base_A_mean vs letters_name | iso | all | top1 | -0.0008 | [-0.0063, +0.0050] | [-0.0055, +0.0043] | [-0.0065, +0.0050] | 2/4 | no reliable difference |
+| a. base_A_mean vs letters_name | iso | all | top5 | -0.0018 | [-0.0118, +0.0088] | [-0.0101, +0.0068] | [-0.0119, +0.0081] | 2/4 | no reliable difference |
+| a. base_A_mean vs letters_name | iso | all | rank_pct | +0.0027 | [-0.0062, +0.0112] | [-0.0033, +0.0084] | [-0.0053, +0.0106] | 1/4 | no reliable difference |
+| a. base_A_mean vs letters_name | iso | all | nn_jaccard | -0.0073 | [-0.0183, +0.0026] | [-0.0143, -0.0003] | [-0.0162, +0.0012] | 0/4 | no reliable difference |
+| a. base_A_mean vs letters_name | iso | common | top1 | +0.0047 | [-0.0081, +0.0185] | [-0.0050, +0.0149] | [-0.0069, +0.0160] | 2/4 | no reliable difference |
+| a. base_A_mean vs letters_name | iso | common | top5 | -0.0013 | [-0.0251, +0.0245] | [-0.0189, +0.0162] | [-0.0234, +0.0198] | 1/4 | no reliable difference |
+| a. base_A_mean vs letters_name | iso | common | rank_pct | -0.0057 | [-0.0214, +0.0100] | [-0.0195, +0.0076] | [-0.0238, +0.0122] | 2/4 | no reliable difference |
+| a. base_A_mean vs letters_name | iso | common | nn_jaccard | -0.0044 | [-0.0276, +0.0175] | [-0.0203, +0.0121] | [-0.0257, +0.0154] | 3/4 | no reliable difference |
+| a. base_A_mean vs letters_name | iso | systematic | top1 | -0.0027 | [-0.0102, +0.0046] | [-0.0086, +0.0034] | [-0.0095, +0.0040] | 1/4 | no reliable difference |
+| a. base_A_mean vs letters_name | iso | systematic | top5 | -0.0019 | [-0.0155, +0.0127] | [-0.0118, +0.0075] | [-0.0135, +0.0093] | 1/4 | no reliable difference |
+| a. base_A_mean vs letters_name | iso | systematic | rank_pct | +0.0057 | [-0.0037, +0.0152] | [-0.0011, +0.0124] | [-0.0031, +0.0148] | 1/4 | no reliable difference |
+| a. base_A_mean vs letters_name | iso | systematic | nn_jaccard | -0.0084 | [-0.0181, +0.0009] | [-0.0159, -0.0005] | [-0.0175, +0.0009] | 0/4 | no reliable difference |
+| b. inst_A_mean vs letters_name | pom | all | top1 | +0.0013 | [-0.0141, +0.0173] | [-0.0111, +0.0136] | [-0.0136, +0.0162] | 2/4 | no reliable difference |
+| b. inst_A_mean vs letters_name | pom | all | top5 | +0.0073 | [-0.0171, +0.0294] | [-0.0076, +0.0229] | [-0.0119, +0.0255] | 3/4 | no reliable difference |
+| b. inst_A_mean vs letters_name | pom | all | rank_pct | +0.0065 | [+0.0027, +0.0105] | [+0.0036, +0.0095] | [+0.0024, +0.0106] | 0/4 | B better |
+| b. inst_A_mean vs letters_name | pom | all | nn_jaccard | +0.0059 | [-0.0098, +0.0220] | [-0.0065, +0.0183] | [-0.0083, +0.0196] | 3/4 | no reliable difference |
+| b. inst_A_mean vs letters_name | pom | common | top1 | -0.0107 | [-0.0365, +0.0175] | [-0.0348, +0.0135] | [-0.0385, +0.0160] | 1/4 | no reliable difference |
+| b. inst_A_mean vs letters_name | pom | common | top5 | +0.0164 | [-0.0241, +0.0557] | [-0.0123, +0.0456] | [-0.0184, +0.0498] | 2/4 | no reliable difference |
+| b. inst_A_mean vs letters_name | pom | common | rank_pct | +0.0004 | [-0.0102, +0.0103] | [-0.0074, +0.0078] | [-0.0104, +0.0109] | 2/4 | no reliable difference |
+| b. inst_A_mean vs letters_name | pom | common | nn_jaccard | +0.0185 | [-0.0073, +0.0450] | [-0.0054, +0.0425] | [-0.0090, +0.0460] | 4/4 | no reliable difference |
+| b. inst_A_mean vs letters_name | iso | all | top1 | -0.0010 | [-0.0070, +0.0048] | [-0.0058, +0.0038] | [-0.0066, +0.0045] | 2/4 | no reliable difference |
+| b. inst_A_mean vs letters_name | iso | all | top5 | -0.0030 | [-0.0138, +0.0078] | [-0.0118, +0.0058] | [-0.0133, +0.0074] | 2/4 | no reliable difference |
+| b. inst_A_mean vs letters_name | iso | all | rank_pct | +0.0095 | [+0.0019, +0.0171] | [+0.0029, +0.0159] | [+0.0009, +0.0183] | 0/4 | B better |
+| b. inst_A_mean vs letters_name | iso | all | nn_jaccard | -0.0121 | [-0.0251, -0.0014] | [-0.0194, -0.0050] | [-0.0210, -0.0035] | 0/4 | B better |
+| b. inst_A_mean vs letters_name | iso | common | top1 | -0.0007 | [-0.0120, +0.0100] | [-0.0107, +0.0098] | [-0.0127, +0.0099] | 1/4 | no reliable difference |
+| b. inst_A_mean vs letters_name | iso | common | top5 | -0.0078 | [-0.0308, +0.0133] | [-0.0269, +0.0106] | [-0.0293, +0.0129] | 1/4 | no reliable difference |
+| b. inst_A_mean vs letters_name | iso | common | rank_pct | +0.0006 | [-0.0151, +0.0158] | [-0.0144, +0.0150] | [-0.0187, +0.0200] | 2/4 | no reliable difference |
+| b. inst_A_mean vs letters_name | iso | common | nn_jaccard | -0.0179 | [-0.0398, +0.0020] | [-0.0340, -0.0009] | [-0.0379, +0.0025] | 0/4 | no reliable difference |
+| c. base_A_mean vs rand_A_mean | pom | all | top1 | +0.0478 | [+0.0352, +0.0609] | [+0.0367, +0.0591] | [+0.0339, +0.0619] | 4/4 | A better |
+| c. base_A_mean vs rand_A_mean | pom | all | top5 | +0.0913 | [+0.0684, +0.1134] | [+0.0767, +0.1059] | [+0.0726, +0.1084] | 4/4 | A better |
+| c. base_A_mean vs rand_A_mean | pom | all | rank_pct | -0.0255 | [-0.0314, -0.0197] | [-0.0296, -0.0214] | [-0.0308, -0.0203] | 4/4 | A better |
+| c. base_A_mean vs rand_A_mean | pom | all | nn_jaccard | +0.0689 | [+0.0571, +0.0815] | [+0.0578, +0.0801] | [+0.0554, +0.0825] | 4/4 | A better |
+| c. base_A_mean vs rand_A_mean | iso | all | top1 | +0.0060 | [+0.0013, +0.0113] | [+0.0015, +0.0111] | [+0.0010, +0.0112] | 4/4 | A better |
+| c. base_A_mean vs rand_A_mean | iso | all | top5 | +0.0118 | [+0.0013, +0.0227] | [+0.0033, +0.0199] | [+0.0023, +0.0213] | 4/4 | A better |
+| c. base_A_mean vs rand_A_mean | iso | all | rank_pct | -0.0479 | [-0.0599, -0.0354] | [-0.0551, -0.0412] | [-0.0574, -0.0389] | 4/4 | A better |
+| c. base_A_mean vs rand_A_mean | iso | all | nn_jaccard | +0.0307 | [+0.0219, +0.0400] | [+0.0239, +0.0378] | [+0.0230, +0.0387] | 4/4 | A better |
+| d. letters_name+base_A_mean vs letters_name@named | pom | all | top1 | +0.0246 | [+0.0128, +0.0365] | [+0.0158, +0.0340] | [+0.0143, +0.0346] | 4/4 | A better |
+| d. letters_name+base_A_mean vs letters_name@named | pom | all | top5 | +0.0561 | [+0.0408, +0.0734] | [+0.0458, +0.0669] | [+0.0437, +0.0677] | 4/4 | A better |
+| d. letters_name+base_A_mean vs letters_name@named | pom | all | rank_pct | -0.0107 | [-0.0134, -0.0080] | [-0.0126, -0.0089] | [-0.0130, -0.0083] | 4/4 | A better |
+| d. letters_name+base_A_mean vs letters_name@named | pom | all | nn_jaccard | +0.0298 | [+0.0204, +0.0400] | [+0.0214, +0.0383] | [+0.0199, +0.0394] | 4/4 | A better |
+| d. letters_name+base_A_mean vs letters_name@named | iso | all | top1 | +0.0025 | [-0.0028, +0.0075] | [-0.0013, +0.0063] | [-0.0015, +0.0065] | 3/4 | no reliable difference |
+| d. letters_name+base_A_mean vs letters_name@named | iso | all | top5 | +0.0103 | [+0.0035, +0.0171] | [+0.0043, +0.0163] | [+0.0032, +0.0173] | 4/4 | A better |
+| d. letters_name+base_A_mean vs letters_name@named | iso | all | rank_pct | -0.0113 | [-0.0151, -0.0077] | [-0.0140, -0.0084] | [-0.0152, -0.0077] | 4/4 | A better |
+| d. letters_name+base_A_mean vs letters_name@named | iso | all | nn_jaccard | +0.0085 | [+0.0026, +0.0141] | [+0.0036, +0.0132] | [+0.0031, +0.0141] | 4/4 | A better |
+| e. letters_name+rand_A_mean vs letters_name@named | pom | all | top1 | +0.0055 | [-0.0043, +0.0151] | [-0.0025, +0.0138] | [-0.0037, +0.0138] | 3/4 | no reliable difference |
+| e. letters_name+rand_A_mean vs letters_name@named | pom | all | top5 | +0.0128 | [-0.0053, +0.0292] | [+0.0035, +0.0229] | [+0.0013, +0.0234] | 3/4 | no reliable difference |
+| e. letters_name+rand_A_mean vs letters_name@named | pom | all | rank_pct | -0.0007 | [-0.0032, +0.0017] | [-0.0023, +0.0009] | [-0.0030, +0.0016] | 2/4 | no reliable difference |
+| e. letters_name+rand_A_mean vs letters_name@named | pom | all | nn_jaccard | +0.0027 | [-0.0064, +0.0122] | [-0.0048, +0.0107] | [-0.0067, +0.0112] | 2/4 | no reliable difference |
+| e. letters_name+rand_A_mean vs letters_name@named | iso | all | top1 | +0.0013 | [-0.0033, +0.0058] | [-0.0025, +0.0048] | [-0.0025, +0.0050] | 2/4 | no reliable difference |
+| e. letters_name+rand_A_mean vs letters_name@named | iso | all | top5 | -0.0002 | [-0.0068, +0.0068] | [-0.0065, +0.0058] | [-0.0067, +0.0062] | 2/4 | no reliable difference |
+| e. letters_name+rand_A_mean vs letters_name@named | iso | all | rank_pct | +0.0030 | [-0.0005, +0.0064] | [-0.0000, +0.0059] | [-0.0009, +0.0069] | 1/4 | no reliable difference |
+| e. letters_name+rand_A_mean vs letters_name@named | iso | all | nn_jaccard | -0.0003 | [-0.0067, +0.0063] | [-0.0052, +0.0043] | [-0.0057, +0.0048] | 2/4 | no reliable difference |
+| f. letters_name+base_A_mean vs letters_name+rand_A_mean | pom | all | top1 | +0.0191 | [+0.0096, +0.0289] | [+0.0100, +0.0277] | [+0.0095, +0.0292] | 4/4 | A better |
+| f. letters_name+base_A_mean vs letters_name+rand_A_mean | pom | all | top5 | +0.0433 | [+0.0287, +0.0568] | [+0.0322, +0.0543] | [+0.0311, +0.0553] | 4/4 | A better |
+| f. letters_name+base_A_mean vs letters_name+rand_A_mean | pom | all | rank_pct | -0.0100 | [-0.0122, -0.0080] | [-0.0122, -0.0079] | [-0.0128, -0.0072] | 4/4 | A better |
+| f. letters_name+base_A_mean vs letters_name+rand_A_mean | pom | all | nn_jaccard | +0.0271 | [+0.0185, +0.0355] | [+0.0184, +0.0351] | [+0.0173, +0.0368] | 4/4 | A better |
+| f. letters_name+base_A_mean vs letters_name+rand_A_mean | iso | all | top1 | +0.0013 | [-0.0038, +0.0060] | [-0.0030, +0.0053] | [-0.0035, +0.0061] | 2/4 | no reliable difference |
+| f. letters_name+base_A_mean vs letters_name+rand_A_mean | iso | all | top5 | +0.0106 | [+0.0030, +0.0181] | [+0.0040, +0.0173] | [+0.0033, +0.0179] | 4/4 | A better |
+| f. letters_name+base_A_mean vs letters_name+rand_A_mean | iso | all | rank_pct | -0.0143 | [-0.0190, -0.0098] | [-0.0174, -0.0109] | [-0.0185, -0.0101] | 4/4 | A better |
+| f. letters_name+base_A_mean vs letters_name+rand_A_mean | iso | all | nn_jaccard | +0.0087 | [+0.0020, +0.0157] | [+0.0036, +0.0138] | [+0.0026, +0.0149] | 4/4 | A better |
+| g. chem_fp+base_A_mean vs chem_fp@named | pom | all | top1 | -0.0103 | [-0.0249, +0.0030] | [-0.0221, +0.0018] | [-0.0240, +0.0033] | 0/4 | no reliable difference |
+| g. chem_fp+base_A_mean vs chem_fp@named | pom | all | top5 | +0.0015 | [-0.0106, +0.0131] | [-0.0065, +0.0098] | [-0.0075, +0.0108] | 2/4 | no reliable difference |
+| g. chem_fp+base_A_mean vs chem_fp@named | pom | all | rank_pct | +0.0003 | [+0.0000, +0.0008] | [+0.0001, +0.0007] | [+0.0000, +0.0007] | 0/4 | B better |
+| g. chem_fp+base_A_mean vs chem_fp@named | pom | all | nn_jaccard | -0.0084 | [-0.0196, +0.0024] | [-0.0183, +0.0018] | [-0.0196, +0.0031] | 0/4 | no reliable difference |
+| g. chem_fp+base_A_mean vs chem_fp@named | iso | all | top1 | +0.0038 | [-0.0025, +0.0111] | [-0.0015, +0.0093] | [-0.0023, +0.0099] | 3/4 | no reliable difference |
+| g. chem_fp+base_A_mean vs chem_fp@named | iso | all | top5 | +0.0088 | [-0.0005, +0.0174] | [-0.0003, +0.0171] | [-0.0012, +0.0189] | 4/4 | no reliable difference |
+| g. chem_fp+base_A_mean vs chem_fp@named | iso | all | rank_pct | +0.0005 | [-0.0026, +0.0038] | [-0.0020, +0.0031] | [-0.0028, +0.0037] | 2/4 | no reliable difference |
+| g. chem_fp+base_A_mean vs chem_fp@named | iso | all | nn_jaccard | +0.0034 | [-0.0073, +0.0142] | [-0.0026, +0.0096] | [-0.0040, +0.0100] | 2/4 | no reliable difference |
 
 ### namefam v2 code, v1 splits
 
-| contrast | target | subset | metric | mean | hier CI | mol CI | n_better/n_splits | verdict |
-|---|---|---|---|---|---|---|---|---|
-| a. base_A_mean vs letters_name | pom | all | top1 | -0.0008 | [-0.0143, +0.0133] | [-0.0131, +0.0113] | 1/4 | no reliable difference |
-| a. base_A_mean vs letters_name | pom | all | top5 | -0.0025 | [-0.0212, +0.0161] | [-0.0164, +0.0126] | 2/4 | no reliable difference |
-| a. base_A_mean vs letters_name | pom | all | rank_pct | +0.0096 | [+0.0055, +0.0135] | [+0.0065, +0.0126] | 0/4 | B better |
-| a. base_A_mean vs letters_name | pom | all | nn_jaccard | +0.0030 | [-0.0110, +0.0177] | [-0.0086, +0.0149] | 2/4 | no reliable difference |
-| a. base_A_mean vs letters_name | pom | common | top1 | +0.0031 | [-0.0247, +0.0334] | [-0.0188, +0.0254] | 2/4 | no reliable difference |
-| a. base_A_mean vs letters_name | pom | common | top5 | +0.0104 | [-0.0184, +0.0404] | [-0.0171, +0.0376] | 3/4 | no reliable difference |
-| a. base_A_mean vs letters_name | pom | common | rank_pct | +0.0051 | [-0.0045, +0.0145] | [-0.0025, +0.0128] | 1/4 | no reliable difference |
-| a. base_A_mean vs letters_name | pom | common | nn_jaccard | +0.0248 | [+0.0009, +0.0492] | [+0.0020, +0.0460] | 4/4 | A better |
-| a. base_A_mean vs letters_name | pom | systematic | top1 | -0.0024 | [-0.0181, +0.0136] | [-0.0172, +0.0122] | 1/4 | no reliable difference |
-| a. base_A_mean vs letters_name | pom | systematic | top5 | -0.0074 | [-0.0285, +0.0146] | [-0.0256, +0.0111] | 2/4 | no reliable difference |
-| a. base_A_mean vs letters_name | pom | systematic | rank_pct | +0.0113 | [+0.0073, +0.0154] | [+0.0083, +0.0144] | 0/4 | B better |
-| a. base_A_mean vs letters_name | pom | systematic | nn_jaccard | -0.0056 | [-0.0219, +0.0113] | [-0.0205, +0.0090] | 2/4 | no reliable difference |
-| a. base_A_mean vs letters_name | iso | all | top1 | -0.0000 | [-0.0058, +0.0058] | [-0.0045, +0.0050] | 3/4 | no reliable difference |
-| a. base_A_mean vs letters_name | iso | all | top5 | +0.0015 | [-0.0093, +0.0126] | [-0.0068, +0.0098] | 2/4 | no reliable difference |
-| a. base_A_mean vs letters_name | iso | all | rank_pct | +0.0026 | [-0.0058, +0.0108] | [-0.0035, +0.0084] | 1/4 | no reliable difference |
-| a. base_A_mean vs letters_name | iso | all | nn_jaccard | -0.0086 | [-0.0197, +0.0013] | [-0.0156, -0.0016] | 0/4 | no reliable difference |
-| a. base_A_mean vs letters_name | iso | common | top1 | +0.0065 | [-0.0072, +0.0200] | [-0.0025, +0.0159] | 2/4 | no reliable difference |
-| a. base_A_mean vs letters_name | iso | common | top5 | +0.0042 | [-0.0193, +0.0284] | [-0.0135, +0.0216] | 1/4 | no reliable difference |
-| a. base_A_mean vs letters_name | iso | common | rank_pct | -0.0073 | [-0.0220, +0.0069] | [-0.0199, +0.0058] | 3/4 | no reliable difference |
-| a. base_A_mean vs letters_name | iso | common | nn_jaccard | -0.0080 | [-0.0345, +0.0140] | [-0.0239, +0.0083] | 2/4 | no reliable difference |
-| a. base_A_mean vs letters_name | iso | systematic | top1 | -0.0024 | [-0.0093, +0.0043] | [-0.0083, +0.0032] | 1/4 | no reliable difference |
-| a. base_A_mean vs letters_name | iso | systematic | top5 | +0.0005 | [-0.0124, +0.0136] | [-0.0093, +0.0107] | 2/4 | no reliable difference |
-| a. base_A_mean vs letters_name | iso | systematic | rank_pct | +0.0063 | [-0.0028, +0.0159] | [-0.0005, +0.0130] | 1/4 | no reliable difference |
-| a. base_A_mean vs letters_name | iso | systematic | nn_jaccard | -0.0088 | [-0.0174, -0.0002] | [-0.0166, -0.0007] | 0/4 | B better |
-| b. inst_A_mean vs letters_name | pom | all | top1 | -0.0010 | [-0.0174, +0.0163] | [-0.0128, +0.0111] | 1/4 | no reliable difference |
-| b. inst_A_mean vs letters_name | pom | all | top5 | +0.0053 | [-0.0189, +0.0299] | [-0.0103, +0.0206] | 3/4 | no reliable difference |
-| b. inst_A_mean vs letters_name | pom | all | rank_pct | +0.0066 | [+0.0026, +0.0107] | [+0.0037, +0.0096] | 0/4 | B better |
-| b. inst_A_mean vs letters_name | pom | all | nn_jaccard | +0.0046 | [-0.0112, +0.0224] | [-0.0076, +0.0164] | 3/4 | no reliable difference |
-| b. inst_A_mean vs letters_name | pom | common | top1 | -0.0068 | [-0.0327, +0.0201] | [-0.0297, +0.0156] | 1/4 | no reliable difference |
-| b. inst_A_mean vs letters_name | pom | common | top5 | +0.0218 | [-0.0169, +0.0586] | [-0.0048, +0.0501] | 3/4 | no reliable difference |
-| b. inst_A_mean vs letters_name | pom | common | rank_pct | +0.0013 | [-0.0091, +0.0115] | [-0.0062, +0.0090] | 2/4 | no reliable difference |
-| b. inst_A_mean vs letters_name | pom | common | nn_jaccard | +0.0200 | [-0.0084, +0.0452] | [-0.0039, +0.0426] | 4/4 | no reliable difference |
-| b. inst_A_mean vs letters_name | iso | all | top1 | +0.0008 | [-0.0068, +0.0083] | [-0.0040, +0.0060] | 2/4 | no reliable difference |
-| b. inst_A_mean vs letters_name | iso | all | top5 | +0.0030 | [-0.0075, +0.0133] | [-0.0055, +0.0113] | 3/4 | no reliable difference |
-| b. inst_A_mean vs letters_name | iso | all | rank_pct | +0.0037 | [-0.0040, +0.0113] | [-0.0024, +0.0096] | 1/4 | no reliable difference |
-| b. inst_A_mean vs letters_name | iso | all | nn_jaccard | -0.0081 | [-0.0214, +0.0035] | [-0.0156, -0.0009] | 1/4 | no reliable difference |
-| b. inst_A_mean vs letters_name | iso | common | top1 | +0.0101 | [-0.0012, +0.0212] | [+0.0001, +0.0201] | 4/4 | no reliable difference |
-| b. inst_A_mean vs letters_name | iso | common | top5 | +0.0071 | [-0.0127, +0.0263] | [-0.0108, +0.0239] | 3/4 | no reliable difference |
-| b. inst_A_mean vs letters_name | iso | common | rank_pct | -0.0067 | [-0.0214, +0.0074] | [-0.0194, +0.0062] | 3/4 | no reliable difference |
-| b. inst_A_mean vs letters_name | iso | common | nn_jaccard | -0.0072 | [-0.0348, +0.0159] | [-0.0225, +0.0091] | 2/4 | no reliable difference |
-| c. base_A_mean vs rand_A_mean | pom | all | top1 | +0.0473 | [+0.0332, +0.0619] | [+0.0362, +0.0591] | 4/4 | A better |
-| c. base_A_mean vs rand_A_mean | pom | all | top5 | +0.0956 | [+0.0725, +0.1196] | [+0.0815, +0.1107] | 4/4 | A better |
-| c. base_A_mean vs rand_A_mean | pom | all | rank_pct | -0.0250 | [-0.0310, -0.0190] | [-0.0292, -0.0208] | 4/4 | A better |
-| c. base_A_mean vs rand_A_mean | pom | all | nn_jaccard | +0.0680 | [+0.0566, +0.0802] | [+0.0570, +0.0795] | 4/4 | A better |
-| c. base_A_mean vs rand_A_mean | iso | all | top1 | +0.0058 | [+0.0008, +0.0108] | [+0.0013, +0.0103] | 4/4 | A better |
-| c. base_A_mean vs rand_A_mean | iso | all | top5 | +0.0133 | [+0.0043, +0.0229] | [+0.0050, +0.0216] | 4/4 | A better |
-| c. base_A_mean vs rand_A_mean | iso | all | rank_pct | -0.0476 | [-0.0593, -0.0356] | [-0.0547, -0.0410] | 4/4 | A better |
-| c. base_A_mean vs rand_A_mean | iso | all | nn_jaccard | +0.0281 | [+0.0203, +0.0366] | [+0.0215, +0.0348] | 4/4 | A better |
-| d. letters_name+base_A_mean vs letters_name@named | pom | all | top1 | +0.0302 | [+0.0201, +0.0397] | [+0.0214, +0.0392] | 4/4 | A better |
-| d. letters_name+base_A_mean vs letters_name@named | pom | all | top5 | +0.0563 | [+0.0420, +0.0731] | [+0.0458, +0.0666] | 4/4 | A better |
-| d. letters_name+base_A_mean vs letters_name@named | pom | all | rank_pct | -0.0110 | [-0.0135, -0.0085] | [-0.0130, -0.0091] | 4/4 | A better |
-| d. letters_name+base_A_mean vs letters_name@named | pom | all | nn_jaccard | +0.0327 | [+0.0241, +0.0414] | [+0.0242, +0.0411] | 4/4 | A better |
-| d. letters_name+base_A_mean vs letters_name@named | iso | all | top1 | +0.0028 | [-0.0015, +0.0073] | [-0.0010, +0.0063] | 3/4 | no reliable difference |
-| d. letters_name+base_A_mean vs letters_name@named | iso | all | top5 | +0.0060 | [-0.0048, +0.0181] | [-0.0003, +0.0121] | 3/4 | no reliable difference |
-| d. letters_name+base_A_mean vs letters_name@named | iso | all | rank_pct | -0.0110 | [-0.0146, -0.0077] | [-0.0140, -0.0081] | 4/4 | A better |
-| d. letters_name+base_A_mean vs letters_name@named | iso | all | nn_jaccard | +0.0096 | [+0.0035, +0.0162] | [+0.0049, +0.0142] | 4/4 | A better |
-| e. letters_name+rand_A_mean vs letters_name@named | pom | all | top1 | +0.0078 | [-0.0020, +0.0174] | [-0.0000, +0.0166] | 3/4 | no reliable difference |
-| e. letters_name+rand_A_mean vs letters_name@named | pom | all | top5 | +0.0168 | [+0.0010, +0.0322] | [+0.0073, +0.0267] | 3/4 | A better |
-| e. letters_name+rand_A_mean vs letters_name@named | pom | all | rank_pct | -0.0008 | [-0.0030, +0.0014] | [-0.0023, +0.0008] | 3/4 | no reliable difference |
-| e. letters_name+rand_A_mean vs letters_name@named | pom | all | nn_jaccard | +0.0053 | [-0.0049, +0.0148] | [-0.0027, +0.0134] | 3/4 | no reliable difference |
-| e. letters_name+rand_A_mean vs letters_name@named | iso | all | top1 | +0.0035 | [+0.0000, +0.0075] | [-0.0003, +0.0073] | 4/4 | A better |
-| e. letters_name+rand_A_mean vs letters_name@named | iso | all | top5 | -0.0008 | [-0.0086, +0.0073] | [-0.0065, +0.0048] | 1/4 | no reliable difference |
-| e. letters_name+rand_A_mean vs letters_name@named | iso | all | rank_pct | +0.0026 | [-0.0009, +0.0062] | [-0.0003, +0.0054] | 0/4 | no reliable difference |
-| e. letters_name+rand_A_mean vs letters_name@named | iso | all | nn_jaccard | -0.0009 | [-0.0060, +0.0044] | [-0.0059, +0.0040] | 1/4 | no reliable difference |
-| f. letters_name+base_A_mean vs letters_name+rand_A_mean | pom | all | top1 | +0.0224 | [+0.0103, +0.0344] | [+0.0136, +0.0309] | 4/4 | A better |
-| f. letters_name+base_A_mean vs letters_name+rand_A_mean | pom | all | top5 | +0.0395 | [+0.0234, +0.0549] | [+0.0289, +0.0503] | 4/4 | A better |
-| f. letters_name+base_A_mean vs letters_name+rand_A_mean | pom | all | rank_pct | -0.0102 | [-0.0123, -0.0081] | [-0.0125, -0.0081] | 4/4 | A better |
-| f. letters_name+base_A_mean vs letters_name+rand_A_mean | pom | all | nn_jaccard | +0.0274 | [+0.0178, +0.0372] | [+0.0189, +0.0357] | 4/4 | A better |
-| f. letters_name+base_A_mean vs letters_name+rand_A_mean | iso | all | top1 | -0.0008 | [-0.0060, +0.0045] | [-0.0050, +0.0035] | 1/4 | no reliable difference |
-| f. letters_name+base_A_mean vs letters_name+rand_A_mean | iso | all | top5 | +0.0068 | [-0.0013, +0.0153] | [+0.0005, +0.0131] | 4/4 | no reliable difference |
-| f. letters_name+base_A_mean vs letters_name+rand_A_mean | iso | all | rank_pct | -0.0136 | [-0.0178, -0.0099] | [-0.0166, -0.0104] | 4/4 | A better |
-| f. letters_name+base_A_mean vs letters_name+rand_A_mean | iso | all | nn_jaccard | +0.0104 | [+0.0047, +0.0160] | [+0.0056, +0.0155] | 4/4 | A better |
-| g. chem_fp+base_A_mean vs chem_fp@named | pom | all | top1 | -0.0080 | [-0.0274, +0.0098] | [-0.0201, +0.0040] | 1/4 | no reliable difference |
-| g. chem_fp+base_A_mean vs chem_fp@named | pom | all | top5 | +0.0050 | [-0.0065, +0.0166] | [-0.0033, +0.0133] | 2/4 | no reliable difference |
-| g. chem_fp+base_A_mean vs chem_fp@named | pom | all | rank_pct | +0.0002 | [-0.0001, +0.0006] | [-0.0000, +0.0005] | 1/4 | no reliable difference |
-| g. chem_fp+base_A_mean vs chem_fp@named | pom | all | nn_jaccard | -0.0073 | [-0.0221, +0.0069] | [-0.0174, +0.0028] | 1/4 | no reliable difference |
-| g. chem_fp+base_A_mean vs chem_fp@named | iso | all | top1 | +0.0073 | [+0.0020, +0.0128] | [+0.0020, +0.0126] | 4/4 | A better |
-| g. chem_fp+base_A_mean vs chem_fp@named | iso | all | top5 | +0.0068 | [-0.0053, +0.0178] | [-0.0018, +0.0151] | 3/4 | no reliable difference |
-| g. chem_fp+base_A_mean vs chem_fp@named | iso | all | rank_pct | +0.0009 | [-0.0024, +0.0042] | [-0.0017, +0.0034] | 2/4 | no reliable difference |
-| g. chem_fp+base_A_mean vs chem_fp@named | iso | all | nn_jaccard | +0.0052 | [-0.0027, +0.0133] | [-0.0008, +0.0111] | 3/4 | no reliable difference |
+| contrast | target | subset | metric | mean | hier CI | mol CI | cluster CI | n_better/n_splits | verdict |
+|---|---|---|---|---|---|---|---|---|---|
+| a. base_A_mean vs letters_name | pom | all | top1 | -0.0008 | [-0.0143, +0.0133] | [-0.0131, +0.0113] | [-0.0151, +0.0137] | 1/4 | no reliable difference |
+| a. base_A_mean vs letters_name | pom | all | top5 | -0.0025 | [-0.0212, +0.0161] | [-0.0164, +0.0126] | [-0.0207, +0.0146] | 2/4 | no reliable difference |
+| a. base_A_mean vs letters_name | pom | all | rank_pct | +0.0096 | [+0.0055, +0.0135] | [+0.0065, +0.0126] | [+0.0055, +0.0138] | 0/4 | B better |
+| a. base_A_mean vs letters_name | pom | all | nn_jaccard | +0.0030 | [-0.0110, +0.0177] | [-0.0086, +0.0149] | [-0.0109, +0.0169] | 2/4 | no reliable difference |
+| a. base_A_mean vs letters_name | pom | common | top1 | +0.0031 | [-0.0247, +0.0334] | [-0.0188, +0.0254] | [-0.0220, +0.0289] | 2/4 | no reliable difference |
+| a. base_A_mean vs letters_name | pom | common | top5 | +0.0104 | [-0.0184, +0.0404] | [-0.0171, +0.0376] | [-0.0197, +0.0420] | 3/4 | no reliable difference |
+| a. base_A_mean vs letters_name | pom | common | rank_pct | +0.0051 | [-0.0045, +0.0145] | [-0.0025, +0.0128] | [-0.0057, +0.0152] | 1/4 | no reliable difference |
+| a. base_A_mean vs letters_name | pom | common | nn_jaccard | +0.0248 | [+0.0009, +0.0492] | [+0.0020, +0.0460] | [-0.0019, +0.0505] | 4/4 | no reliable difference |
+| a. base_A_mean vs letters_name | pom | systematic | top1 | -0.0024 | [-0.0181, +0.0136] | [-0.0172, +0.0122] | [-0.0195, +0.0160] | 1/4 | no reliable difference |
+| a. base_A_mean vs letters_name | pom | systematic | top5 | -0.0074 | [-0.0285, +0.0146] | [-0.0256, +0.0111] | [-0.0298, +0.0149] | 2/4 | no reliable difference |
+| a. base_A_mean vs letters_name | pom | systematic | rank_pct | +0.0113 | [+0.0073, +0.0154] | [+0.0083, +0.0144] | [+0.0074, +0.0153] | 0/4 | B better |
+| a. base_A_mean vs letters_name | pom | systematic | nn_jaccard | -0.0056 | [-0.0219, +0.0113] | [-0.0205, +0.0090] | [-0.0217, +0.0112] | 2/4 | no reliable difference |
+| a. base_A_mean vs letters_name | iso | all | top1 | -0.0000 | [-0.0058, +0.0058] | [-0.0045, +0.0050] | [-0.0055, +0.0055] | 3/4 | no reliable difference |
+| a. base_A_mean vs letters_name | iso | all | top5 | +0.0015 | [-0.0093, +0.0126] | [-0.0068, +0.0098] | [-0.0086, +0.0110] | 2/4 | no reliable difference |
+| a. base_A_mean vs letters_name | iso | all | rank_pct | +0.0026 | [-0.0058, +0.0108] | [-0.0035, +0.0084] | [-0.0054, +0.0105] | 1/4 | no reliable difference |
+| a. base_A_mean vs letters_name | iso | all | nn_jaccard | -0.0086 | [-0.0197, +0.0013] | [-0.0156, -0.0016] | [-0.0178, +0.0001] | 0/4 | no reliable difference |
+| a. base_A_mean vs letters_name | iso | common | top1 | +0.0065 | [-0.0072, +0.0200] | [-0.0025, +0.0159] | [-0.0046, +0.0166] | 2/4 | no reliable difference |
+| a. base_A_mean vs letters_name | iso | common | top5 | +0.0042 | [-0.0193, +0.0284] | [-0.0135, +0.0216] | [-0.0156, +0.0244] | 1/4 | no reliable difference |
+| a. base_A_mean vs letters_name | iso | common | rank_pct | -0.0073 | [-0.0220, +0.0069] | [-0.0199, +0.0058] | [-0.0237, +0.0101] | 3/4 | no reliable difference |
+| a. base_A_mean vs letters_name | iso | common | nn_jaccard | -0.0080 | [-0.0345, +0.0140] | [-0.0239, +0.0083] | [-0.0281, +0.0109] | 2/4 | no reliable difference |
+| a. base_A_mean vs letters_name | iso | systematic | top1 | -0.0024 | [-0.0093, +0.0043] | [-0.0083, +0.0032] | [-0.0091, +0.0039] | 1/4 | no reliable difference |
+| a. base_A_mean vs letters_name | iso | systematic | top5 | +0.0005 | [-0.0124, +0.0136] | [-0.0093, +0.0107] | [-0.0110, +0.0119] | 2/4 | no reliable difference |
+| a. base_A_mean vs letters_name | iso | systematic | rank_pct | +0.0063 | [-0.0028, +0.0159] | [-0.0005, +0.0130] | [-0.0023, +0.0151] | 1/4 | no reliable difference |
+| a. base_A_mean vs letters_name | iso | systematic | nn_jaccard | -0.0088 | [-0.0174, -0.0002] | [-0.0166, -0.0007] | [-0.0180, +0.0006] | 0/4 | no reliable difference |
+| b. inst_A_mean vs letters_name | pom | all | top1 | -0.0010 | [-0.0174, +0.0163] | [-0.0128, +0.0111] | [-0.0161, +0.0132] | 1/4 | no reliable difference |
+| b. inst_A_mean vs letters_name | pom | all | top5 | +0.0053 | [-0.0189, +0.0299] | [-0.0103, +0.0206] | [-0.0126, +0.0242] | 3/4 | no reliable difference |
+| b. inst_A_mean vs letters_name | pom | all | rank_pct | +0.0066 | [+0.0026, +0.0107] | [+0.0037, +0.0096] | [+0.0026, +0.0108] | 0/4 | B better |
+| b. inst_A_mean vs letters_name | pom | all | nn_jaccard | +0.0046 | [-0.0112, +0.0224] | [-0.0076, +0.0164] | [-0.0097, +0.0188] | 3/4 | no reliable difference |
+| b. inst_A_mean vs letters_name | pom | common | top1 | -0.0068 | [-0.0327, +0.0201] | [-0.0297, +0.0156] | [-0.0321, +0.0178] | 1/4 | no reliable difference |
+| b. inst_A_mean vs letters_name | pom | common | top5 | +0.0218 | [-0.0169, +0.0586] | [-0.0048, +0.0501] | [-0.0099, +0.0533] | 3/4 | no reliable difference |
+| b. inst_A_mean vs letters_name | pom | common | rank_pct | +0.0013 | [-0.0091, +0.0115] | [-0.0062, +0.0090] | [-0.0099, +0.0120] | 2/4 | no reliable difference |
+| b. inst_A_mean vs letters_name | pom | common | nn_jaccard | +0.0200 | [-0.0084, +0.0452] | [-0.0039, +0.0426] | [-0.0056, +0.0463] | 4/4 | no reliable difference |
+| b. inst_A_mean vs letters_name | iso | all | top1 | +0.0008 | [-0.0068, +0.0083] | [-0.0040, +0.0060] | [-0.0051, +0.0065] | 2/4 | no reliable difference |
+| b. inst_A_mean vs letters_name | iso | all | top5 | +0.0030 | [-0.0075, +0.0133] | [-0.0055, +0.0113] | [-0.0068, +0.0125] | 3/4 | no reliable difference |
+| b. inst_A_mean vs letters_name | iso | all | rank_pct | +0.0037 | [-0.0040, +0.0113] | [-0.0024, +0.0096] | [-0.0041, +0.0115] | 1/4 | no reliable difference |
+| b. inst_A_mean vs letters_name | iso | all | nn_jaccard | -0.0081 | [-0.0214, +0.0035] | [-0.0156, -0.0009] | [-0.0172, +0.0006] | 1/4 | no reliable difference |
+| b. inst_A_mean vs letters_name | iso | common | top1 | +0.0101 | [-0.0012, +0.0212] | [+0.0001, +0.0201] | [-0.0022, +0.0214] | 4/4 | no reliable difference |
+| b. inst_A_mean vs letters_name | iso | common | top5 | +0.0071 | [-0.0127, +0.0263] | [-0.0108, +0.0239] | [-0.0130, +0.0273] | 3/4 | no reliable difference |
+| b. inst_A_mean vs letters_name | iso | common | rank_pct | -0.0067 | [-0.0214, +0.0074] | [-0.0194, +0.0062] | [-0.0234, +0.0103] | 3/4 | no reliable difference |
+| b. inst_A_mean vs letters_name | iso | common | nn_jaccard | -0.0072 | [-0.0348, +0.0159] | [-0.0225, +0.0091] | [-0.0283, +0.0119] | 2/4 | no reliable difference |
+| c. base_A_mean vs rand_A_mean | pom | all | top1 | +0.0473 | [+0.0332, +0.0619] | [+0.0362, +0.0591] | [+0.0338, +0.0611] | 4/4 | A better |
+| c. base_A_mean vs rand_A_mean | pom | all | top5 | +0.0956 | [+0.0725, +0.1196] | [+0.0815, +0.1107] | [+0.0776, +0.1125] | 4/4 | A better |
+| c. base_A_mean vs rand_A_mean | pom | all | rank_pct | -0.0250 | [-0.0310, -0.0190] | [-0.0292, -0.0208] | [-0.0303, -0.0199] | 4/4 | A better |
+| c. base_A_mean vs rand_A_mean | pom | all | nn_jaccard | +0.0680 | [+0.0566, +0.0802] | [+0.0570, +0.0795] | [+0.0545, +0.0820] | 4/4 | A better |
+| c. base_A_mean vs rand_A_mean | iso | all | top1 | +0.0058 | [+0.0008, +0.0108] | [+0.0013, +0.0103] | [+0.0009, +0.0108] | 4/4 | A better |
+| c. base_A_mean vs rand_A_mean | iso | all | top5 | +0.0133 | [+0.0043, +0.0229] | [+0.0050, +0.0216] | [+0.0032, +0.0232] | 4/4 | A better |
+| c. base_A_mean vs rand_A_mean | iso | all | rank_pct | -0.0476 | [-0.0593, -0.0356] | [-0.0547, -0.0410] | [-0.0570, -0.0384] | 4/4 | A better |
+| c. base_A_mean vs rand_A_mean | iso | all | nn_jaccard | +0.0281 | [+0.0203, +0.0366] | [+0.0215, +0.0348] | [+0.0205, +0.0361] | 4/4 | A better |
+| d. letters_name+base_A_mean vs letters_name@named | pom | all | top1 | +0.0302 | [+0.0201, +0.0397] | [+0.0214, +0.0392] | [+0.0196, +0.0400] | 4/4 | A better |
+| d. letters_name+base_A_mean vs letters_name@named | pom | all | top5 | +0.0563 | [+0.0420, +0.0731] | [+0.0458, +0.0666] | [+0.0432, +0.0680] | 4/4 | A better |
+| d. letters_name+base_A_mean vs letters_name@named | pom | all | rank_pct | -0.0110 | [-0.0135, -0.0085] | [-0.0130, -0.0091] | [-0.0134, -0.0085] | 4/4 | A better |
+| d. letters_name+base_A_mean vs letters_name@named | pom | all | nn_jaccard | +0.0327 | [+0.0241, +0.0414] | [+0.0242, +0.0411] | [+0.0224, +0.0424] | 4/4 | A better |
+| d. letters_name+base_A_mean vs letters_name@named | iso | all | top1 | +0.0028 | [-0.0015, +0.0073] | [-0.0010, +0.0063] | [-0.0013, +0.0067] | 3/4 | no reliable difference |
+| d. letters_name+base_A_mean vs letters_name@named | iso | all | top5 | +0.0060 | [-0.0048, +0.0181] | [-0.0003, +0.0121] | [-0.0012, +0.0128] | 3/4 | no reliable difference |
+| d. letters_name+base_A_mean vs letters_name@named | iso | all | rank_pct | -0.0110 | [-0.0146, -0.0077] | [-0.0140, -0.0081] | [-0.0150, -0.0073] | 4/4 | A better |
+| d. letters_name+base_A_mean vs letters_name@named | iso | all | nn_jaccard | +0.0096 | [+0.0035, +0.0162] | [+0.0049, +0.0142] | [+0.0041, +0.0148] | 4/4 | A better |
+| e. letters_name+rand_A_mean vs letters_name@named | pom | all | top1 | +0.0078 | [-0.0020, +0.0174] | [-0.0000, +0.0166] | [-0.0017, +0.0169] | 3/4 | no reliable difference |
+| e. letters_name+rand_A_mean vs letters_name@named | pom | all | top5 | +0.0168 | [+0.0010, +0.0322] | [+0.0073, +0.0267] | [+0.0055, +0.0275] | 3/4 | A better |
+| e. letters_name+rand_A_mean vs letters_name@named | pom | all | rank_pct | -0.0008 | [-0.0030, +0.0014] | [-0.0023, +0.0008] | [-0.0030, +0.0014] | 3/4 | no reliable difference |
+| e. letters_name+rand_A_mean vs letters_name@named | pom | all | nn_jaccard | +0.0053 | [-0.0049, +0.0148] | [-0.0027, +0.0134] | [-0.0043, +0.0140] | 3/4 | no reliable difference |
+| e. letters_name+rand_A_mean vs letters_name@named | iso | all | top1 | +0.0035 | [+0.0000, +0.0075] | [-0.0003, +0.0073] | [-0.0002, +0.0073] | 4/4 | no reliable difference |
+| e. letters_name+rand_A_mean vs letters_name@named | iso | all | top5 | -0.0008 | [-0.0086, +0.0073] | [-0.0065, +0.0048] | [-0.0069, +0.0050] | 1/4 | no reliable difference |
+| e. letters_name+rand_A_mean vs letters_name@named | iso | all | rank_pct | +0.0026 | [-0.0009, +0.0062] | [-0.0003, +0.0054] | [-0.0011, +0.0062] | 0/4 | no reliable difference |
+| e. letters_name+rand_A_mean vs letters_name@named | iso | all | nn_jaccard | -0.0009 | [-0.0060, +0.0044] | [-0.0059, +0.0040] | [-0.0062, +0.0046] | 1/4 | no reliable difference |
+| f. letters_name+base_A_mean vs letters_name+rand_A_mean | pom | all | top1 | +0.0224 | [+0.0103, +0.0344] | [+0.0136, +0.0309] | [+0.0122, +0.0329] | 4/4 | A better |
+| f. letters_name+base_A_mean vs letters_name+rand_A_mean | pom | all | top5 | +0.0395 | [+0.0234, +0.0549] | [+0.0289, +0.0503] | [+0.0273, +0.0516] | 4/4 | A better |
+| f. letters_name+base_A_mean vs letters_name+rand_A_mean | pom | all | rank_pct | -0.0102 | [-0.0123, -0.0081] | [-0.0125, -0.0081] | [-0.0129, -0.0074] | 4/4 | A better |
+| f. letters_name+base_A_mean vs letters_name+rand_A_mean | pom | all | nn_jaccard | +0.0274 | [+0.0178, +0.0372] | [+0.0189, +0.0357] | [+0.0180, +0.0370] | 4/4 | A better |
+| f. letters_name+base_A_mean vs letters_name+rand_A_mean | iso | all | top1 | -0.0008 | [-0.0060, +0.0045] | [-0.0050, +0.0035] | [-0.0051, +0.0036] | 1/4 | no reliable difference |
+| f. letters_name+base_A_mean vs letters_name+rand_A_mean | iso | all | top5 | +0.0068 | [-0.0013, +0.0153] | [+0.0005, +0.0131] | [-0.0001, +0.0138] | 4/4 | no reliable difference |
+| f. letters_name+base_A_mean vs letters_name+rand_A_mean | iso | all | rank_pct | -0.0136 | [-0.0178, -0.0099] | [-0.0166, -0.0104] | [-0.0177, -0.0097] | 4/4 | A better |
+| f. letters_name+base_A_mean vs letters_name+rand_A_mean | iso | all | nn_jaccard | +0.0104 | [+0.0047, +0.0160] | [+0.0056, +0.0155] | [+0.0050, +0.0158] | 4/4 | A better |
+| g. chem_fp+base_A_mean vs chem_fp@named | pom | all | top1 | -0.0080 | [-0.0274, +0.0098] | [-0.0201, +0.0040] | [-0.0222, +0.0055] | 1/4 | no reliable difference |
+| g. chem_fp+base_A_mean vs chem_fp@named | pom | all | top5 | +0.0050 | [-0.0065, +0.0166] | [-0.0033, +0.0133] | [-0.0042, +0.0143] | 2/4 | no reliable difference |
+| g. chem_fp+base_A_mean vs chem_fp@named | pom | all | rank_pct | +0.0002 | [-0.0001, +0.0006] | [-0.0000, +0.0005] | [-0.0001, +0.0006] | 1/4 | no reliable difference |
+| g. chem_fp+base_A_mean vs chem_fp@named | pom | all | nn_jaccard | -0.0073 | [-0.0221, +0.0069] | [-0.0174, +0.0028] | [-0.0192, +0.0045] | 1/4 | no reliable difference |
+| g. chem_fp+base_A_mean vs chem_fp@named | iso | all | top1 | +0.0073 | [+0.0020, +0.0128] | [+0.0020, +0.0126] | [+0.0015, +0.0133] | 4/4 | A better |
+| g. chem_fp+base_A_mean vs chem_fp@named | iso | all | top5 | +0.0068 | [-0.0053, +0.0178] | [-0.0018, +0.0151] | [-0.0031, +0.0165] | 3/4 | no reliable difference |
+| g. chem_fp+base_A_mean vs chem_fp@named | iso | all | rank_pct | +0.0009 | [-0.0024, +0.0042] | [-0.0017, +0.0034] | [-0.0024, +0.0042] | 2/4 | no reliable difference |
+| g. chem_fp+base_A_mean vs chem_fp@named | iso | all | nn_jaccard | +0.0052 | [-0.0027, +0.0133] | [-0.0008, +0.0111] | [-0.0019, +0.0122] | 3/4 | no reliable difference |
 
 ### namefam v2 code, v2 splits
 
-| contrast | target | subset | metric | mean | hier CI | mol CI | n_better/n_splits | verdict |
-|---|---|---|---|---|---|---|---|---|
-| a. base_A_mean vs letters_name | pom | all | top1 | -0.0065 | [-0.0232, +0.0103] | [-0.0191, +0.0058] | 1/4 | no reliable difference |
-| a. base_A_mean vs letters_name | pom | all | top5 | -0.0038 | [-0.0239, +0.0156] | [-0.0189, +0.0106] | 1/4 | no reliable difference |
-| a. base_A_mean vs letters_name | pom | all | rank_pct | +0.0116 | [+0.0063, +0.0163] | [+0.0086, +0.0148] | 0/4 | B better |
-| a. base_A_mean vs letters_name | pom | all | nn_jaccard | -0.0003 | [-0.0155, +0.0150] | [-0.0127, +0.0122] | 2/4 | no reliable difference |
-| a. base_A_mean vs letters_name | pom | common | top1 | +0.0068 | [-0.0238, +0.0348] | [-0.0138, +0.0275] | 3/4 | no reliable difference |
-| a. base_A_mean vs letters_name | pom | common | top5 | +0.0356 | [-0.0049, +0.0727] | [+0.0090, +0.0627] | 3/4 | no reliable difference |
-| a. base_A_mean vs letters_name | pom | common | rank_pct | +0.0178 | [+0.0078, +0.0278] | [+0.0101, +0.0259] | 0/4 | B better |
-| a. base_A_mean vs letters_name | pom | common | nn_jaccard | +0.0174 | [-0.0112, +0.0448] | [-0.0040, +0.0390] | 3/4 | no reliable difference |
-| a. base_A_mean vs letters_name | pom | systematic | top1 | -0.0121 | [-0.0301, +0.0060] | [-0.0267, +0.0029] | 1/4 | no reliable difference |
-| a. base_A_mean vs letters_name | pom | systematic | top5 | -0.0195 | [-0.0400, +0.0012] | [-0.0378, -0.0013] | 0/4 | no reliable difference |
-| a. base_A_mean vs letters_name | pom | systematic | rank_pct | +0.0092 | [+0.0041, +0.0147] | [+0.0061, +0.0125] | 0/4 | B better |
-| a. base_A_mean vs letters_name | pom | systematic | nn_jaccard | -0.0075 | [-0.0246, +0.0101] | [-0.0218, +0.0072] | 1/4 | no reliable difference |
-| a. base_A_mean vs letters_name | iso | all | top1 | -0.0013 | [-0.0073, +0.0050] | [-0.0065, +0.0040] | 2/4 | no reliable difference |
-| a. base_A_mean vs letters_name | iso | all | top5 | -0.0063 | [-0.0174, +0.0050] | [-0.0149, +0.0023] | 1/4 | no reliable difference |
-| a. base_A_mean vs letters_name | iso | all | rank_pct | +0.0046 | [-0.0019, +0.0112] | [-0.0016, +0.0105] | 0/4 | no reliable difference |
-| a. base_A_mean vs letters_name | iso | all | nn_jaccard | -0.0197 | [-0.0378, -0.0050] | [-0.0274, -0.0120] | 0/4 | B better |
-| a. base_A_mean vs letters_name | iso | common | top1 | +0.0023 | [-0.0159, +0.0204] | [-0.0087, +0.0132] | 2/4 | no reliable difference |
-| a. base_A_mean vs letters_name | iso | common | top5 | +0.0008 | [-0.0222, +0.0249] | [-0.0148, +0.0165] | 2/4 | no reliable difference |
-| a. base_A_mean vs letters_name | iso | common | rank_pct | +0.0036 | [-0.0144, +0.0213] | [-0.0096, +0.0164] | 1/4 | no reliable difference |
-| a. base_A_mean vs letters_name | iso | common | nn_jaccard | -0.0400 | [-0.0767, -0.0088] | [-0.0587, -0.0228] | 0/4 | B better |
-| a. base_A_mean vs letters_name | iso | systematic | top1 | -0.0028 | [-0.0097, +0.0033] | [-0.0088, +0.0030] | 1/4 | no reliable difference |
-| a. base_A_mean vs letters_name | iso | systematic | top5 | -0.0095 | [-0.0206, +0.0018] | [-0.0200, +0.0005] | 0/4 | no reliable difference |
-| a. base_A_mean vs letters_name | iso | systematic | rank_pct | +0.0049 | [-0.0041, +0.0135] | [-0.0018, +0.0119] | 1/4 | no reliable difference |
-| a. base_A_mean vs letters_name | iso | systematic | nn_jaccard | -0.0116 | [-0.0252, -0.0005] | [-0.0195, -0.0033] | 0/4 | B better |
-| b. inst_A_mean vs letters_name | pom | all | top1 | -0.0035 | [-0.0191, +0.0118] | [-0.0164, +0.0088] | 2/4 | no reliable difference |
-| b. inst_A_mean vs letters_name | pom | all | top5 | +0.0050 | [-0.0156, +0.0244] | [-0.0098, +0.0204] | 3/4 | no reliable difference |
-| b. inst_A_mean vs letters_name | pom | all | rank_pct | +0.0089 | [+0.0034, +0.0137] | [+0.0059, +0.0118] | 0/4 | B better |
-| b. inst_A_mean vs letters_name | pom | all | nn_jaccard | -0.0008 | [-0.0162, +0.0154] | [-0.0135, +0.0121] | 2/4 | no reliable difference |
-| b. inst_A_mean vs letters_name | pom | common | top1 | +0.0164 | [-0.0140, +0.0449] | [-0.0061, +0.0400] | 3/4 | no reliable difference |
-| b. inst_A_mean vs letters_name | pom | common | top5 | +0.0451 | [+0.0092, +0.0819] | [+0.0164, +0.0729] | 4/4 | A better |
-| b. inst_A_mean vs letters_name | pom | common | rank_pct | +0.0109 | [+0.0018, +0.0200] | [+0.0036, +0.0184] | 0/4 | B better |
-| b. inst_A_mean vs letters_name | pom | common | nn_jaccard | +0.0259 | [-0.0039, +0.0576] | [+0.0034, +0.0498] | 4/4 | no reliable difference |
-| b. inst_A_mean vs letters_name | iso | all | top1 | +0.0000 | [-0.0073, +0.0078] | [-0.0055, +0.0055] | 2/4 | no reliable difference |
-| b. inst_A_mean vs letters_name | iso | all | top5 | -0.0055 | [-0.0164, +0.0063] | [-0.0146, +0.0030] | 1/4 | no reliable difference |
-| b. inst_A_mean vs letters_name | iso | all | rank_pct | +0.0050 | [-0.0017, +0.0116] | [-0.0011, +0.0108] | 0/4 | no reliable difference |
-| b. inst_A_mean vs letters_name | iso | all | nn_jaccard | -0.0212 | [-0.0406, -0.0051] | [-0.0294, -0.0134] | 0/4 | B better |
-| b. inst_A_mean vs letters_name | iso | common | top1 | +0.0068 | [-0.0113, +0.0265] | [-0.0043, +0.0186] | 2/4 | no reliable difference |
-| b. inst_A_mean vs letters_name | iso | common | top5 | +0.0067 | [-0.0111, +0.0253] | [-0.0096, +0.0229] | 2/4 | no reliable difference |
-| b. inst_A_mean vs letters_name | iso | common | rank_pct | +0.0016 | [-0.0174, +0.0204] | [-0.0116, +0.0142] | 2/4 | no reliable difference |
-| b. inst_A_mean vs letters_name | iso | common | nn_jaccard | -0.0375 | [-0.0754, -0.0017] | [-0.0569, -0.0200] | 1/4 | B better |
-| c. base_A_mean vs rand_A_mean | pom | all | top1 | +0.0498 | [+0.0342, +0.0665] | [+0.0375, +0.0624] | 4/4 | A better |
-| c. base_A_mean vs rand_A_mean | pom | all | top5 | +0.0949 | [+0.0773, +0.1133] | [+0.0803, +0.1095] | 4/4 | A better |
-| c. base_A_mean vs rand_A_mean | pom | all | rank_pct | -0.0259 | [-0.0301, -0.0215] | [-0.0301, -0.0220] | 4/4 | A better |
-| c. base_A_mean vs rand_A_mean | pom | all | nn_jaccard | +0.0780 | [+0.0629, +0.0934] | [+0.0656, +0.0898] | 4/4 | A better |
-| c. base_A_mean vs rand_A_mean | iso | all | top1 | +0.0030 | [-0.0020, +0.0083] | [-0.0018, +0.0083] | 3/4 | no reliable difference |
-| c. base_A_mean vs rand_A_mean | iso | all | top5 | +0.0091 | [-0.0018, +0.0194] | [+0.0007, +0.0176] | 3/4 | no reliable difference |
-| c. base_A_mean vs rand_A_mean | iso | all | rank_pct | -0.0442 | [-0.0537, -0.0348] | [-0.0512, -0.0377] | 4/4 | A better |
-| c. base_A_mean vs rand_A_mean | iso | all | nn_jaccard | +0.0309 | [+0.0208, +0.0413] | [+0.0234, +0.0384] | 4/4 | A better |
-| d. letters_name+base_A_mean vs letters_name@named | pom | all | top1 | +0.0428 | [+0.0330, +0.0536] | [+0.0342, +0.0524] | 4/4 | A better |
-| d. letters_name+base_A_mean vs letters_name@named | pom | all | top5 | +0.0622 | [+0.0504, +0.0743] | [+0.0519, +0.0728] | 4/4 | A better |
-| d. letters_name+base_A_mean vs letters_name@named | pom | all | rank_pct | -0.0120 | [-0.0148, -0.0093] | [-0.0140, -0.0101] | 4/4 | A better |
-| d. letters_name+base_A_mean vs letters_name@named | pom | all | nn_jaccard | +0.0426 | [+0.0321, +0.0544] | [+0.0338, +0.0513] | 4/4 | A better |
-| d. letters_name+base_A_mean vs letters_name@named | iso | all | top1 | +0.0028 | [-0.0038, +0.0103] | [-0.0013, +0.0068] | 2/4 | no reliable difference |
-| d. letters_name+base_A_mean vs letters_name@named | iso | all | top5 | +0.0131 | [+0.0040, +0.0222] | [+0.0063, +0.0204] | 4/4 | A better |
-| d. letters_name+base_A_mean vs letters_name@named | iso | all | rank_pct | -0.0090 | [-0.0121, -0.0059] | [-0.0120, -0.0063] | 4/4 | A better |
-| d. letters_name+base_A_mean vs letters_name@named | iso | all | nn_jaccard | +0.0121 | [+0.0054, +0.0190] | [+0.0070, +0.0169] | 4/4 | A better |
-| e. letters_name+rand_A_mean vs letters_name@named | pom | all | top1 | +0.0161 | [+0.0068, +0.0257] | [+0.0078, +0.0244] | 4/4 | A better |
-| e. letters_name+rand_A_mean vs letters_name@named | pom | all | top5 | +0.0179 | [+0.0058, +0.0300] | [+0.0081, +0.0277] | 4/4 | A better |
-| e. letters_name+rand_A_mean vs letters_name@named | pom | all | rank_pct | +0.0007 | [-0.0022, +0.0038] | [-0.0013, +0.0026] | 2/4 | no reliable difference |
-| e. letters_name+rand_A_mean vs letters_name@named | pom | all | nn_jaccard | +0.0109 | [+0.0016, +0.0197] | [+0.0033, +0.0187] | 4/4 | A better |
-| e. letters_name+rand_A_mean vs letters_name@named | iso | all | top1 | +0.0010 | [-0.0035, +0.0058] | [-0.0023, +0.0043] | 2/4 | no reliable difference |
-| e. letters_name+rand_A_mean vs letters_name@named | iso | all | top5 | +0.0035 | [-0.0060, +0.0128] | [-0.0028, +0.0096] | 2/4 | no reliable difference |
-| e. letters_name+rand_A_mean vs letters_name@named | iso | all | rank_pct | +0.0030 | [-0.0021, +0.0087] | [+0.0003, +0.0059] | 2/4 | no reliable difference |
-| e. letters_name+rand_A_mean vs letters_name@named | iso | all | nn_jaccard | +0.0002 | [-0.0115, +0.0100] | [-0.0043, +0.0051] | 3/4 | no reliable difference |
-| f. letters_name+base_A_mean vs letters_name+rand_A_mean | pom | all | top1 | +0.0267 | [+0.0149, +0.0398] | [+0.0176, +0.0358] | 4/4 | A better |
-| f. letters_name+base_A_mean vs letters_name+rand_A_mean | pom | all | top5 | +0.0443 | [+0.0305, +0.0584] | [+0.0340, +0.0546] | 4/4 | A better |
-| f. letters_name+base_A_mean vs letters_name+rand_A_mean | pom | all | rank_pct | -0.0127 | [-0.0159, -0.0096] | [-0.0149, -0.0103] | 4/4 | A better |
-| f. letters_name+base_A_mean vs letters_name+rand_A_mean | pom | all | nn_jaccard | +0.0317 | [+0.0203, +0.0446] | [+0.0230, +0.0400] | 4/4 | A better |
-| f. letters_name+base_A_mean vs letters_name+rand_A_mean | iso | all | top1 | +0.0018 | [-0.0033, +0.0070] | [-0.0023, +0.0058] | 2/4 | no reliable difference |
-| f. letters_name+base_A_mean vs letters_name+rand_A_mean | iso | all | top5 | +0.0096 | [-0.0050, +0.0242] | [+0.0025, +0.0164] | 2/4 | no reliable difference |
-| f. letters_name+base_A_mean vs letters_name+rand_A_mean | iso | all | rank_pct | -0.0120 | [-0.0171, -0.0073] | [-0.0154, -0.0088] | 4/4 | A better |
-| f. letters_name+base_A_mean vs letters_name+rand_A_mean | iso | all | nn_jaccard | +0.0119 | [+0.0016, +0.0221] | [+0.0063, +0.0173] | 4/4 | A better |
-| g. chem_fp+base_A_mean vs chem_fp@named | pom | all | top1 | -0.0136 | [-0.0282, +0.0010] | [-0.0257, -0.0015] | 0/4 | no reliable difference |
-| g. chem_fp+base_A_mean vs chem_fp@named | pom | all | top5 | -0.0060 | [-0.0164, +0.0045] | [-0.0144, +0.0028] | 1/4 | no reliable difference |
-| g. chem_fp+base_A_mean vs chem_fp@named | pom | all | rank_pct | +0.0005 | [-0.0000, +0.0012] | [+0.0001, +0.0010] | 1/4 | no reliable difference |
-| g. chem_fp+base_A_mean vs chem_fp@named | pom | all | nn_jaccard | -0.0103 | [-0.0213, +0.0008] | [-0.0207, +0.0003] | 0/4 | no reliable difference |
-| g. chem_fp+base_A_mean vs chem_fp@named | iso | all | top1 | -0.0010 | [-0.0083, +0.0063] | [-0.0068, +0.0050] | 3/4 | no reliable difference |
-| g. chem_fp+base_A_mean vs chem_fp@named | iso | all | top5 | +0.0050 | [-0.0068, +0.0164] | [-0.0030, +0.0138] | 2/4 | no reliable difference |
-| g. chem_fp+base_A_mean vs chem_fp@named | iso | all | rank_pct | +0.0030 | [+0.0000, +0.0060] | [+0.0005, +0.0054] | 0/4 | B better |
-| g. chem_fp+base_A_mean vs chem_fp@named | iso | all | nn_jaccard | +0.0054 | [-0.0089, +0.0164] | [-0.0011, +0.0119] | 3/4 | no reliable difference |
+| contrast | target | subset | metric | mean | hier CI | mol CI | cluster CI | n_better/n_splits | verdict |
+|---|---|---|---|---|---|---|---|---|---|
+| a. base_A_mean vs letters_name | pom | all | top1 | -0.0065 | [-0.0232, +0.0103] | [-0.0191, +0.0058] | [-0.0204, +0.0083] | 1/4 | no reliable difference |
+| a. base_A_mean vs letters_name | pom | all | top5 | -0.0038 | [-0.0239, +0.0156] | [-0.0189, +0.0106] | [-0.0219, +0.0141] | 1/4 | no reliable difference |
+| a. base_A_mean vs letters_name | pom | all | rank_pct | +0.0116 | [+0.0063, +0.0163] | [+0.0086, +0.0148] | [+0.0075, +0.0158] | 0/4 | B better |
+| a. base_A_mean vs letters_name | pom | all | nn_jaccard | -0.0003 | [-0.0155, +0.0150] | [-0.0127, +0.0122] | [-0.0141, +0.0138] | 2/4 | no reliable difference |
+| a. base_A_mean vs letters_name | pom | common | top1 | +0.0068 | [-0.0238, +0.0348] | [-0.0138, +0.0275] | [-0.0174, +0.0310] | 3/4 | no reliable difference |
+| a. base_A_mean vs letters_name | pom | common | top5 | +0.0356 | [-0.0049, +0.0727] | [+0.0090, +0.0627] | [+0.0046, +0.0665] | 3/4 | no reliable difference |
+| a. base_A_mean vs letters_name | pom | common | rank_pct | +0.0178 | [+0.0078, +0.0278] | [+0.0101, +0.0259] | [+0.0078, +0.0284] | 0/4 | B better |
+| a. base_A_mean vs letters_name | pom | common | nn_jaccard | +0.0174 | [-0.0112, +0.0448] | [-0.0040, +0.0390] | [-0.0092, +0.0430] | 3/4 | no reliable difference |
+| a. base_A_mean vs letters_name | pom | systematic | top1 | -0.0121 | [-0.0301, +0.0060] | [-0.0267, +0.0029] | [-0.0289, +0.0056] | 1/4 | no reliable difference |
+| a. base_A_mean vs letters_name | pom | systematic | top5 | -0.0195 | [-0.0400, +0.0012] | [-0.0378, -0.0013] | [-0.0415, +0.0026] | 0/4 | no reliable difference |
+| a. base_A_mean vs letters_name | pom | systematic | rank_pct | +0.0092 | [+0.0041, +0.0147] | [+0.0061, +0.0125] | [+0.0051, +0.0132] | 0/4 | B better |
+| a. base_A_mean vs letters_name | pom | systematic | nn_jaccard | -0.0075 | [-0.0246, +0.0101] | [-0.0218, +0.0072] | [-0.0246, +0.0089] | 1/4 | no reliable difference |
+| a. base_A_mean vs letters_name | iso | all | top1 | -0.0013 | [-0.0073, +0.0050] | [-0.0065, +0.0040] | [-0.0071, +0.0048] | 2/4 | no reliable difference |
+| a. base_A_mean vs letters_name | iso | all | top5 | -0.0063 | [-0.0174, +0.0050] | [-0.0149, +0.0023] | [-0.0168, +0.0042] | 1/4 | no reliable difference |
+| a. base_A_mean vs letters_name | iso | all | rank_pct | +0.0046 | [-0.0019, +0.0112] | [-0.0016, +0.0105] | [-0.0031, +0.0127] | 0/4 | no reliable difference |
+| a. base_A_mean vs letters_name | iso | all | nn_jaccard | -0.0197 | [-0.0378, -0.0050] | [-0.0274, -0.0120] | [-0.0289, -0.0104] | 0/4 | B better |
+| a. base_A_mean vs letters_name | iso | common | top1 | +0.0023 | [-0.0159, +0.0204] | [-0.0087, +0.0132] | [-0.0105, +0.0151] | 2/4 | no reliable difference |
+| a. base_A_mean vs letters_name | iso | common | top5 | +0.0008 | [-0.0222, +0.0249] | [-0.0148, +0.0165] | [-0.0188, +0.0198] | 2/4 | no reliable difference |
+| a. base_A_mean vs letters_name | iso | common | rank_pct | +0.0036 | [-0.0144, +0.0213] | [-0.0096, +0.0164] | [-0.0134, +0.0204] | 1/4 | no reliable difference |
+| a. base_A_mean vs letters_name | iso | common | nn_jaccard | -0.0400 | [-0.0767, -0.0088] | [-0.0587, -0.0228] | [-0.0620, -0.0195] | 0/4 | B better |
+| a. base_A_mean vs letters_name | iso | systematic | top1 | -0.0028 | [-0.0097, +0.0033] | [-0.0088, +0.0030] | [-0.0095, +0.0039] | 1/4 | no reliable difference |
+| a. base_A_mean vs letters_name | iso | systematic | top5 | -0.0095 | [-0.0206, +0.0018] | [-0.0200, +0.0005] | [-0.0211, +0.0030] | 0/4 | no reliable difference |
+| a. base_A_mean vs letters_name | iso | systematic | rank_pct | +0.0049 | [-0.0041, +0.0135] | [-0.0018, +0.0119] | [-0.0036, +0.0134] | 1/4 | no reliable difference |
+| a. base_A_mean vs letters_name | iso | systematic | nn_jaccard | -0.0116 | [-0.0252, -0.0005] | [-0.0195, -0.0033] | [-0.0203, -0.0027] | 0/4 | B better |
+| b. inst_A_mean vs letters_name | pom | all | top1 | -0.0035 | [-0.0191, +0.0118] | [-0.0164, +0.0088] | [-0.0180, +0.0116] | 2/4 | no reliable difference |
+| b. inst_A_mean vs letters_name | pom | all | top5 | +0.0050 | [-0.0156, +0.0244] | [-0.0098, +0.0204] | [-0.0133, +0.0241] | 3/4 | no reliable difference |
+| b. inst_A_mean vs letters_name | pom | all | rank_pct | +0.0089 | [+0.0034, +0.0137] | [+0.0059, +0.0118] | [+0.0051, +0.0126] | 0/4 | B better |
+| b. inst_A_mean vs letters_name | pom | all | nn_jaccard | -0.0008 | [-0.0162, +0.0154] | [-0.0135, +0.0121] | [-0.0150, +0.0133] | 2/4 | no reliable difference |
+| b. inst_A_mean vs letters_name | pom | common | top1 | +0.0164 | [-0.0140, +0.0449] | [-0.0061, +0.0400] | [-0.0106, +0.0443] | 3/4 | no reliable difference |
+| b. inst_A_mean vs letters_name | pom | common | top5 | +0.0451 | [+0.0092, +0.0819] | [+0.0164, +0.0729] | [+0.0112, +0.0780] | 4/4 | A better |
+| b. inst_A_mean vs letters_name | pom | common | rank_pct | +0.0109 | [+0.0018, +0.0200] | [+0.0036, +0.0184] | [+0.0018, +0.0210] | 0/4 | B better |
+| b. inst_A_mean vs letters_name | pom | common | nn_jaccard | +0.0259 | [-0.0039, +0.0576] | [+0.0034, +0.0498] | [-0.0003, +0.0533] | 4/4 | no reliable difference |
+| b. inst_A_mean vs letters_name | iso | all | top1 | +0.0000 | [-0.0073, +0.0078] | [-0.0055, +0.0055] | [-0.0062, +0.0063] | 2/4 | no reliable difference |
+| b. inst_A_mean vs letters_name | iso | all | top5 | -0.0055 | [-0.0164, +0.0063] | [-0.0146, +0.0030] | [-0.0161, +0.0051] | 1/4 | no reliable difference |
+| b. inst_A_mean vs letters_name | iso | all | rank_pct | +0.0050 | [-0.0017, +0.0116] | [-0.0011, +0.0108] | [-0.0030, +0.0131] | 0/4 | no reliable difference |
+| b. inst_A_mean vs letters_name | iso | all | nn_jaccard | -0.0212 | [-0.0406, -0.0051] | [-0.0294, -0.0134] | [-0.0308, -0.0121] | 0/4 | B better |
+| b. inst_A_mean vs letters_name | iso | common | top1 | +0.0068 | [-0.0113, +0.0265] | [-0.0043, +0.0186] | [-0.0067, +0.0205] | 2/4 | no reliable difference |
+| b. inst_A_mean vs letters_name | iso | common | top5 | +0.0067 | [-0.0111, +0.0253] | [-0.0096, +0.0229] | [-0.0133, +0.0265] | 2/4 | no reliable difference |
+| b. inst_A_mean vs letters_name | iso | common | rank_pct | +0.0016 | [-0.0174, +0.0204] | [-0.0116, +0.0142] | [-0.0152, +0.0186] | 2/4 | no reliable difference |
+| b. inst_A_mean vs letters_name | iso | common | nn_jaccard | -0.0375 | [-0.0754, -0.0017] | [-0.0569, -0.0200] | [-0.0619, -0.0160] | 1/4 | B better |
+| c. base_A_mean vs rand_A_mean | pom | all | top1 | +0.0498 | [+0.0342, +0.0665] | [+0.0375, +0.0624] | [+0.0365, +0.0648] | 4/4 | A better |
+| c. base_A_mean vs rand_A_mean | pom | all | top5 | +0.0949 | [+0.0773, +0.1133] | [+0.0803, +0.1095] | [+0.0778, +0.1127] | 4/4 | A better |
+| c. base_A_mean vs rand_A_mean | pom | all | rank_pct | -0.0259 | [-0.0301, -0.0215] | [-0.0301, -0.0220] | [-0.0309, -0.0205] | 4/4 | A better |
+| c. base_A_mean vs rand_A_mean | pom | all | nn_jaccard | +0.0780 | [+0.0629, +0.0934] | [+0.0656, +0.0898] | [+0.0648, +0.0929] | 4/4 | A better |
+| c. base_A_mean vs rand_A_mean | iso | all | top1 | +0.0030 | [-0.0020, +0.0083] | [-0.0018, +0.0083] | [-0.0022, +0.0086] | 3/4 | no reliable difference |
+| c. base_A_mean vs rand_A_mean | iso | all | top5 | +0.0091 | [-0.0018, +0.0194] | [+0.0007, +0.0176] | [-0.0010, +0.0193] | 3/4 | no reliable difference |
+| c. base_A_mean vs rand_A_mean | iso | all | rank_pct | -0.0442 | [-0.0537, -0.0348] | [-0.0512, -0.0377] | [-0.0532, -0.0349] | 4/4 | A better |
+| c. base_A_mean vs rand_A_mean | iso | all | nn_jaccard | +0.0309 | [+0.0208, +0.0413] | [+0.0234, +0.0384] | [+0.0226, +0.0391] | 4/4 | A better |
+| d. letters_name+base_A_mean vs letters_name@named | pom | all | top1 | +0.0428 | [+0.0330, +0.0536] | [+0.0342, +0.0524] | [+0.0325, +0.0533] | 4/4 | A better |
+| d. letters_name+base_A_mean vs letters_name@named | pom | all | top5 | +0.0622 | [+0.0504, +0.0743] | [+0.0519, +0.0728] | [+0.0498, +0.0741] | 4/4 | A better |
+| d. letters_name+base_A_mean vs letters_name@named | pom | all | rank_pct | -0.0120 | [-0.0148, -0.0093] | [-0.0140, -0.0101] | [-0.0144, -0.0096] | 4/4 | A better |
+| d. letters_name+base_A_mean vs letters_name@named | pom | all | nn_jaccard | +0.0426 | [+0.0321, +0.0544] | [+0.0338, +0.0513] | [+0.0329, +0.0524] | 4/4 | A better |
+| d. letters_name+base_A_mean vs letters_name@named | iso | all | top1 | +0.0028 | [-0.0038, +0.0103] | [-0.0013, +0.0068] | [-0.0012, +0.0069] | 2/4 | no reliable difference |
+| d. letters_name+base_A_mean vs letters_name@named | iso | all | top5 | +0.0131 | [+0.0040, +0.0222] | [+0.0063, +0.0204] | [+0.0051, +0.0203] | 4/4 | A better |
+| d. letters_name+base_A_mean vs letters_name@named | iso | all | rank_pct | -0.0090 | [-0.0121, -0.0059] | [-0.0120, -0.0063] | [-0.0129, -0.0053] | 4/4 | A better |
+| d. letters_name+base_A_mean vs letters_name@named | iso | all | nn_jaccard | +0.0121 | [+0.0054, +0.0190] | [+0.0070, +0.0169] | [+0.0069, +0.0175] | 4/4 | A better |
+| e. letters_name+rand_A_mean vs letters_name@named | pom | all | top1 | +0.0161 | [+0.0068, +0.0257] | [+0.0078, +0.0244] | [+0.0073, +0.0252] | 4/4 | A better |
+| e. letters_name+rand_A_mean vs letters_name@named | pom | all | top5 | +0.0179 | [+0.0058, +0.0300] | [+0.0081, +0.0277] | [+0.0074, +0.0278] | 4/4 | A better |
+| e. letters_name+rand_A_mean vs letters_name@named | pom | all | rank_pct | +0.0007 | [-0.0022, +0.0038] | [-0.0013, +0.0026] | [-0.0016, +0.0031] | 2/4 | no reliable difference |
+| e. letters_name+rand_A_mean vs letters_name@named | pom | all | nn_jaccard | +0.0109 | [+0.0016, +0.0197] | [+0.0033, +0.0187] | [+0.0024, +0.0192] | 4/4 | A better |
+| e. letters_name+rand_A_mean vs letters_name@named | iso | all | top1 | +0.0010 | [-0.0035, +0.0058] | [-0.0023, +0.0043] | [-0.0025, +0.0047] | 2/4 | no reliable difference |
+| e. letters_name+rand_A_mean vs letters_name@named | iso | all | top5 | +0.0035 | [-0.0060, +0.0128] | [-0.0028, +0.0096] | [-0.0030, +0.0105] | 2/4 | no reliable difference |
+| e. letters_name+rand_A_mean vs letters_name@named | iso | all | rank_pct | +0.0030 | [-0.0021, +0.0087] | [+0.0003, +0.0059] | [-0.0003, +0.0068] | 2/4 | no reliable difference |
+| e. letters_name+rand_A_mean vs letters_name@named | iso | all | nn_jaccard | +0.0002 | [-0.0115, +0.0100] | [-0.0043, +0.0051] | [-0.0051, +0.0054] | 3/4 | no reliable difference |
+| f. letters_name+base_A_mean vs letters_name+rand_A_mean | pom | all | top1 | +0.0267 | [+0.0149, +0.0398] | [+0.0176, +0.0358] | [+0.0166, +0.0364] | 4/4 | A better |
+| f. letters_name+base_A_mean vs letters_name+rand_A_mean | pom | all | top5 | +0.0443 | [+0.0305, +0.0584] | [+0.0340, +0.0546] | [+0.0323, +0.0569] | 4/4 | A better |
+| f. letters_name+base_A_mean vs letters_name+rand_A_mean | pom | all | rank_pct | -0.0127 | [-0.0159, -0.0096] | [-0.0149, -0.0103] | [-0.0155, -0.0099] | 4/4 | A better |
+| f. letters_name+base_A_mean vs letters_name+rand_A_mean | pom | all | nn_jaccard | +0.0317 | [+0.0203, +0.0446] | [+0.0230, +0.0400] | [+0.0226, +0.0411] | 4/4 | A better |
+| f. letters_name+base_A_mean vs letters_name+rand_A_mean | iso | all | top1 | +0.0018 | [-0.0033, +0.0070] | [-0.0023, +0.0058] | [-0.0023, +0.0065] | 2/4 | no reliable difference |
+| f. letters_name+base_A_mean vs letters_name+rand_A_mean | iso | all | top5 | +0.0096 | [-0.0050, +0.0242] | [+0.0025, +0.0164] | [+0.0018, +0.0168] | 2/4 | no reliable difference |
+| f. letters_name+base_A_mean vs letters_name+rand_A_mean | iso | all | rank_pct | -0.0120 | [-0.0171, -0.0073] | [-0.0154, -0.0088] | [-0.0164, -0.0079] | 4/4 | A better |
+| f. letters_name+base_A_mean vs letters_name+rand_A_mean | iso | all | nn_jaccard | +0.0119 | [+0.0016, +0.0221] | [+0.0063, +0.0173] | [+0.0060, +0.0180] | 4/4 | A better |
+| g. chem_fp+base_A_mean vs chem_fp@named | pom | all | top1 | -0.0136 | [-0.0282, +0.0010] | [-0.0257, -0.0015] | [-0.0267, -0.0010] | 0/4 | no reliable difference |
+| g. chem_fp+base_A_mean vs chem_fp@named | pom | all | top5 | -0.0060 | [-0.0164, +0.0045] | [-0.0144, +0.0028] | [-0.0160, +0.0040] | 1/4 | no reliable difference |
+| g. chem_fp+base_A_mean vs chem_fp@named | pom | all | rank_pct | +0.0005 | [-0.0000, +0.0012] | [+0.0001, +0.0010] | [-0.0000, +0.0011] | 1/4 | no reliable difference |
+| g. chem_fp+base_A_mean vs chem_fp@named | pom | all | nn_jaccard | -0.0103 | [-0.0213, +0.0008] | [-0.0207, +0.0003] | [-0.0219, +0.0006] | 0/4 | no reliable difference |
+| g. chem_fp+base_A_mean vs chem_fp@named | iso | all | top1 | -0.0010 | [-0.0083, +0.0063] | [-0.0068, +0.0050] | [-0.0079, +0.0060] | 3/4 | no reliable difference |
+| g. chem_fp+base_A_mean vs chem_fp@named | iso | all | top5 | +0.0050 | [-0.0068, +0.0164] | [-0.0030, +0.0138] | [-0.0054, +0.0153] | 2/4 | no reliable difference |
+| g. chem_fp+base_A_mean vs chem_fp@named | iso | all | rank_pct | +0.0030 | [+0.0000, +0.0060] | [+0.0005, +0.0054] | [-0.0003, +0.0061] | 0/4 | no reliable difference |
+| g. chem_fp+base_A_mean vs chem_fp@named | iso | all | nn_jaccard | +0.0054 | [-0.0089, +0.0164] | [-0.0011, +0.0119] | [-0.0019, +0.0128] | 3/4 | no reliable difference |
 
 ### namefam20 (all 20)
 
-| contrast | target | subset | metric | mean | hier CI | mol CI | n_better/n_splits | verdict |
-|---|---|---|---|---|---|---|---|---|
-| a. base_A_mean vs letters_name | pom | all | top1 | -0.0014 | [-0.0082, +0.0053] | [-0.0065, +0.0038] | 7/20 | no reliable difference |
-| a. base_A_mean vs letters_name | pom | all | top5 | -0.0162 | [-0.0265, -0.0051] | [-0.0229, -0.0098] | 4/20 | B better |
-| a. base_A_mean vs letters_name | pom | all | rank_pct | +0.0137 | [+0.0116, +0.0156] | [+0.0123, +0.0150] | 0/20 | B better |
-| a. base_A_mean vs letters_name | pom | all | nn_jaccard | -0.0037 | [-0.0104, +0.0031] | [-0.0087, +0.0012] | 8/20 | no reliable difference |
-| a. base_A_mean vs letters_name | pom | common | top1 | +0.0282 | [+0.0137, +0.0421] | [+0.0173, +0.0393] | 17/20 | A better |
-| a. base_A_mean vs letters_name | pom | common | top5 | +0.0551 | [+0.0348, +0.0744] | [+0.0420, +0.0682] | 19/20 | A better |
-| a. base_A_mean vs letters_name | pom | common | rank_pct | +0.0068 | [+0.0027, +0.0110] | [+0.0036, +0.0100] | 3/20 | B better |
-| a. base_A_mean vs letters_name | pom | common | nn_jaccard | +0.0340 | [+0.0199, +0.0478] | [+0.0239, +0.0437] | 19/20 | A better |
-| a. base_A_mean vs letters_name | pom | systematic | top1 | -0.0104 | [-0.0180, -0.0024] | [-0.0162, -0.0044] | 2/20 | B better |
-| a. base_A_mean vs letters_name | pom | systematic | top5 | -0.0381 | [-0.0492, -0.0270] | [-0.0455, -0.0304] | 0/20 | B better |
-| a. base_A_mean vs letters_name | pom | systematic | rank_pct | +0.0158 | [+0.0135, +0.0179] | [+0.0144, +0.0172] | 0/20 | B better |
-| a. base_A_mean vs letters_name | pom | systematic | nn_jaccard | -0.0151 | [-0.0226, -0.0073] | [-0.0206, -0.0094] | 1/20 | B better |
-| a. base_A_mean vs letters_name | iso | all | top1 | +0.0008 | [-0.0018, +0.0035] | [-0.0014, +0.0030] | 9/20 | no reliable difference |
-| a. base_A_mean vs letters_name | iso | all | top5 | +0.0044 | [-0.0007, +0.0093] | [+0.0003, +0.0083] | 14/20 | no reliable difference |
-| a. base_A_mean vs letters_name | iso | all | rank_pct | +0.0138 | [+0.0106, +0.0169] | [+0.0113, +0.0164] | 0/20 | B better |
-| a. base_A_mean vs letters_name | iso | all | nn_jaccard | -0.0115 | [-0.0159, -0.0071] | [-0.0145, -0.0086] | 0/20 | B better |
-| a. base_A_mean vs letters_name | iso | common | top1 | +0.0023 | [-0.0040, +0.0090] | [-0.0030, +0.0077] | 7/20 | no reliable difference |
-| a. base_A_mean vs letters_name | iso | common | top5 | +0.0150 | [+0.0040, +0.0257] | [+0.0068, +0.0239] | 17/20 | A better |
-| a. base_A_mean vs letters_name | iso | common | rank_pct | -0.0136 | [-0.0203, -0.0069] | [-0.0187, -0.0084] | 19/20 | A better |
-| a. base_A_mean vs letters_name | iso | common | nn_jaccard | -0.0154 | [-0.0279, -0.0026] | [-0.0229, -0.0079] | 7/20 | B better |
-| a. base_A_mean vs letters_name | iso | systematic | top1 | +0.0004 | [-0.0024, +0.0033] | [-0.0020, +0.0028] | 9/20 | no reliable difference |
-| a. base_A_mean vs letters_name | iso | systematic | top5 | +0.0011 | [-0.0045, +0.0070] | [-0.0033, +0.0053] | 8/20 | no reliable difference |
-| a. base_A_mean vs letters_name | iso | systematic | rank_pct | +0.0222 | [+0.0186, +0.0256] | [+0.0191, +0.0250] | 0/20 | B better |
-| a. base_A_mean vs letters_name | iso | systematic | nn_jaccard | -0.0104 | [-0.0145, -0.0063] | [-0.0136, -0.0072] | 1/20 | B better |
-| b. inst_A_mean vs letters_name | pom | all | top1 | -0.0009 | [-0.0077, +0.0063] | [-0.0060, +0.0043] | 9/20 | no reliable difference |
-| b. inst_A_mean vs letters_name | pom | all | top5 | -0.0032 | [-0.0130, +0.0065] | [-0.0102, +0.0031] | 10/20 | no reliable difference |
-| b. inst_A_mean vs letters_name | pom | all | rank_pct | +0.0095 | [+0.0075, +0.0114] | [+0.0082, +0.0108] | 0/20 | B better |
-| b. inst_A_mean vs letters_name | pom | all | nn_jaccard | -0.0024 | [-0.0091, +0.0043] | [-0.0074, +0.0027] | 9/20 | no reliable difference |
-| b. inst_A_mean vs letters_name | pom | common | top1 | +0.0358 | [+0.0201, +0.0507] | [+0.0243, +0.0465] | 19/20 | A better |
-| b. inst_A_mean vs letters_name | pom | common | top5 | +0.0605 | [+0.0398, +0.0794] | [+0.0470, +0.0739] | 18/20 | A better |
-| b. inst_A_mean vs letters_name | pom | common | rank_pct | +0.0010 | [-0.0033, +0.0056] | [-0.0020, +0.0040] | 11/20 | no reliable difference |
-| b. inst_A_mean vs letters_name | pom | common | nn_jaccard | +0.0422 | [+0.0276, +0.0564] | [+0.0311, +0.0517] | 20/20 | A better |
-| b. inst_A_mean vs letters_name | iso | all | top1 | +0.0012 | [-0.0016, +0.0039] | [-0.0010, +0.0034] | 12/20 | no reliable difference |
-| b. inst_A_mean vs letters_name | iso | all | top5 | +0.0016 | [-0.0037, +0.0067] | [-0.0023, +0.0055] | 10/20 | no reliable difference |
-| b. inst_A_mean vs letters_name | iso | all | rank_pct | +0.0145 | [+0.0114, +0.0176] | [+0.0120, +0.0171] | 0/20 | B better |
-| b. inst_A_mean vs letters_name | iso | all | nn_jaccard | -0.0125 | [-0.0167, -0.0083] | [-0.0154, -0.0096] | 0/20 | B better |
-| b. inst_A_mean vs letters_name | iso | common | top1 | +0.0012 | [-0.0052, +0.0076] | [-0.0040, +0.0065] | 8/20 | no reliable difference |
-| b. inst_A_mean vs letters_name | iso | common | top5 | +0.0095 | [-0.0011, +0.0196] | [+0.0018, +0.0184] | 13/20 | no reliable difference |
-| b. inst_A_mean vs letters_name | iso | common | rank_pct | -0.0122 | [-0.0193, -0.0052] | [-0.0173, -0.0069] | 18/20 | A better |
-| b. inst_A_mean vs letters_name | iso | common | nn_jaccard | -0.0168 | [-0.0283, -0.0049] | [-0.0243, -0.0094] | 7/20 | B better |
-| c. base_A_mean vs rand_A_mean | pom | all | top1 | +0.0443 | [+0.0377, +0.0512] | [+0.0395, +0.0494] | 20/20 | A better |
-| c. base_A_mean vs rand_A_mean | pom | all | top5 | +0.0863 | [+0.0762, +0.0962] | [+0.0799, +0.0927] | 20/20 | A better |
-| c. base_A_mean vs rand_A_mean | pom | all | rank_pct | -0.0295 | [-0.0322, -0.0267] | [-0.0312, -0.0277] | 20/20 | A better |
-| c. base_A_mean vs rand_A_mean | pom | all | nn_jaccard | +0.0641 | [+0.0572, +0.0710] | [+0.0593, +0.0692] | 20/20 | A better |
-| c. base_A_mean vs rand_A_mean | iso | all | top1 | +0.0055 | [+0.0031, +0.0081] | [+0.0035, +0.0075] | 19/20 | A better |
-| c. base_A_mean vs rand_A_mean | iso | all | top5 | +0.0143 | [+0.0099, +0.0187] | [+0.0103, +0.0180] | 20/20 | A better |
-| c. base_A_mean vs rand_A_mean | iso | all | rank_pct | -0.0399 | [-0.0438, -0.0362] | [-0.0427, -0.0370] | 20/20 | A better |
-| c. base_A_mean vs rand_A_mean | iso | all | nn_jaccard | +0.0383 | [+0.0331, +0.0434] | [+0.0350, +0.0417] | 20/20 | A better |
-| d. letters_name+base_A_mean vs letters_name@named | pom | all | top1 | +0.0268 | [+0.0220, +0.0318] | [+0.0232, +0.0305] | 20/20 | A better |
-| d. letters_name+base_A_mean vs letters_name@named | pom | all | top5 | +0.0530 | [+0.0464, +0.0595] | [+0.0485, +0.0574] | 20/20 | A better |
-| d. letters_name+base_A_mean vs letters_name@named | pom | all | rank_pct | -0.0122 | [-0.0133, -0.0112] | [-0.0129, -0.0115] | 20/20 | A better |
-| d. letters_name+base_A_mean vs letters_name@named | pom | all | nn_jaccard | +0.0310 | [+0.0269, +0.0350] | [+0.0276, +0.0343] | 20/20 | A better |
-| d. letters_name+base_A_mean vs letters_name@named | iso | all | top1 | +0.0017 | [-0.0004, +0.0036] | [+0.0000, +0.0032] | 11/20 | no reliable difference |
-| d. letters_name+base_A_mean vs letters_name@named | iso | all | top5 | +0.0076 | [+0.0040, +0.0110] | [+0.0049, +0.0101] | 18/20 | A better |
-| d. letters_name+base_A_mean vs letters_name@named | iso | all | rank_pct | -0.0101 | [-0.0117, -0.0086] | [-0.0112, -0.0090] | 20/20 | A better |
-| d. letters_name+base_A_mean vs letters_name@named | iso | all | nn_jaccard | +0.0089 | [+0.0066, +0.0111] | [+0.0070, +0.0108] | 20/20 | A better |
-| e. letters_name+rand_A_mean vs letters_name@named | pom | all | top1 | +0.0093 | [+0.0053, +0.0133] | [+0.0058, +0.0127] | 19/20 | A better |
-| e. letters_name+rand_A_mean vs letters_name@named | pom | all | top5 | +0.0137 | [+0.0082, +0.0192] | [+0.0097, +0.0177] | 19/20 | A better |
-| e. letters_name+rand_A_mean vs letters_name@named | pom | all | rank_pct | +0.0011 | [+0.0001, +0.0021] | [+0.0003, +0.0018] | 6/20 | B better |
-| e. letters_name+rand_A_mean vs letters_name@named | pom | all | nn_jaccard | +0.0090 | [+0.0044, +0.0133] | [+0.0058, +0.0122] | 18/20 | A better |
-| e. letters_name+rand_A_mean vs letters_name@named | iso | all | top1 | +0.0032 | [+0.0011, +0.0052] | [+0.0016, +0.0048] | 15/20 | A better |
-| e. letters_name+rand_A_mean vs letters_name@named | iso | all | top5 | +0.0054 | [+0.0017, +0.0090] | [+0.0027, +0.0080] | 16/20 | A better |
-| e. letters_name+rand_A_mean vs letters_name@named | iso | all | rank_pct | +0.0008 | [-0.0005, +0.0022] | [-0.0003, +0.0018] | 8/20 | no reliable difference |
-| e. letters_name+rand_A_mean vs letters_name@named | iso | all | nn_jaccard | +0.0030 | [+0.0003, +0.0055] | [+0.0010, +0.0049] | 14/20 | A better |
-| f. letters_name+base_A_mean vs letters_name+rand_A_mean | pom | all | top1 | +0.0175 | [+0.0129, +0.0229] | [+0.0135, +0.0211] | 20/20 | A better |
-| f. letters_name+base_A_mean vs letters_name+rand_A_mean | pom | all | top5 | +0.0393 | [+0.0332, +0.0459] | [+0.0346, +0.0437] | 20/20 | A better |
-| f. letters_name+base_A_mean vs letters_name+rand_A_mean | pom | all | rank_pct | -0.0133 | [-0.0144, -0.0122] | [-0.0142, -0.0124] | 20/20 | A better |
-| f. letters_name+base_A_mean vs letters_name+rand_A_mean | pom | all | nn_jaccard | +0.0220 | [+0.0177, +0.0266] | [+0.0184, +0.0255] | 20/20 | A better |
-| f. letters_name+base_A_mean vs letters_name+rand_A_mean | iso | all | top1 | -0.0015 | [-0.0037, +0.0007] | [-0.0033, +0.0002] | 5/20 | no reliable difference |
-| f. letters_name+base_A_mean vs letters_name+rand_A_mean | iso | all | top5 | +0.0022 | [-0.0017, +0.0058] | [-0.0007, +0.0050] | 12/20 | no reliable difference |
-| f. letters_name+base_A_mean vs letters_name+rand_A_mean | iso | all | rank_pct | -0.0109 | [-0.0127, -0.0091] | [-0.0120, -0.0097] | 20/20 | A better |
-| f. letters_name+base_A_mean vs letters_name+rand_A_mean | iso | all | nn_jaccard | +0.0059 | [+0.0031, +0.0087] | [+0.0039, +0.0080] | 19/20 | A better |
-| g. chem_fp+base_A_mean vs chem_fp@named | pom | all | top1 | -0.0168 | [-0.0227, -0.0108] | [-0.0216, -0.0118] | 0/20 | B better |
-| g. chem_fp+base_A_mean vs chem_fp@named | pom | all | top5 | -0.0063 | [-0.0124, -0.0003] | [-0.0106, -0.0023] | 3/20 | B better |
-| g. chem_fp+base_A_mean vs chem_fp@named | pom | all | rank_pct | +0.0007 | [+0.0004, +0.0011] | [+0.0006, +0.0009] | 3/20 | B better |
-| g. chem_fp+base_A_mean vs chem_fp@named | pom | all | nn_jaccard | -0.0114 | [-0.0166, -0.0062] | [-0.0153, -0.0072] | 2/20 | B better |
-| g. chem_fp+base_A_mean vs chem_fp@named | iso | all | top1 | +0.0008 | [-0.0026, +0.0042] | [-0.0015, +0.0030] | 10/20 | no reliable difference |
-| g. chem_fp+base_A_mean vs chem_fp@named | iso | all | top5 | +0.0010 | [-0.0039, +0.0060] | [-0.0024, +0.0045] | 10/20 | no reliable difference |
-| g. chem_fp+base_A_mean vs chem_fp@named | iso | all | rank_pct | +0.0043 | [+0.0028, +0.0056] | [+0.0033, +0.0052] | 1/20 | B better |
-| g. chem_fp+base_A_mean vs chem_fp@named | iso | all | nn_jaccard | +0.0059 | [+0.0020, +0.0099] | [+0.0034, +0.0084] | 16/20 | A better |
+| contrast | target | subset | metric | mean | hier CI | mol CI | cluster CI | n_better/n_splits | verdict |
+|---|---|---|---|---|---|---|---|---|---|
+| a. base_A_mean vs letters_name | pom | all | top1 | -0.0014 | [-0.0082, +0.0053] | [-0.0065, +0.0038] | [-0.0131, +0.0104] | 7/20 | no reliable difference |
+| a. base_A_mean vs letters_name | pom | all | top5 | -0.0162 | [-0.0265, -0.0051] | [-0.0229, -0.0098] | [-0.0331, +0.0008] | 4/20 | no reliable difference |
+| a. base_A_mean vs letters_name | pom | all | rank_pct | +0.0137 | [+0.0116, +0.0156] | [+0.0123, +0.0150] | [+0.0094, +0.0182] | 0/20 | B better |
+| a. base_A_mean vs letters_name | pom | all | nn_jaccard | -0.0037 | [-0.0104, +0.0031] | [-0.0087, +0.0012] | [-0.0148, +0.0079] | 8/20 | no reliable difference |
+| a. base_A_mean vs letters_name | pom | common | top1 | +0.0282 | [+0.0137, +0.0421] | [+0.0173, +0.0393] | [+0.0049, +0.0533] | 17/20 | A better |
+| a. base_A_mean vs letters_name | pom | common | top5 | +0.0551 | [+0.0348, +0.0744] | [+0.0420, +0.0682] | [+0.0240, +0.0863] | 19/20 | A better |
+| a. base_A_mean vs letters_name | pom | common | rank_pct | +0.0068 | [+0.0027, +0.0110] | [+0.0036, +0.0100] | [-0.0012, +0.0172] | 3/20 | no reliable difference |
+| a. base_A_mean vs letters_name | pom | common | nn_jaccard | +0.0340 | [+0.0199, +0.0478] | [+0.0239, +0.0437] | [+0.0122, +0.0574] | 19/20 | A better |
+| a. base_A_mean vs letters_name | pom | systematic | top1 | -0.0104 | [-0.0180, -0.0024] | [-0.0162, -0.0044] | [-0.0235, +0.0042] | 2/20 | no reliable difference |
+| a. base_A_mean vs letters_name | pom | systematic | top5 | -0.0381 | [-0.0492, -0.0270] | [-0.0455, -0.0304] | [-0.0585, -0.0169] | 0/20 | B better |
+| a. base_A_mean vs letters_name | pom | systematic | rank_pct | +0.0158 | [+0.0135, +0.0179] | [+0.0144, +0.0172] | [+0.0110, +0.0208] | 0/20 | B better |
+| a. base_A_mean vs letters_name | pom | systematic | nn_jaccard | -0.0151 | [-0.0226, -0.0073] | [-0.0206, -0.0094] | [-0.0274, -0.0015] | 1/20 | B better |
+| a. base_A_mean vs letters_name | iso | all | top1 | +0.0008 | [-0.0018, +0.0035] | [-0.0014, +0.0030] | [-0.0047, +0.0060] | 9/20 | no reliable difference |
+| a. base_A_mean vs letters_name | iso | all | top5 | +0.0044 | [-0.0007, +0.0093] | [+0.0003, +0.0083] | [-0.0060, +0.0143] | 14/20 | no reliable difference |
+| a. base_A_mean vs letters_name | iso | all | rank_pct | +0.0138 | [+0.0106, +0.0169] | [+0.0113, +0.0164] | [+0.0060, +0.0215] | 0/20 | B better |
+| a. base_A_mean vs letters_name | iso | all | nn_jaccard | -0.0115 | [-0.0159, -0.0071] | [-0.0145, -0.0086] | [-0.0191, -0.0043] | 0/20 | B better |
+| a. base_A_mean vs letters_name | iso | common | top1 | +0.0023 | [-0.0040, +0.0090] | [-0.0030, +0.0077] | [-0.0076, +0.0122] | 7/20 | no reliable difference |
+| a. base_A_mean vs letters_name | iso | common | top5 | +0.0150 | [+0.0040, +0.0257] | [+0.0068, +0.0239] | [-0.0052, +0.0367] | 17/20 | no reliable difference |
+| a. base_A_mean vs letters_name | iso | common | rank_pct | -0.0136 | [-0.0203, -0.0069] | [-0.0187, -0.0084] | [-0.0262, -0.0006] | 19/20 | A better |
+| a. base_A_mean vs letters_name | iso | common | nn_jaccard | -0.0154 | [-0.0279, -0.0026] | [-0.0229, -0.0079] | [-0.0342, +0.0031] | 7/20 | no reliable difference |
+| a. base_A_mean vs letters_name | iso | systematic | top1 | +0.0004 | [-0.0024, +0.0033] | [-0.0020, +0.0028] | [-0.0054, +0.0069] | 9/20 | no reliable difference |
+| a. base_A_mean vs letters_name | iso | systematic | top5 | +0.0011 | [-0.0045, +0.0070] | [-0.0033, +0.0053] | [-0.0103, +0.0134] | 8/20 | no reliable difference |
+| a. base_A_mean vs letters_name | iso | systematic | rank_pct | +0.0222 | [+0.0186, +0.0256] | [+0.0191, +0.0250] | [+0.0125, +0.0315] | 0/20 | B better |
+| a. base_A_mean vs letters_name | iso | systematic | nn_jaccard | -0.0104 | [-0.0145, -0.0063] | [-0.0136, -0.0072] | [-0.0177, -0.0026] | 1/20 | B better |
+| b. inst_A_mean vs letters_name | pom | all | top1 | -0.0009 | [-0.0077, +0.0063] | [-0.0060, +0.0043] | [-0.0129, +0.0109] | 9/20 | no reliable difference |
+| b. inst_A_mean vs letters_name | pom | all | top5 | -0.0032 | [-0.0130, +0.0065] | [-0.0102, +0.0031] | [-0.0207, +0.0152] | 10/20 | no reliable difference |
+| b. inst_A_mean vs letters_name | pom | all | rank_pct | +0.0095 | [+0.0075, +0.0114] | [+0.0082, +0.0108] | [+0.0056, +0.0138] | 0/20 | B better |
+| b. inst_A_mean vs letters_name | pom | all | nn_jaccard | -0.0024 | [-0.0091, +0.0043] | [-0.0074, +0.0027] | [-0.0143, +0.0094] | 9/20 | no reliable difference |
+| b. inst_A_mean vs letters_name | pom | common | top1 | +0.0358 | [+0.0201, +0.0507] | [+0.0243, +0.0465] | [+0.0098, +0.0614] | 19/20 | A better |
+| b. inst_A_mean vs letters_name | pom | common | top5 | +0.0605 | [+0.0398, +0.0794] | [+0.0470, +0.0739] | [+0.0259, +0.0932] | 18/20 | A better |
+| b. inst_A_mean vs letters_name | pom | common | rank_pct | +0.0010 | [-0.0033, +0.0056] | [-0.0020, +0.0040] | [-0.0063, +0.0093] | 11/20 | no reliable difference |
+| b. inst_A_mean vs letters_name | pom | common | nn_jaccard | +0.0422 | [+0.0276, +0.0564] | [+0.0311, +0.0517] | [+0.0193, +0.0652] | 20/20 | A better |
+| b. inst_A_mean vs letters_name | iso | all | top1 | +0.0012 | [-0.0016, +0.0039] | [-0.0010, +0.0034] | [-0.0044, +0.0066] | 12/20 | no reliable difference |
+| b. inst_A_mean vs letters_name | iso | all | top5 | +0.0016 | [-0.0037, +0.0067] | [-0.0023, +0.0055] | [-0.0085, +0.0113] | 10/20 | no reliable difference |
+| b. inst_A_mean vs letters_name | iso | all | rank_pct | +0.0145 | [+0.0114, +0.0176] | [+0.0120, +0.0171] | [+0.0067, +0.0223] | 0/20 | B better |
+| b. inst_A_mean vs letters_name | iso | all | nn_jaccard | -0.0125 | [-0.0167, -0.0083] | [-0.0154, -0.0096] | [-0.0202, -0.0051] | 0/20 | B better |
+| b. inst_A_mean vs letters_name | iso | common | top1 | +0.0012 | [-0.0052, +0.0076] | [-0.0040, +0.0065] | [-0.0082, +0.0107] | 8/20 | no reliable difference |
+| b. inst_A_mean vs letters_name | iso | common | top5 | +0.0095 | [-0.0011, +0.0196] | [+0.0018, +0.0184] | [-0.0103, +0.0316] | 13/20 | no reliable difference |
+| b. inst_A_mean vs letters_name | iso | common | rank_pct | -0.0122 | [-0.0193, -0.0052] | [-0.0173, -0.0069] | [-0.0250, +0.0009] | 18/20 | no reliable difference |
+| b. inst_A_mean vs letters_name | iso | common | nn_jaccard | -0.0168 | [-0.0283, -0.0049] | [-0.0243, -0.0094] | [-0.0353, +0.0020] | 7/20 | no reliable difference |
+| c. base_A_mean vs rand_A_mean | pom | all | top1 | +0.0443 | [+0.0377, +0.0512] | [+0.0395, +0.0494] | [+0.0331, +0.0557] | 20/20 | A better |
+| c. base_A_mean vs rand_A_mean | pom | all | top5 | +0.0863 | [+0.0762, +0.0962] | [+0.0799, +0.0927] | [+0.0695, +0.1030] | 20/20 | A better |
+| c. base_A_mean vs rand_A_mean | pom | all | rank_pct | -0.0295 | [-0.0322, -0.0267] | [-0.0312, -0.0277] | [-0.0351, -0.0239] | 20/20 | A better |
+| c. base_A_mean vs rand_A_mean | pom | all | nn_jaccard | +0.0641 | [+0.0572, +0.0710] | [+0.0593, +0.0692] | [+0.0526, +0.0758] | 20/20 | A better |
+| c. base_A_mean vs rand_A_mean | iso | all | top1 | +0.0055 | [+0.0031, +0.0081] | [+0.0035, +0.0075] | [+0.0010, +0.0106] | 19/20 | A better |
+| c. base_A_mean vs rand_A_mean | iso | all | top5 | +0.0143 | [+0.0099, +0.0187] | [+0.0103, +0.0180] | [+0.0051, +0.0239] | 20/20 | A better |
+| c. base_A_mean vs rand_A_mean | iso | all | rank_pct | -0.0399 | [-0.0438, -0.0362] | [-0.0427, -0.0370] | [-0.0484, -0.0310] | 20/20 | A better |
+| c. base_A_mean vs rand_A_mean | iso | all | nn_jaccard | +0.0383 | [+0.0331, +0.0434] | [+0.0350, +0.0417] | [+0.0286, +0.0484] | 20/20 | A better |
+| d. letters_name+base_A_mean vs letters_name@named | pom | all | top1 | +0.0268 | [+0.0220, +0.0318] | [+0.0232, +0.0305] | [+0.0196, +0.0342] | 20/20 | A better |
+| d. letters_name+base_A_mean vs letters_name@named | pom | all | top5 | +0.0530 | [+0.0464, +0.0595] | [+0.0485, +0.0574] | [+0.0433, +0.0634] | 20/20 | A better |
+| d. letters_name+base_A_mean vs letters_name@named | pom | all | rank_pct | -0.0122 | [-0.0133, -0.0112] | [-0.0129, -0.0115] | [-0.0144, -0.0104] | 20/20 | A better |
+| d. letters_name+base_A_mean vs letters_name@named | pom | all | nn_jaccard | +0.0310 | [+0.0269, +0.0350] | [+0.0276, +0.0343] | [+0.0243, +0.0379] | 20/20 | A better |
+| d. letters_name+base_A_mean vs letters_name@named | iso | all | top1 | +0.0017 | [-0.0004, +0.0036] | [+0.0000, +0.0032] | [-0.0009, +0.0044] | 11/20 | no reliable difference |
+| d. letters_name+base_A_mean vs letters_name@named | iso | all | top5 | +0.0076 | [+0.0040, +0.0110] | [+0.0049, +0.0101] | [+0.0023, +0.0131] | 18/20 | A better |
+| d. letters_name+base_A_mean vs letters_name@named | iso | all | rank_pct | -0.0101 | [-0.0117, -0.0086] | [-0.0112, -0.0090] | [-0.0129, -0.0073] | 20/20 | A better |
+| d. letters_name+base_A_mean vs letters_name@named | iso | all | nn_jaccard | +0.0089 | [+0.0066, +0.0111] | [+0.0070, +0.0108] | [+0.0054, +0.0124] | 20/20 | A better |
+| e. letters_name+rand_A_mean vs letters_name@named | pom | all | top1 | +0.0093 | [+0.0053, +0.0133] | [+0.0058, +0.0127] | [+0.0029, +0.0154] | 19/20 | A better |
+| e. letters_name+rand_A_mean vs letters_name@named | pom | all | top5 | +0.0137 | [+0.0082, +0.0192] | [+0.0097, +0.0177] | [+0.0050, +0.0229] | 19/20 | A better |
+| e. letters_name+rand_A_mean vs letters_name@named | pom | all | rank_pct | +0.0011 | [+0.0001, +0.0021] | [+0.0003, +0.0018] | [-0.0011, +0.0032] | 6/20 | no reliable difference |
+| e. letters_name+rand_A_mean vs letters_name@named | pom | all | nn_jaccard | +0.0090 | [+0.0044, +0.0133] | [+0.0058, +0.0122] | [+0.0032, +0.0149] | 18/20 | A better |
+| e. letters_name+rand_A_mean vs letters_name@named | iso | all | top1 | +0.0032 | [+0.0011, +0.0052] | [+0.0016, +0.0048] | [+0.0002, +0.0063] | 15/20 | A better |
+| e. letters_name+rand_A_mean vs letters_name@named | iso | all | top5 | +0.0054 | [+0.0017, +0.0090] | [+0.0027, +0.0080] | [+0.0001, +0.0108] | 16/20 | A better |
+| e. letters_name+rand_A_mean vs letters_name@named | iso | all | rank_pct | +0.0008 | [-0.0005, +0.0022] | [-0.0003, +0.0018] | [-0.0018, +0.0034] | 8/20 | no reliable difference |
+| e. letters_name+rand_A_mean vs letters_name@named | iso | all | nn_jaccard | +0.0030 | [+0.0003, +0.0055] | [+0.0010, +0.0049] | [-0.0007, +0.0069] | 14/20 | no reliable difference |
+| f. letters_name+base_A_mean vs letters_name+rand_A_mean | pom | all | top1 | +0.0175 | [+0.0129, +0.0229] | [+0.0135, +0.0211] | [+0.0094, +0.0255] | 20/20 | A better |
+| f. letters_name+base_A_mean vs letters_name+rand_A_mean | pom | all | top5 | +0.0393 | [+0.0332, +0.0459] | [+0.0346, +0.0437] | [+0.0286, +0.0502] | 20/20 | A better |
+| f. letters_name+base_A_mean vs letters_name+rand_A_mean | pom | all | rank_pct | -0.0133 | [-0.0144, -0.0122] | [-0.0142, -0.0124] | [-0.0158, -0.0108] | 20/20 | A better |
+| f. letters_name+base_A_mean vs letters_name+rand_A_mean | pom | all | nn_jaccard | +0.0220 | [+0.0177, +0.0266] | [+0.0184, +0.0255] | [+0.0153, +0.0290] | 20/20 | A better |
+| f. letters_name+base_A_mean vs letters_name+rand_A_mean | iso | all | top1 | -0.0015 | [-0.0037, +0.0007] | [-0.0033, +0.0002] | [-0.0049, +0.0017] | 5/20 | no reliable difference |
+| f. letters_name+base_A_mean vs letters_name+rand_A_mean | iso | all | top5 | +0.0022 | [-0.0017, +0.0058] | [-0.0007, +0.0050] | [-0.0040, +0.0083] | 12/20 | no reliable difference |
+| f. letters_name+base_A_mean vs letters_name+rand_A_mean | iso | all | rank_pct | -0.0109 | [-0.0127, -0.0091] | [-0.0120, -0.0097] | [-0.0141, -0.0079] | 20/20 | A better |
+| f. letters_name+base_A_mean vs letters_name+rand_A_mean | iso | all | nn_jaccard | +0.0059 | [+0.0031, +0.0087] | [+0.0039, +0.0080] | [+0.0018, +0.0101] | 19/20 | A better |
+| g. chem_fp+base_A_mean vs chem_fp@named | pom | all | top1 | -0.0168 | [-0.0227, -0.0108] | [-0.0216, -0.0118] | [-0.0284, -0.0052] | 0/20 | B better |
+| g. chem_fp+base_A_mean vs chem_fp@named | pom | all | top5 | -0.0063 | [-0.0124, -0.0003] | [-0.0106, -0.0023] | [-0.0177, +0.0041] | 3/20 | no reliable difference |
+| g. chem_fp+base_A_mean vs chem_fp@named | pom | all | rank_pct | +0.0007 | [+0.0004, +0.0011] | [+0.0006, +0.0009] | [+0.0001, +0.0014] | 3/20 | B better |
+| g. chem_fp+base_A_mean vs chem_fp@named | pom | all | nn_jaccard | -0.0114 | [-0.0166, -0.0062] | [-0.0153, -0.0072] | [-0.0212, -0.0022] | 2/20 | B better |
+| g. chem_fp+base_A_mean vs chem_fp@named | iso | all | top1 | +0.0008 | [-0.0026, +0.0042] | [-0.0015, +0.0030] | [-0.0036, +0.0052] | 10/20 | no reliable difference |
+| g. chem_fp+base_A_mean vs chem_fp@named | iso | all | top5 | +0.0010 | [-0.0039, +0.0060] | [-0.0024, +0.0045] | [-0.0066, +0.0088] | 10/20 | no reliable difference |
+| g. chem_fp+base_A_mean vs chem_fp@named | iso | all | rank_pct | +0.0043 | [+0.0028, +0.0056] | [+0.0033, +0.0052] | [+0.0015, +0.0071] | 1/20 | B better |
+| g. chem_fp+base_A_mean vs chem_fp@named | iso | all | nn_jaccard | +0.0059 | [+0.0020, +0.0099] | [+0.0034, +0.0084] | [+0.0009, +0.0110] | 16/20 | A better |
 
-## 3. v1 vs v2 under the CI rule
+## 3. v1 vs v2 under the two-CI rule
 
 Side by side, not a cross-table delta: per-query pairing across code versions is not meaningful because the name types differ. Each cell is the mean A minus B and the verdict. CHANGED marks a differing verdict for struct (v1 vs v2) and for namefam (v1 vs v2 code on v2 splits).
 
@@ -1225,14 +1227,14 @@ Attribution on namefam: fix effect = namefam v1 vs v2 code on v1 splits (same mo
 | contrast | target | subset | metric | struct v1 | struct v2 | namefam v1 (v1 code, v1 splits) | namefam v2 code, v1 splits | namefam v2 code, v2 splits | namefam20 (all 20) | struct | namefam | fix effect | redraw effect |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | a. base_A_mean vs letters_name | pom | all | top1 | +0.0003 no reliable difference | +0.0010 no reliable difference | -0.0005 no reliable difference | -0.0008 no reliable difference | -0.0065 no reliable difference | -0.0014 no reliable difference | same | same | -0.0002 | -0.0058 |
-| a. base_A_mean vs letters_name | pom | all | top5 | -0.0325 B better | -0.0345 B better | -0.0025 no reliable difference | -0.0025 no reliable difference | -0.0038 no reliable difference | -0.0162 B better | same | same | +0.0000 | -0.0013 |
+| a. base_A_mean vs letters_name | pom | all | top5 | -0.0325 B better | -0.0345 B better | -0.0025 no reliable difference | -0.0025 no reliable difference | -0.0038 no reliable difference | -0.0162 no reliable difference | same | same | +0.0000 | -0.0013 |
 | a. base_A_mean vs letters_name | pom | all | rank_pct | +0.0035 B better | +0.0034 B better | +0.0094 B better | +0.0096 B better | +0.0116 B better | +0.0137 B better | same | same | +0.0002 | +0.0021 |
 | a. base_A_mean vs letters_name | pom | all | nn_jaccard | -0.0014 no reliable difference | -0.0020 no reliable difference | +0.0024 no reliable difference | +0.0030 no reliable difference | -0.0003 no reliable difference | -0.0037 no reliable difference | same | same | +0.0006 | -0.0033 |
 | a. base_A_mean vs letters_name | pom | common | top1 | +0.0593 A better | +0.0702 A better | -0.0034 no reliable difference | +0.0031 no reliable difference | +0.0068 no reliable difference | +0.0282 A better | same | same | +0.0066 | +0.0037 |
 | a. base_A_mean vs letters_name | pom | common | top5 | +0.0509 A better | +0.0503 A better | -0.0034 no reliable difference | +0.0104 no reliable difference | +0.0356 no reliable difference | +0.0551 A better | same | same | +0.0139 | +0.0252 |
-| a. base_A_mean vs letters_name | pom | common | rank_pct | +0.0050 no reliable difference | +0.0054 no reliable difference | +0.0054 no reliable difference | +0.0051 no reliable difference | +0.0178 B better | +0.0068 B better | same | CHANGED | -0.0003 | +0.0127 |
-| a. base_A_mean vs letters_name | pom | common | nn_jaccard | +0.0531 A better | +0.0638 A better | +0.0192 no reliable difference | +0.0248 A better | +0.0174 no reliable difference | +0.0340 A better | same | same | +0.0057 | -0.0075 |
-| a. base_A_mean vs letters_name | pom | systematic | top1 | -0.0201 no reliable difference | -0.0237 B better | +0.0005 no reliable difference | -0.0024 no reliable difference | -0.0121 no reliable difference | -0.0104 B better | CHANGED | same | -0.0029 | -0.0097 |
+| a. base_A_mean vs letters_name | pom | common | rank_pct | +0.0050 no reliable difference | +0.0054 no reliable difference | +0.0054 no reliable difference | +0.0051 no reliable difference | +0.0178 B better | +0.0068 no reliable difference | same | CHANGED | -0.0003 | +0.0127 |
+| a. base_A_mean vs letters_name | pom | common | nn_jaccard | +0.0531 A better | +0.0638 A better | +0.0192 no reliable difference | +0.0248 no reliable difference | +0.0174 no reliable difference | +0.0340 A better | same | same | +0.0057 | -0.0075 |
+| a. base_A_mean vs letters_name | pom | systematic | top1 | -0.0201 no reliable difference | -0.0237 B better | +0.0005 no reliable difference | -0.0024 no reliable difference | -0.0121 no reliable difference | -0.0104 no reliable difference | CHANGED | same | -0.0029 | -0.0097 |
 | a. base_A_mean vs letters_name | pom | systematic | top5 | -0.0610 B better | -0.0648 B better | -0.0021 no reliable difference | -0.0074 no reliable difference | -0.0195 no reliable difference | -0.0381 B better | same | same | -0.0053 | -0.0121 |
 | a. base_A_mean vs letters_name | pom | systematic | rank_pct | +0.0030 B better | +0.0028 B better | +0.0109 B better | +0.0113 B better | +0.0092 B better | +0.0158 B better | same | same | +0.0004 | -0.0021 |
 | a. base_A_mean vs letters_name | pom | systematic | nn_jaccard | -0.0200 no reliable difference | -0.0254 B better | -0.0036 no reliable difference | -0.0056 no reliable difference | -0.0075 no reliable difference | -0.0151 B better | CHANGED | same | -0.0020 | -0.0019 |
@@ -1241,13 +1243,13 @@ Attribution on namefam: fix effect = namefam v1 vs v2 code on v1 splits (same mo
 | a. base_A_mean vs letters_name | iso | all | rank_pct | +0.0069 no reliable difference | +0.0067 no reliable difference | +0.0027 no reliable difference | +0.0026 no reliable difference | +0.0046 no reliable difference | +0.0138 B better | same | same | -0.0001 | +0.0020 |
 | a. base_A_mean vs letters_name | iso | all | nn_jaccard | -0.0077 no reliable difference | -0.0090 no reliable difference | -0.0073 no reliable difference | -0.0086 no reliable difference | -0.0197 B better | -0.0115 B better | same | CHANGED | -0.0013 | -0.0111 |
 | a. base_A_mean vs letters_name | iso | common | top1 | +0.0054 no reliable difference | +0.0072 no reliable difference | +0.0047 no reliable difference | +0.0065 no reliable difference | +0.0023 no reliable difference | +0.0023 no reliable difference | same | same | +0.0018 | -0.0042 |
-| a. base_A_mean vs letters_name | iso | common | top5 | -0.0065 no reliable difference | -0.0097 no reliable difference | -0.0013 no reliable difference | +0.0042 no reliable difference | +0.0008 no reliable difference | +0.0150 A better | same | same | +0.0055 | -0.0034 |
+| a. base_A_mean vs letters_name | iso | common | top5 | -0.0065 no reliable difference | -0.0097 no reliable difference | -0.0013 no reliable difference | +0.0042 no reliable difference | +0.0008 no reliable difference | +0.0150 no reliable difference | same | same | +0.0055 | -0.0034 |
 | a. base_A_mean vs letters_name | iso | common | rank_pct | +0.0042 no reliable difference | +0.0033 no reliable difference | -0.0057 no reliable difference | -0.0073 no reliable difference | +0.0036 no reliable difference | -0.0136 A better | same | same | -0.0015 | +0.0108 |
-| a. base_A_mean vs letters_name | iso | common | nn_jaccard | -0.0016 no reliable difference | +0.0063 no reliable difference | -0.0044 no reliable difference | -0.0080 no reliable difference | -0.0400 B better | -0.0154 B better | same | CHANGED | -0.0036 | -0.0320 |
+| a. base_A_mean vs letters_name | iso | common | nn_jaccard | -0.0016 no reliable difference | +0.0063 no reliable difference | -0.0044 no reliable difference | -0.0080 no reliable difference | -0.0400 B better | -0.0154 no reliable difference | same | CHANGED | -0.0036 | -0.0320 |
 | a. base_A_mean vs letters_name | iso | systematic | top1 | -0.0037 no reliable difference | -0.0064 no reliable difference | -0.0027 no reliable difference | -0.0024 no reliable difference | -0.0028 no reliable difference | +0.0004 no reliable difference | same | same | +0.0003 | -0.0004 |
 | a. base_A_mean vs letters_name | iso | systematic | top5 | -0.0137 no reliable difference | -0.0169 B better | -0.0019 no reliable difference | +0.0005 no reliable difference | -0.0095 no reliable difference | +0.0011 no reliable difference | CHANGED | same | +0.0024 | -0.0100 |
 | a. base_A_mean vs letters_name | iso | systematic | rank_pct | +0.0079 no reliable difference | +0.0080 no reliable difference | +0.0057 no reliable difference | +0.0063 no reliable difference | +0.0049 no reliable difference | +0.0222 B better | same | same | +0.0006 | -0.0013 |
-| a. base_A_mean vs letters_name | iso | systematic | nn_jaccard | -0.0103 no reliable difference | -0.0149 B better | -0.0084 no reliable difference | -0.0088 B better | -0.0116 B better | -0.0104 B better | CHANGED | CHANGED | -0.0004 | -0.0028 |
+| a. base_A_mean vs letters_name | iso | systematic | nn_jaccard | -0.0103 no reliable difference | -0.0149 B better | -0.0084 no reliable difference | -0.0088 no reliable difference | -0.0116 B better | -0.0104 B better | CHANGED | CHANGED | -0.0004 | -0.0028 |
 | b. inst_A_mean vs letters_name | pom | all | top1 | +0.0093 no reliable difference | +0.0103 no reliable difference | +0.0013 no reliable difference | -0.0010 no reliable difference | -0.0035 no reliable difference | -0.0009 no reliable difference | same | same | -0.0023 | -0.0025 |
 | b. inst_A_mean vs letters_name | pom | all | top5 | -0.0282 B better | -0.0264 B better | +0.0073 no reliable difference | +0.0053 no reliable difference | +0.0050 no reliable difference | -0.0032 no reliable difference | same | same | -0.0020 | -0.0002 |
 | b. inst_A_mean vs letters_name | pom | all | rank_pct | +0.0038 B better | +0.0039 B better | +0.0065 B better | +0.0066 B better | +0.0089 B better | +0.0095 B better | same | same | +0.0001 | +0.0023 |
@@ -1262,8 +1264,8 @@ Attribution on namefam: fix effect = namefam v1 vs v2 code on v1 splits (same mo
 | b. inst_A_mean vs letters_name | iso | all | nn_jaccard | -0.0157 B better | -0.0067 no reliable difference | -0.0121 B better | -0.0081 no reliable difference | -0.0212 B better | -0.0125 B better | CHANGED | same | +0.0040 | -0.0131 |
 | b. inst_A_mean vs letters_name | iso | common | top1 | +0.0007 no reliable difference | +0.0086 no reliable difference | -0.0007 no reliable difference | +0.0101 no reliable difference | +0.0068 no reliable difference | +0.0012 no reliable difference | same | same | +0.0108 | -0.0032 |
 | b. inst_A_mean vs letters_name | iso | common | top5 | -0.0134 no reliable difference | -0.0083 no reliable difference | -0.0078 no reliable difference | +0.0071 no reliable difference | +0.0067 no reliable difference | +0.0095 no reliable difference | same | same | +0.0149 | -0.0003 |
-| b. inst_A_mean vs letters_name | iso | common | rank_pct | +0.0109 no reliable difference | +0.0057 no reliable difference | +0.0006 no reliable difference | -0.0067 no reliable difference | +0.0016 no reliable difference | -0.0122 A better | same | same | -0.0073 | +0.0082 |
-| b. inst_A_mean vs letters_name | iso | common | nn_jaccard | -0.0123 no reliable difference | +0.0068 no reliable difference | -0.0179 no reliable difference | -0.0072 no reliable difference | -0.0375 B better | -0.0168 B better | same | CHANGED | +0.0107 | -0.0303 |
+| b. inst_A_mean vs letters_name | iso | common | rank_pct | +0.0109 no reliable difference | +0.0057 no reliable difference | +0.0006 no reliable difference | -0.0067 no reliable difference | +0.0016 no reliable difference | -0.0122 no reliable difference | same | same | -0.0073 | +0.0082 |
+| b. inst_A_mean vs letters_name | iso | common | nn_jaccard | -0.0123 no reliable difference | +0.0068 no reliable difference | -0.0179 no reliable difference | -0.0072 no reliable difference | -0.0375 B better | -0.0168 no reliable difference | same | CHANGED | +0.0107 | -0.0303 |
 | c. base_A_mean vs rand_A_mean | pom | all | top1 | +0.0554 A better | +0.0559 A better | +0.0478 A better | +0.0473 A better | +0.0498 A better | +0.0443 A better | same | same | -0.0005 | +0.0026 |
 | c. base_A_mean vs rand_A_mean | pom | all | top5 | +0.0681 A better | +0.0709 A better | +0.0913 A better | +0.0956 A better | +0.0949 A better | +0.0863 A better | same | same | +0.0043 | -0.0006 |
 | c. base_A_mean vs rand_A_mean | pom | all | rank_pct | -0.0110 A better | -0.0111 A better | -0.0255 A better | -0.0250 A better | -0.0259 A better | -0.0295 A better | same | same | +0.0005 | -0.0009 |
@@ -1282,12 +1284,12 @@ Attribution on namefam: fix effect = namefam v1 vs v2 code on v1 splits (same mo
 | d. letters_name+base_A_mean vs letters_name@named | iso | all | nn_jaccard | +0.0133 A better | +0.0139 A better | +0.0085 A better | +0.0096 A better | +0.0121 A better | +0.0089 A better | same | same | +0.0011 | +0.0025 |
 | e. letters_name+rand_A_mean vs letters_name@named | pom | all | top1 | +0.0199 A better | +0.0164 A better | +0.0055 no reliable difference | +0.0078 no reliable difference | +0.0161 A better | +0.0093 A better | same | CHANGED | +0.0023 | +0.0083 |
 | e. letters_name+rand_A_mean vs letters_name@named | pom | all | top5 | +0.0287 A better | +0.0357 A better | +0.0128 no reliable difference | +0.0168 A better | +0.0179 A better | +0.0137 A better | same | CHANGED | +0.0040 | +0.0010 |
-| e. letters_name+rand_A_mean vs letters_name@named | pom | all | rank_pct | -0.0014 no reliable difference | -0.0015 no reliable difference | -0.0007 no reliable difference | -0.0008 no reliable difference | +0.0007 no reliable difference | +0.0011 B better | same | same | -0.0001 | +0.0015 |
+| e. letters_name+rand_A_mean vs letters_name@named | pom | all | rank_pct | -0.0014 no reliable difference | -0.0015 no reliable difference | -0.0007 no reliable difference | -0.0008 no reliable difference | +0.0007 no reliable difference | +0.0011 no reliable difference | same | same | -0.0001 | +0.0015 |
 | e. letters_name+rand_A_mean vs letters_name@named | pom | all | nn_jaccard | +0.0146 A better | +0.0132 A better | +0.0027 no reliable difference | +0.0053 no reliable difference | +0.0109 A better | +0.0090 A better | same | CHANGED | +0.0026 | +0.0056 |
-| e. letters_name+rand_A_mean vs letters_name@named | iso | all | top1 | +0.0068 A better | +0.0033 no reliable difference | +0.0013 no reliable difference | +0.0035 A better | +0.0010 no reliable difference | +0.0032 A better | CHANGED | same | +0.0023 | -0.0025 |
+| e. letters_name+rand_A_mean vs letters_name@named | iso | all | top1 | +0.0068 A better | +0.0033 no reliable difference | +0.0013 no reliable difference | +0.0035 no reliable difference | +0.0010 no reliable difference | +0.0032 A better | CHANGED | same | +0.0023 | -0.0025 |
 | e. letters_name+rand_A_mean vs letters_name@named | iso | all | top5 | +0.0035 no reliable difference | +0.0111 no reliable difference | -0.0002 no reliable difference | -0.0008 no reliable difference | +0.0035 no reliable difference | +0.0054 A better | same | same | -0.0005 | +0.0043 |
 | e. letters_name+rand_A_mean vs letters_name@named | iso | all | rank_pct | +0.0014 no reliable difference | +0.0015 no reliable difference | +0.0030 no reliable difference | +0.0026 no reliable difference | +0.0030 no reliable difference | +0.0008 no reliable difference | same | same | -0.0004 | +0.0004 |
-| e. letters_name+rand_A_mean vs letters_name@named | iso | all | nn_jaccard | +0.0080 A better | +0.0054 no reliable difference | -0.0003 no reliable difference | -0.0009 no reliable difference | +0.0002 no reliable difference | +0.0030 A better | CHANGED | same | -0.0006 | +0.0011 |
+| e. letters_name+rand_A_mean vs letters_name@named | iso | all | nn_jaccard | +0.0080 A better | +0.0054 no reliable difference | -0.0003 no reliable difference | -0.0009 no reliable difference | +0.0002 no reliable difference | +0.0030 no reliable difference | CHANGED | same | -0.0006 | +0.0011 |
 | f. letters_name+base_A_mean vs letters_name+rand_A_mean | pom | all | top1 | +0.0352 A better | +0.0345 A better | +0.0191 A better | +0.0224 A better | +0.0267 A better | +0.0175 A better | same | same | +0.0033 | +0.0043 |
 | f. letters_name+base_A_mean vs letters_name+rand_A_mean | pom | all | top5 | +0.0302 A better | +0.0340 A better | +0.0433 A better | +0.0395 A better | +0.0443 A better | +0.0393 A better | same | same | -0.0038 | +0.0048 |
 | f. letters_name+base_A_mean vs letters_name+rand_A_mean | pom | all | rank_pct | -0.0047 A better | -0.0051 A better | -0.0100 A better | -0.0102 A better | -0.0127 A better | -0.0133 A better | same | same | -0.0002 | -0.0025 |
@@ -1297,12 +1299,12 @@ Attribution on namefam: fix effect = namefam v1 vs v2 code on v1 splits (same mo
 | f. letters_name+base_A_mean vs letters_name+rand_A_mean | iso | all | rank_pct | -0.0101 A better | -0.0108 A better | -0.0143 A better | -0.0136 A better | -0.0120 A better | -0.0109 A better | same | same | +0.0007 | +0.0015 |
 | f. letters_name+base_A_mean vs letters_name+rand_A_mean | iso | all | nn_jaccard | +0.0053 no reliable difference | +0.0085 A better | +0.0087 A better | +0.0104 A better | +0.0119 A better | +0.0059 A better | CHANGED | same | +0.0017 | +0.0014 |
 | g. chem_fp+base_A_mean vs chem_fp@named | pom | all | top1 | +0.0088 no reliable difference | +0.0138 no reliable difference | -0.0103 no reliable difference | -0.0080 no reliable difference | -0.0136 no reliable difference | -0.0168 B better | same | same | +0.0023 | -0.0055 |
-| g. chem_fp+base_A_mean vs chem_fp@named | pom | all | top5 | +0.0045 no reliable difference | +0.0063 no reliable difference | +0.0015 no reliable difference | +0.0050 no reliable difference | -0.0060 no reliable difference | -0.0063 B better | same | same | +0.0035 | -0.0111 |
+| g. chem_fp+base_A_mean vs chem_fp@named | pom | all | top5 | +0.0045 no reliable difference | +0.0063 no reliable difference | +0.0015 no reliable difference | +0.0050 no reliable difference | -0.0060 no reliable difference | -0.0063 no reliable difference | same | same | +0.0035 | -0.0111 |
 | g. chem_fp+base_A_mean vs chem_fp@named | pom | all | rank_pct | -0.0005 A better | -0.0005 A better | +0.0003 B better | +0.0002 no reliable difference | +0.0005 no reliable difference | +0.0007 B better | same | CHANGED | -0.0001 | +0.0003 |
 | g. chem_fp+base_A_mean vs chem_fp@named | pom | all | nn_jaccard | +0.0101 no reliable difference | +0.0126 no reliable difference | -0.0084 no reliable difference | -0.0073 no reliable difference | -0.0103 no reliable difference | -0.0114 B better | same | same | +0.0011 | -0.0031 |
 | g. chem_fp+base_A_mean vs chem_fp@named | iso | all | top1 | +0.0020 no reliable difference | +0.0020 no reliable difference | +0.0038 no reliable difference | +0.0073 A better | -0.0010 no reliable difference | +0.0008 no reliable difference | same | same | +0.0035 | -0.0083 |
 | g. chem_fp+base_A_mean vs chem_fp@named | iso | all | top5 | +0.0146 A better | +0.0068 no reliable difference | +0.0088 no reliable difference | +0.0068 no reliable difference | +0.0050 no reliable difference | +0.0010 no reliable difference | CHANGED | same | -0.0020 | -0.0018 |
-| g. chem_fp+base_A_mean vs chem_fp@named | iso | all | rank_pct | -0.0017 no reliable difference | -0.0016 no reliable difference | +0.0005 no reliable difference | +0.0009 no reliable difference | +0.0030 B better | +0.0043 B better | same | CHANGED | +0.0004 | +0.0021 |
+| g. chem_fp+base_A_mean vs chem_fp@named | iso | all | rank_pct | -0.0017 no reliable difference | -0.0016 no reliable difference | +0.0005 no reliable difference | +0.0009 no reliable difference | +0.0030 no reliable difference | +0.0043 B better | same | same | +0.0004 | +0.0021 |
 | g. chem_fp+base_A_mean vs chem_fp@named | iso | all | nn_jaccard | +0.0056 no reliable difference | +0.0020 no reliable difference | +0.0034 no reliable difference | +0.0052 no reliable difference | +0.0054 no reliable difference | +0.0059 A better | same | same | +0.0018 | +0.0002 |
 
 ## 4. Split overlap facts
