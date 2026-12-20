@@ -137,6 +137,26 @@ def name_type(s):
     return "common"
 
 
+_LEAD_GROUP = re.compile(r"^\(([^()]*)\)-?")
+
+
+def strip_leading_stereo(s):
+    """Repeatedly drop a leading '(...)-' or '(...)' group (one paren level) whose content is stereo-only."""
+    s = s.strip()
+    while True:
+        mt = _LEAD_GROUP.match(s)
+        if not (mt and is_stereo_only(mt.group(1))):
+            return s
+        s = s[mt.end():].strip()
+
+
+def name_type_v2f(s):
+    """Stage 1f name type: like name_type, but a leading stereo qualifier does not make a name systematic."""
+    if s is None or (isinstance(s, float) and np.isnan(s)) or s is pd.NA:
+        return None
+    return name_type(strip_leading_stereo(s))
+
+
 def load_mols():
     """molecules table. v2: data/processed_v2/molecules.parquet (built by s1e_names.py) already carries prompt_name (v2 cleaning)
     and name_type computed from the prompt name."""

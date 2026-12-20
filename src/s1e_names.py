@@ -34,7 +34,13 @@ for pn, ids_, raws in c_strip:
     lg.info(f"COLLISION RESOLVED (raw names kept) for {raws}")
 c_after = collisions("prompt_name")
 assert not c_after, c_after
-m["name_type"] = [name_type(x) for x in m["prompt_name"]]
+_arch = f"{PROC}/archive_1e/molecules.parquet"
+if os.path.exists(_arch):
+    _old = pd.read_parquet(_arch)
+    assert len(_old) == len(m) and (_old["mol_id"].values == m["mol_id"].values).all()
+    assert (m["prompt_name"].fillna("").values == _old["prompt_name"].fillna("").values).all(), "prompt names changed vs archive_1e"
+m["name_type_1e"] = [name_type(x) for x in m["prompt_name"]]
+m["name_type"] = [name_type_v2f(x) for x in m["prompt_name"]]
 named = m[m["name"].notna()]
 
 chg_raw = named[named["name"] != named["prompt_name"]]
@@ -59,12 +65,16 @@ trans = {f"{a}->{b}": int(n) for (a, b), n in tc.groupby(["name_type_v1", "name_
 lg.info(f"NAME TYPE: {len(tc)} of {len(named)} molecules change type v1 -> v2 (type computed from the prompt name); "
         f"v1 common {(named['name_type_v1']=='common').sum()} systematic {(named['name_type_v1']=='systematic').sum()}; "
         f"v2 common {(named['name_type']=='common').sum()} systematic {(named['name_type']=='systematic').sum()}; transitions {trans}")
+lead = m[m["name"].notna() & (m["name_type"] != m["name_type_1e"])]
+lg.info(f"LEADING STEREO: {len(lead)} molecules change type vs stage 1e")
+for _, r in lead.iterrows():
+    lg.info(f"  LEADING-STEREO TYPE prompt={r['prompt_name']!r}: {r['name_type_1e']} -> {r['name_type']}")
 for _, r in tc.iterrows():
     lg.info(f"  TYPE raw={r['name']!r} prompt={r['prompt_name']!r}: {r['name_type_v1']} -> {r['name_type']}")
 rep = dict(n_named=int(len(named)), n_changed_vs_raw=int(len(chg_raw)), n_v1_changed_vs_raw=int((named['name'] != named['prompt_name_v1']).sum()),
            n_v1_to_v2_changed=int(len(chg_v)), n_collisions_v1=len(c_v1), n_collision_molecules_v1=int(sum(len(c[1]) for c in c_v1)),
            n_collisions_after_stripping_v2=len(c_strip), collisions_after_stripping_v2=[dict(prompt_name=a, raw_names=c) for a, _, c in c_strip],
-           n_collisions_final_v2=len(c_after), n_type_changed=int(len(tc)), type_transitions=trans)
+           n_collisions_final_v2=len(c_after), n_type_changed=int(len(tc)), n_type_changes_leading_stereo=int(len(lead)), type_transitions=trans)
 json.dump(rep, open(guard_write(f"{RES}/name_cleaning_report.json"), "w"), indent=1)
 m.to_parquet(guard_write(f"{PROC}/molecules.parquet"), index=False)
 lg.info("wrote processed_v2/molecules.parquet")

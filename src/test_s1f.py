@@ -50,6 +50,20 @@ def test_name_type_parity():
     assert not bad, bad[:5]
 
 
+def test_leading_stereo():
+    for n in ["(+)-menthone", "(e)-beta-ocimene", "(-)-alpha-copaene", "(1r,2s)-menthol", "(+-)-cashmeran"]:
+        assert name_type_v2f(n) == "common", n
+    for n in ["(2-methylpropyl)-benzene", "(e)-2-hexenal", "ethyl (e)-2-butenoate"]:
+        assert name_type_v2f(n) == "systematic", n
+    assert strip_leading_stereo("vanillin") == "vanillin"
+    assert strip_leading_stereo("(+)-menthone") == "menthone"
+    assert strip_leading_stereo("(2-methylpropyl)-benzene") == "(2-methylpropyl)-benzene"
+    assert name_type_v2f(None) is None and name_type_v2f("") is None
+    # documented under-stripping: these tails are kept by clean_prompt_name
+    assert clean_prompt_name("4-methyl-2-phenyl-2-pentenal, (e)+(z)") == "4-methyl-2-phenyl-2-pentenal, (e)+(z)"
+    assert clean_prompt_name("x, (1s-(1alpha,3aalpha))-") == "x, (1s-(1alpha,3aalpha))-"
+
+
 if __name__ == "__main__":
     for k, f in list(globals().items()):
         if k.startswith("test_"):
