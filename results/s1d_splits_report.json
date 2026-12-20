@@ -1,0 +1,265 @@
+{
+ "taus": {
+  "0.4": {
+   "n_components": 128,
+   "largest": 4777,
+   "largest_pct": 96.25226677412856,
+   "singleton_pct": 1.7328228893814226,
+   "examples": [
+    {
+     "size": 2,
+     "names": [
+      "ethyl beta-d-glucopyranoside",
+      "4-(2-propenyl)phenyl-beta-d-glucopyranoside"
+     ]
+    },
+    {
+     "size": 2,
+     "names": [
+      "2,2,6,7-tetramethylbicyclo[4.3.0]nona-1(9),4-dien-8-one",
+      "2,2,6,7-tetramethylbicyclo-[4.3.0]nona-4,9(1)-dien-8-ol"
+     ]
+    },
+    {
+     "size": 2,
+     "names": [
+      "fema 4394",
+      "fema 4395"
+     ]
+    },
+    {
+     "size": 4,
+     "names": [
+      "2-methyl-5,7-dihydrofuro[3,4-d]pyrimidine",
+      "2-methyl-5,7-dihydrothieno[3,4-d]pyrimidine",
+      "2,7-dimethyl-5,7-dihydrofuro[3,4-d]pyrimidine",
+      "2,5,7-trimethyl-5,7-dihydrofuro[3,4-d]pyrimidine"
+     ]
+    },
+    {
+     "size": 2,
+     "names": [
+      "(1,1'-bicyclohexyl)-4-one",
+      "[1,1'-bicyclopentyl]-2-yl 2-butenoate"
+     ]
+    }
+   ]
+  },
+  "0.5": {
+   "n_components": 369,
+   "largest": 4402,
+   "largest_pct": 88.69635301229096,
+   "singleton_pct": 5.42010880515817,
+   "examples": [
+    {
+     "size": 2,
+     "names": [
+      "rhubafuran",
+      "rhubofix"
+     ]
+    },
+    {
+     "size": 4402,
+     "names": [
+      "ethyl 2-acetyldecanoate",
+      "cis-3-hexenyl cinnamate",
+      "2,6,6-trimethyl-2-hydroxycyclohexanone",
+      "4-ethylpyridine",
+      "3,7-dimethyloctan-3-ol",
+      "ethyl salicylate"
+     ]
+    },
+    {
+     "size": 2,
+     "names": [
+      "dl-methionine",
+      "dl-threonine"
+     ]
+    },
+    {
+     "size": 2,
+     "names": [
+      "chromia",
+      "chromium(iii) picolinate"
+     ]
+    },
+    {
+     "size": 2,
+     "names": [
+      "ethanone, 1-(2,3,4,7,8,8a-hexahydro-3,6,8,8-tetramethyl-1h-3a,7-methanoazulen-5-yl)-",
+      "1h-3a,7-methanoazulen-5(4h)-one, hexahydro-3,6,8,8-tetramethyl-"
+     ]
+    }
+   ]
+  },
+  "0.6": {
+   "n_components": 949,
+   "largest": 3408,
+   "largest_pct": 68.66814426758009,
+   "singleton_pct": 14.688696353012292,
+   "examples": [
+    {
+     "size": 22,
+     "names": [
+      "4,7-methano-1h-indenemethanol, octahydro-, acetate",
+      "4,7-methano-1h-indenecarboxaldehyde, octahydro-",
+      "4,7-methano-1h-indenemethanol, octahydro-",
+      "3a,4,5,6,7,7a-hexahydromethoxydimethyl-4,7-methano-1h-indene",
+      "4,7-methano-1h-inden-5-ol, octahydro-, 5-acetate",
+      "3a,4,5,6,7,7a-hexahydro-4,7-methano-1h-inden-5-yl isobutyrate"
+     ]
+    },
+    {
+     "size": 3,
+     "names": [
+      "1-(2-hydroxyphenyl)-3-(4-pyridinyl)-1-propanone",
+      "1-(2-hydroxy-4-(2-methylpropoxy)phenyl)-3-(2-pyridinyl)-1-propanone",
+      "1-(2-hydroxy-4-methoxyphenyl)-3-(2-pyridinyl)-1-propanone"
+     ]
+    },
+    {
+     "size": 2,
+     "names": [
+      "2,3b-methano-3bh-cyclopenta[1,3]cyclopropa[1,2]benzene-4-methanol, octahydro-7,7,8,8-tetramethyl-, 4-formate",
+      "octahydro-7,7,8,8-tetramethyl-2,3b-methano-3bh-cyclopenta(1,3)cyclopropa(1,2)benzene-4-methanol"
+     ]
+    },
+    {
+     "size": 2,
+     "names": [
+      "calcium 5-((s)-1,2-dihydroxyethyl)-3-hydroxy-4-oxo-4,5-dihydrofuran-2-olate",
+      "calcium;2-[(1s)-1,2-dihydroxyethyl]-3-hydroxy-5-oxo-2h-furan-4-olate;hydrate"
+     ]
+    },
+    {
+     "size": 7,
+     "names": [
+      "5-methyl-5h-cyclopenta[b]pyrazine",
+      "2,5-dimethyl-6,7-dihydro-5h-cyclopentapyrazine",
+      "(5s)-5-methyl-6,7-dihydro-5h-cyclopenta[b]pyrazine",
+      "(5r)-5-methyl-2,5,6,7-tetrahydro-1h-cyclopenta[b]pyrazine",
+      "6,7-dihydro-5,7-dimethyl-5h-cyclopentapyrazine",
+      "6,7-dihydro-2,3-dimethyl-5h-cyclopentapyrazine"
+     ]
+    }
+   ]
+  },
+  "0.7": {
+   "n_components": 1666,
+   "largest": 1923,
+   "largest_pct": 38.7467257707032,
+   "singleton_pct": 25.609510376788233,
+   "examples": [
+    {
+     "size": 3,
+     "names": [
+      "cyclohexanepropanol, alpha,beta,2,6,6-pentamethyl-, 1-acetate",
+      "alpha,beta,2,2,6-pentamethylcyclohexanepropanol",
+      "cyclohexanepropanol, alpha,2,2,6-tetramethyl-, 1-acetate"
+     ]
+    },
+    {
+     "size": 3,
+     "names": [
+      "4-ethylphenol",
+      "3-ethylphenol",
+      "2-ethylphenol"
+     ]
+    },
+    {
+     "size": 2,
+     "names": [
+      "(2r,5s)-2,4,5-trimethyl-2,5-dihydro-1,3-oxazole",
+      "(2s,5s)-2,4,5-trimethyl-2,5-dihydro-1,3-oxazol-3-ium"
+     ]
+    },
+    {
+     "size": 2,
+     "names": [
+      "4-methoxyphenylacetone",
+      "phenylacetone"
+     ]
+    },
+    {
+     "size": 3,
+     "names": [
+      "2(5h)-furanone",
+      "5-ethyl-3-hydroxy-4-methyl-2(5h)-furanone",
+      "5-ethyl-2(5h)-furanone"
+     ]
+    }
+   ]
+  }
+ },
+ "rule": "lowest tau with largest component <= 10% of molecules (<= 496); else 0.7",
+ "chosen_tau": 0.7,
+ "qualifying_taus": [],
+ "seeds": {
+  "namefam_s0": {
+   "n_test": 993,
+   "n_train": 3970,
+   "frac_test_tanimoto_ge_0p7": 0.0,
+   "frac_test_namecos_ge_tau": 0.0,
+   "max_tanimoto_test_to_train": 0.696969696969697,
+   "max_namecos_test_to_train": 0.6999268127201677,
+   "median_max_namecos": 0.570445140951499,
+   "median_max_namecos_struct_same_seed": 0.7013215029896727,
+   "n_test_struct_named": 995,
+   "frac_common_test": 0.28700906344410876,
+   "frac_common_train": 0.24534005037783374
+  },
+  "namefam_s1": {
+   "n_test": 993,
+   "n_train": 3970,
+   "frac_test_tanimoto_ge_0p7": 0.0,
+   "frac_test_namecos_ge_tau": 0.0,
+   "max_tanimoto_test_to_train": 0.696969696969697,
+   "max_namecos_test_to_train": 0.6997907454627187,
+   "median_max_namecos": 0.5716457798600552,
+   "median_max_namecos_struct_same_seed": 0.7155769354530467,
+   "n_test_struct_named": 999,
+   "frac_common_test": 0.2608257804632427,
+   "frac_common_train": 0.2518891687657431
+  },
+  "namefam_s2": {
+   "n_test": 995,
+   "n_train": 3968,
+   "frac_test_tanimoto_ge_0p7": 0.0,
+   "frac_test_namecos_ge_tau": 0.0,
+   "max_tanimoto_test_to_train": 0.696969696969697,
+   "max_namecos_test_to_train": 0.6998945362432853,
+   "median_max_namecos": 0.5634897627038082,
+   "median_max_namecos_struct_same_seed": 0.7137471793772054,
+   "n_test_struct_named": 993,
+   "frac_common_test": 0.28542713567839195,
+   "frac_common_train": 0.24571572580645162
+  },
+  "namefam_s3": {
+   "n_test": 994,
+   "n_train": 3969,
+   "frac_test_tanimoto_ge_0p7": 0.0,
+   "frac_test_namecos_ge_tau": 0.0,
+   "max_tanimoto_test_to_train": 0.696969696969697,
+   "max_namecos_test_to_train": 0.6999836275212784,
+   "median_max_namecos": 0.5707177485673535,
+   "median_max_namecos_struct_same_seed": 0.7268479144888557,
+   "n_test_struct_named": 994,
+   "frac_common_test": 0.24044265593561368,
+   "frac_common_train": 0.25699168556311414
+  },
+  "namefam_s4": {
+   "n_test": 994,
+   "n_train": 3969,
+   "frac_test_tanimoto_ge_0p7": 0.0,
+   "frac_test_namecos_ge_tau": 0.0,
+   "max_tanimoto_test_to_train": 0.696969696969697,
+   "max_namecos_test_to_train": 0.6999836275212784,
+   "median_max_namecos": 0.5706728956730605,
+   "median_max_namecos_struct_same_seed": 0.7150384747448602,
+   "n_test_struct_named": 989,
+   "frac_common_test": 0.2806841046277666,
+   "frac_common_train": 0.24691358024691357
+  }
+ },
+ "runtime_s": 4.126855850219727
+}

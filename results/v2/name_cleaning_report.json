@@ -1,0 +1,23 @@
+{
+ "n_named": 4963,
+ "n_changed_vs_raw": 98,
+ "n_v1_changed_vs_raw": 108,
+ "n_v1_to_v2_changed": 11,
+ "n_collisions_v1": 5,
+ "n_collision_molecules_v1": 12,
+ "n_collisions_after_stripping_v2": 1,
+ "collisions_after_stripping_v2": [
+  {
+   "prompt_name": "oxacyclohexadecen-2-one",
+   "raw_names": [
+    "oxacyclohexadecen-2-one, (13e)-",
+    "oxacyclohexadecen-2-one, (12e)-"
+   ]
+  }
+ ],
+ "n_collisions_final_v2": 0,
+ "n_type_changed": 13,
+ "type_transitions": {
+  "systematic->common": 13
+ }
+}

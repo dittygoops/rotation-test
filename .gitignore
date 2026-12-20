@@ -1,0 +1,9 @@
+data/
+logs/
+.venv*/
+__pycache__/
+*.parquet
+*.npy
+*.png
+*.svg
+results/**/*.csv
