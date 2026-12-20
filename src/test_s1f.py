@@ -155,7 +155,6 @@ def test_rank_pct_uses_full_n_test():
     from s1f_stats import perq_values
     df = pd.DataFrame({"rank": [1.0, 3.0, 5.0, 11.0], "name_type": ["a", "b", "a", "b"], "jac_nn": [0.1, 0.2, 0.3, 0.4]})
     assert np.allclose(perq_values(df, "rank_pct"), [0, 2 / 3, 4 / 3, 10 / 3])
-    sub = df[df.name_type == "a"]
     assert np.allclose(perq_values(df, "rank_pct")[[0, 2]], [0, 4 / 3])
     assert np.allclose(perq_values(df, "nn_jaccard"), df.jac_nn)
     assert (perq_values(df, "top5") == [1, 1, 1, 0]).all()
@@ -171,7 +170,7 @@ def test_paired_delta_reproduces_s1b():
     pq = pd.read_parquet(f"{R}/s1c_perquery.parquet")
     worst = 0.0
     for fs in ("base_A_mean", "letters_name"):
-        layer = best.get(fs, {}).get("wproc_pom") if fs in best else None
+        layer = best[fs]["wproc_pom"] if fs in best else None
         rs = res[(res.feature_set == fs) & (res.method == "wproc") & (res.control == "none") & (res.k == 256)
                  & (res.target == "pom") & (res.metric == "top1")]
         qs = pq[(pq.feature_set == fs) & (pq.method == "wproc") & (pq.k == 256) & (pq.target == "pom")]
