@@ -88,10 +88,17 @@ def _headline(tab, fs, tg, subset):
     return out if out["top1"] else None
 
 
-def _contrast(tab, A, B, tg, metric, subset):
+def _drop_mols(df, excl):
+    """Rows of df whose mol_id is not in excl (ranks are kept as computed: conditional on each split's candidate set)."""
+    return df[~df["mol_id"].isin(excl)]
+
+
+def _contrast(tab, A, B, tg, metric, subset, excl=None):
     pa, pb = tab.get(A, tg), tab.get(B, tg)
     if pa is None or pb is None:
         return None
+    if excl:
+        pa, pb = _drop_mols(pa, excl), _drop_mols(pb, excl)
     return paired_delta(pa, pb, metric, tab.splits, subset)
 
 
@@ -125,9 +132,11 @@ def _compute_contrasts(tabs):
 
 def _section2(tabs, res):
     L = ["## 2. Contrasts (A minus B)\n",
-         "Mean is the raw A minus B over the splits (for rank_pct negative favours A). hier CI resamples splits then queries; mol CI resamples queries "
-         "only; cluster CI resamples molecules (the independent unit, shared across overlapping splits) and recomputes every split's mean. "
-         "Verdict rule: A better or B better only if the hierarchical CI and the cluster CI both exclude 0 on the same side; otherwise no reliable difference.\n"]
+         "Mean is the raw A minus B over the splits (for rank_pct negative favours A). hier CI is the split-then-query bootstrap, mol CI is the CI of the "
+         "across-split mean with splits fixed and queries resampled within each split, cluster CI is the molecule-cluster bootstrap. "
+         "Verdict: A better or B better only if the hier CI and the cluster CI both exclude 0 on the same side; otherwise no reliable difference.\n",
+         "Verdicts require two 95% percentile bootstrap intervals to exclude zero: a split-then-query bootstrap and a molecule-cluster bootstrap that resamples molecules shared across overlapping splits with fitted models held fixed. Intervals are per contrast, not adjusted for the number of contrasts, and conditional on this molecule set.\n",
+         "On overlapping split sets (namefam20) the hier CI and mol CI columns are not valid on their own; cite only the verdict column. Ranks are conditional on each split's candidate set of test molecules.\n"]
     for key, tab in tabs.items():
         L.append(f"### {TABLE_KEYS[key][0]}\n")
         L.append("| contrast | target | subset | metric | mean | hier CI | mol CI | cluster CI | n_better/n_splits | verdict |\n|---|---|---|---|---|---|---|---|---|---|")
@@ -161,7 +170,7 @@ def _section3(tabs, res):
     L = ["## 3. v1 vs v2 under the two-CI rule\n",
          "Side by side, not a cross-table delta: per-query pairing across code versions is not meaningful because the name types differ. "
          "Each cell is the mean A minus B and the verdict. CHANGED marks a differing verdict for struct (v1 vs v2) and for namefam "
-         "(v1 vs v2 code on v2 splits).\n",
+         "(v1 vs v2 code on v2 splits). CHANGED compares verdict categories and is not a test of a difference between versions; the fix and redraw columns are differences of means with no CI.\n",
          "Attribution on namefam: fix effect = namefam v1 vs v2 code on v1 splits (same molecules, new code); redraw effect = v2 code on v1 "
          "splits vs v2 code on v2 splits (same code, new split draw). The last two columns are those differences of the means.\n"]
     L.append("| contrast | target | subset | metric | " + " | ".join(TABLE_KEYS[c][0] for c in cols) +
@@ -176,6 +185,59 @@ def _section3(tabs, res):
                     L.append(f"| {cid}. {A} vs {B} | {tg} | {sn} | {m} | " + " | ".join(_cell(g(c)) for c in cols) +
                              f" | {_changed(g('struct_v1'), g('struct_v2'))} | {_changed(g('namefam_v1'), g('namefam_v2'))} | "
                              f"{diff(g('namefam_v1'), g('namefam_v2_v1splits'))} | {diff(g('namefam_v2_v1splits'), g('namefam_v2'))} |")
+    L.append("")
+    return L
+
+
+PRIMARY = [("a", "common"), ("d", "all"), ("f", "all")]
+PRIMARY_TABLES = ("struct_v2", "namefam20")
+PRIMARY_METRICS = ("top1", "top5")
+_CON = {c[0]: c for c in CONTRASTS}
+
+
+def primary_rows(tabs, excl=None):
+    """The 12 primary rows: dicts with the full result and the robustness result (None, or 'n/a' when excl is None)."""
+    rows = []
+    for key in PRIMARY_TABLES:
+        for cid, sn in PRIMARY:
+            _, A, B, _ = _CON[cid]
+            for m in PRIMARY_METRICS:
+                tab = tabs.get(key)
+                full = _contrast(tab, A, B, "pom", m, SUBSETS[sn]) if tab else None
+                rob = "n/a" if excl is None else (_contrast(tab, A, B, "pom", m, SUBSETS[sn], excl=excl) if tab else None)
+                rows.append(dict(key=key, cid=cid, A=A, B=B, subset=sn, metric=m, full=full, rob=rob))
+    return rows
+
+
+def struct_s0_test(splits):
+    """mol_ids of the struct_s0 test set, or None when the struct split file is not supplied."""
+    if not splits or "struct" not in splits:
+        return None
+    d = splits["struct"]
+    return set(d.loc[(d["struct_s0"] == "test").to_numpy(), "mol_id"])
+
+
+def _ci(lo, hi):
+    return f"[{_fmt(lo)}, {_fmt(hi)}]"
+
+
+def _section0(tabs, excl):
+    L = ["## 0. Primary family\n",
+         "The primary family is fixed here: contrast a (base_A_mean vs letters_name) on the common subset, plus contrasts d "
+         "(letters_name+base_A_mean vs letters_name@named) and f (letters_name+base_A_mean vs letters_name+rand_A_mean) on the all subset. "
+         "Target pom; metrics top1 and top5; tables struct v2 and namefam20. That is 12 rows. Every other contrast in this file is exploratory.\n",
+         "The robustness verdict applies the same two-CI rule with the struct_s0 test molecules removed from every split (from both A and B); "
+         "it is n/a when no struct split file is supplied. Ranks are not recomputed after the removal.\n",
+         "| table | contrast | subset | metric | mean | hier CI | cluster CI | verdict | robustness verdict |\n|---|---|---|---|---|---|---|---|---|"]
+    for r in primary_rows(tabs, excl):
+        f, rb = r["full"], r["rob"]
+        rob = rb if isinstance(rb, str) else ("n/a" if rb is None else rb["verdict"])
+        lab = f"{r['cid']}. {r['A']} vs {r['B']}"
+        if f is None:
+            L.append(f"| {TABLE_KEYS[r['key']][0]} | {lab} | {r['subset']} | {r['metric']} | n/a | n/a | n/a | n/a | {rob} |")
+        else:
+            L.append(f"| {TABLE_KEYS[r['key']][0]} | {lab} | {r['subset']} | {r['metric']} | {_fmt(f['mean'])} | {_ci(f['lo'], f['hi'])} | "
+                     f"{_ci(f['lo_clu'], f['hi_clu'])} | {f['verdict']} | {rob} |")
     L.append("")
     return L
 
@@ -218,17 +280,61 @@ def _section4(splits):
     return L
 
 
-def build(tables, best, splits=None):
+def build(tables, best, splits=None, exclude_ids=None):
     unknown = set(tables) - set(TABLE_KEYS)
     assert not unknown, f"unknown table keys {unknown}"
     tabs = {k: _Table(k, tables[k], best[k]) for k in TABLE_KEYS if k in tables}
     res = _compute_contrasts(tabs)
+    excl = exclude_ids if exclude_ids is not None else struct_s0_test(splits)
     L = ["# Stage 1f conclusions\n",
-         "Verdict rule: for each contrast A minus B, A better or B better only if both the hierarchical CI and the molecule-cluster CI exclude 0 "
-         "on the same side (rank_pct: lower is better); otherwise no reliable difference.\n",
+         "Verdicts require two 95% percentile bootstrap intervals to exclude zero: a split-then-query bootstrap and a molecule-cluster bootstrap that resamples molecules shared across overlapping splits with fitted models held fixed. Intervals are per contrast, not adjusted for the number of contrasts, and conditional on this molecule set.\n",
+         "On overlapping split sets (namefam20) the hier CI and mol CI columns are not valid on their own; cite only the verdict column. Ranks are conditional on each split's candidate set of test molecules.\n",
          "Tables present: " + ", ".join(TABLE_KEYS[k][0] for k in tabs) + "; absent: " +
          (", ".join(TABLE_KEYS[k][0] for k in TABLE_KEYS if k not in tabs) or "none") + " (n/a cells).\n"]
-    return "\n".join(L + _section1(tabs) + _section2(tabs, res) + _section3(tabs, res) + _section4(splits))
+    return "\n".join(L + _section0(tabs, excl) + _section1(tabs) + _section2(tabs, res) + _section3(tabs, res) + _section4(splits))
+
+
+# table key -> (split-file key, v1 name type?, equality check against the split's test set?)
+INPUT_SPEC = {"struct_v1": ("struct", True, False), "struct_v2": ("struct", False, False),
+              "namefam_v1": ("namefam_v1", True, True), "namefam_v2_v1splits": ("namefam_v1", False, True),
+              "namefam_v2": ("namefam_v2", False, True), "namefam20": ("namefam20", False, True)}
+
+
+def require_files(files):
+    """Raise FileNotFoundError listing every missing per-query table."""
+    missing = {k: p for k, p in files.items() if not os.path.exists(p)}
+    if missing:
+        raise FileNotFoundError("missing per-query tables: " + ", ".join(f"{k} ({p})" for k, p in missing.items()))
+
+
+def check_inputs(tables, splits, mols):
+    """Assert the per-query tables agree with the split files and the molecule table.
+    Per table, split and config (feature_set, method, k, target, layer): mol_ids are a subset of the split's test set; for namefam sets
+    they equal that test set intersected with the config's molecule universe (its mol_ids over all splits). Each row's name_type equals
+    molecules.name_type (v2 tables) or molecules.name_type_v1 (v1 tables); null equals null."""
+    mt = mols.set_index("mol_id")
+    for key, df in tables.items():
+        skey, v1, equal = INPUT_SPEC[key]
+        sp = splits[skey]
+        sp = sp.set_index("mol_id") if "mol_id" in sp.columns else sp
+        test = {}
+        for s in df["split"].unique():
+            col = s.replace("namefam_v1_s", "namefam_s") if key == "namefam_v2_v1splits" else s
+            test[s] = set(sp.index[(sp[col] == "test").to_numpy()])
+        cfg = ["feature_set", "method", "k", "target", "layer"]
+        for c, g in df.groupby(cfg, dropna=False, sort=False):
+            universe = set(g["mol_id"])
+            for s, gs in g.groupby("split", sort=False):
+                ids = set(gs["mol_id"])
+                assert len(ids) == len(gs), f"{key} {c} {s}: duplicate mol_id"
+                assert ids <= test[s], f"{key} {c} {s}: {len(ids - test[s])} mol_ids outside the split's test set"
+                if equal:
+                    want = test[s] & universe
+                    assert ids == want, f"{key} {c} {s}: {len(want - ids)} test molecules of the config's universe are missing"
+        want = mt.loc[df["mol_id"].to_numpy(), "name_type_v1" if v1 else "name_type"].to_numpy(dtype=object)
+        got = df["name_type"].to_numpy(dtype=object)
+        bad = ~((pd.isna(want) & pd.isna(got)) | (want == got))
+        assert not bad.any(), f"{key}: {int(bad.sum())} rows with name_type differing from molecules.{'name_type_v1' if v1 else 'name_type'}"
 
 
 def main():
@@ -238,11 +344,13 @@ def main():
              "namefam_v1": f"{R1}/s1d_perquery.parquet", "namefam_v2_v1splits": f"{R2}/s1d_v1splits_perquery.parquet",
              "namefam_v2": f"{R2}/s1d_perquery.parquet", "namefam20": f"{R2}/s1d20_perquery.parquet"}
     b1, b2 = json.load(open(f"{R1}/s1b_best_layers.json")), json.load(open(f"{R2}/s1b_best_layers.json"))
-    tables = {k: pd.read_parquet(p) for k, p in files.items() if os.path.exists(p)}
+    require_files(files)
+    tables = {k: pd.read_parquet(p) for k, p in files.items()}
     best = {k: (b1 if k.endswith("_v1") else b2) for k in tables}
     sp = {"struct": f"{ROOT}/data/processed/splits.parquet", "namefam_v1": f"{ROOT}/data/processed/splits_namefam.parquet",
           "namefam_v2": f"{ROOT}/data/processed_v2/splits_namefam.parquet", "namefam20": f"{ROOT}/data/processed_v2/splits_namefam20.parquet"}
     splits = {k: pd.read_parquet(p) for k, p in sp.items()}
+    check_inputs(tables, splits, pd.read_parquet(f"{ROOT}/data/processed_v2/molecules.parquet"))
     out = guard_write(f"{R2}/s1f_conclusions.md")
     open(out, "w").write(build(tables, best, splits))
     print("wrote", out)

@@ -182,7 +182,7 @@ Added value (ridge_concat; combination minus base alone, and trained minus rando
 
 ## 6. Do the conclusions change?
 
-The conclusion verdicts (v1 vs v2, with the hierarchical paired-bootstrap CI rule) are in `results/v2/s1f_conclusions.md`, section 3. This file no longer applies a sign-count rule.
+The conclusion verdicts (v1 vs v2, with the two-CI rule) are in `results/v2/s1f_conclusions.md`, section 3. This file no longer applies a sign-count rule.
 
 ## 7. Same headline over all five splits (struct_s0..s4)
 

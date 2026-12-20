@@ -1,8 +1,31 @@
 # Stage 1f conclusions
 
-Verdict rule: for each contrast A minus B, A better or B better only if both the hierarchical CI and the molecule-cluster CI exclude 0 on the same side (rank_pct: lower is better); otherwise no reliable difference.
+Verdicts require two 95% percentile bootstrap intervals to exclude zero: a split-then-query bootstrap and a molecule-cluster bootstrap that resamples molecules shared across overlapping splits with fitted models held fixed. Intervals are per contrast, not adjusted for the number of contrasts, and conditional on this molecule set.
+
+On overlapping split sets (namefam20) the hier CI and mol CI columns are not valid on their own; cite only the verdict column. Ranks are conditional on each split's candidate set of test molecules.
 
 Tables present: struct v1, struct v2, namefam v1 (v1 code, v1 splits), namefam v2 code, v1 splits, namefam v2 code, v2 splits, namefam20 (all 20); absent: none (n/a cells).
+
+## 0. Primary family
+
+The primary family is fixed here: contrast a (base_A_mean vs letters_name) on the common subset, plus contrasts d (letters_name+base_A_mean vs letters_name@named) and f (letters_name+base_A_mean vs letters_name+rand_A_mean) on the all subset. Target pom; metrics top1 and top5; tables struct v2 and namefam20. That is 12 rows. Every other contrast in this file is exploratory.
+
+The robustness verdict applies the same two-CI rule with the struct_s0 test molecules removed from every split (from both A and B); it is n/a when no struct split file is supplied. Ranks are not recomputed after the removal.
+
+| table | contrast | subset | metric | mean | hier CI | cluster CI | verdict | robustness verdict |
+|---|---|---|---|---|---|---|---|---|
+| struct v2 | a. base_A_mean vs letters_name | common | top1 | +0.0702 | [+0.0414, +0.0981] | [+0.0419, +0.0991] | A better | A better |
+| struct v2 | a. base_A_mean vs letters_name | common | top5 | +0.0503 | [+0.0130, +0.0894] | [+0.0195, +0.0806] | A better | A better |
+| struct v2 | d. letters_name+base_A_mean vs letters_name@named | all | top1 | +0.0508 | [+0.0379, +0.0634] | [+0.0402, +0.0621] | A better | A better |
+| struct v2 | d. letters_name+base_A_mean vs letters_name@named | all | top5 | +0.0697 | [+0.0553, +0.0836] | [+0.0582, +0.0814] | A better | A better |
+| struct v2 | f. letters_name+base_A_mean vs letters_name+rand_A_mean | all | top1 | +0.0345 | [+0.0209, +0.0486] | [+0.0227, +0.0459] | A better | A better |
+| struct v2 | f. letters_name+base_A_mean vs letters_name+rand_A_mean | all | top5 | +0.0340 | [+0.0203, +0.0503] | [+0.0233, +0.0443] | A better | A better |
+| namefam20 (all 20) | a. base_A_mean vs letters_name | common | top1 | +0.0282 | [+0.0137, +0.0421] | [+0.0049, +0.0533] | A better | no reliable difference |
+| namefam20 (all 20) | a. base_A_mean vs letters_name | common | top5 | +0.0551 | [+0.0348, +0.0744] | [+0.0240, +0.0863] | A better | A better |
+| namefam20 (all 20) | d. letters_name+base_A_mean vs letters_name@named | all | top1 | +0.0268 | [+0.0220, +0.0318] | [+0.0196, +0.0342] | A better | A better |
+| namefam20 (all 20) | d. letters_name+base_A_mean vs letters_name@named | all | top5 | +0.0530 | [+0.0464, +0.0595] | [+0.0433, +0.0634] | A better | A better |
+| namefam20 (all 20) | f. letters_name+base_A_mean vs letters_name+rand_A_mean | all | top1 | +0.0175 | [+0.0129, +0.0229] | [+0.0094, +0.0255] | A better | A better |
+| namefam20 (all 20) | f. letters_name+base_A_mean vs letters_name+rand_A_mean | all | top5 | +0.0393 | [+0.0332, +0.0459] | [+0.0286, +0.0502] | A better | A better |
 
 ## 1. Headline per split set
 
@@ -706,7 +729,11 @@ Mean ± sd over the split set's test splits (struct and namefam sets exclude _s0
 
 ## 2. Contrasts (A minus B)
 
-Mean is the raw A minus B over the splits (for rank_pct negative favours A). hier CI resamples splits then queries; mol CI resamples queries only; cluster CI resamples molecules (the independent unit, shared across overlapping splits) and recomputes every split's mean. Verdict rule: A better or B better only if the hierarchical CI and the cluster CI both exclude 0 on the same side; otherwise no reliable difference.
+Mean is the raw A minus B over the splits (for rank_pct negative favours A). hier CI is the split-then-query bootstrap, mol CI is the CI of the across-split mean with splits fixed and queries resampled within each split, cluster CI is the molecule-cluster bootstrap. Verdict: A better or B better only if the hier CI and the cluster CI both exclude 0 on the same side; otherwise no reliable difference.
+
+Verdicts require two 95% percentile bootstrap intervals to exclude zero: a split-then-query bootstrap and a molecule-cluster bootstrap that resamples molecules shared across overlapping splits with fitted models held fixed. Intervals are per contrast, not adjusted for the number of contrasts, and conditional on this molecule set.
+
+On overlapping split sets (namefam20) the hier CI and mol CI columns are not valid on their own; cite only the verdict column. Ranks are conditional on each split's candidate set of test molecules.
 
 ### struct v1
 
@@ -1220,7 +1247,7 @@ Mean is the raw A minus B over the splits (for rank_pct negative favours A). hie
 
 ## 3. v1 vs v2 under the two-CI rule
 
-Side by side, not a cross-table delta: per-query pairing across code versions is not meaningful because the name types differ. Each cell is the mean A minus B and the verdict. CHANGED marks a differing verdict for struct (v1 vs v2) and for namefam (v1 vs v2 code on v2 splits).
+Side by side, not a cross-table delta: per-query pairing across code versions is not meaningful because the name types differ. Each cell is the mean A minus B and the verdict. CHANGED marks a differing verdict for struct (v1 vs v2) and for namefam (v1 vs v2 code on v2 splits). CHANGED compares verdict categories and is not a test of a difference between versions; the fix and redraw columns are differences of means with no CI.
 
 Attribution on namefam: fix effect = namefam v1 vs v2 code on v1 splits (same molecules, new code); redraw effect = v2 code on v1 splits vs v2 code on v2 splits (same code, new split draw). The last two columns are those differences of the means.
 

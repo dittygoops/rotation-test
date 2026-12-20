@@ -177,7 +177,7 @@ P("")
 
 # ---------------- 6. conclusions ----------------
 P("## 6. Do the conclusions change?\n")
-P("The conclusion verdicts (v1 vs v2, with the hierarchical paired-bootstrap CI rule) are in `results/v2/s1f_conclusions.md`, section 3. This file no longer applies a sign-count rule.\n")
+P("The conclusion verdicts (v1 vs v2, with the two-CI rule) are in `results/v2/s1f_conclusions.md`, section 3. This file no longer applies a sign-count rule.\n")
 
 # ---------------- 7. 5-split means ----------------
 P("## 7. Same headline over all five splits (struct_s0..s4)\n")

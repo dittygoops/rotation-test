@@ -1,4 +1,7 @@
-"""Stage 1f statistics: hierarchical paired bootstrap for the conclusion rule.
+"""Stage 1f statistics: paired bootstrap CIs for the conclusion rule.
+Two 95% percentile CIs decide a verdict: the hierarchical CI (resample splits, then queries within each drawn split) and the molecule-cluster CI
+(molecules, shared across overlapping splits, are the resampling unit; fitted models held fixed). A better / B better only if both exclude 0 on the
+same side (rank_pct: lower is better), otherwise no reliable difference. A third CI (mol: splits fixed, queries resampled) is reported alongside.
 Per-query metric definitions match s1c_summarize (reimplemented, that script runs on import)."""
 import numpy as np
 import pandas as pd

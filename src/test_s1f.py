@@ -212,7 +212,9 @@ def test_verdict_needs_both_cis():
     assert _verdict_both(0.01, 0.05, 0.005, 0.06) == "A better"
     assert _verdict_both(-0.05, -0.01, -0.06, 0.01) == "no reliable difference"
     assert _verdict_both(-0.05, -0.01, -0.06, -0.005) == "B better"
-    # end to end: 20 fully overlapping splits, 300 molecules, ~1.5% win rate (seed 4). Hier CI excludes 0, cluster CI does not
+    # end to end: 20 fully overlapping splits, 300 molecules, ~1.5% win rate (seed 4). Hier CI excludes 0, cluster CI does not.
+    # The cluster lower bound is exactly 0 because about 13.5% of draws pick none of the 2 winning molecules: a structural
+    # point mass at zero (P = (1 - 2/300)^300 ~ 0.135), not a coincidence.
     sp = [f"s{i}" for i in range(20)]
     pa, pb = _const_frames(sp, n=300, p=0.015, seed=4)
     r = paired_delta(pa, pb, "top1", sp)
@@ -311,6 +313,10 @@ def test_report_smoke():
     assert "\u2014" not in md and "\u2013" not in md      # no dashes
     # the decoy layer (mean rank ~500) must not leak into the headline: top1 of base_A_mean stays well above that of a decoy
     assert " CHANGED |" in md and " same |" in md
+    # _Table.get for an LLM set returns only rows at the best layer (the decoy layer 5 is excluded)
+    tab = s1f_report._Table("struct_v2", tables["struct_v2"], best)
+    g = tab.get("base_A_mean", "pom")
+    assert set(g["layer"]) == {3.0} and len(g) > 0, g["layer"].unique()
     # missing feature set in a table gives n/a, not a crash
     t2 = {"namefam_v2": _synth(2.0)[lambda d: d.feature_set != "rand_A_mean"]}
     md2 = s1f_report.build(t2, {"namefam_v2": best})
@@ -350,6 +356,104 @@ def test_splitset_selection():
     # v1 and v2 namefam columns coexist unambiguously after the v1 load
     sp = s1d_eval.s1e.splits
     assert "namefam_v1_s1" in sp.columns and "namefam_s1" in sp.columns
+
+
+def _delta_frames(win_ids, n=60, splits=("x_s1", "x_s2")):
+    """A beats B (rank 1 vs 50) on the molecules in win_ids only; identical elsewhere."""
+    import pandas as pd
+    pa, pb = [], []
+    for sp in splits:
+        base = dict(split=sp, mol_id=np.arange(n), name_type="common", jac_nn=0.0)
+        win = np.isin(np.arange(n), list(win_ids))
+        pa.append(pd.DataFrame(base | {"rank": np.where(win, 1.0, 50.0)}))
+        pb.append(pd.DataFrame(base | {"rank": np.full(n, 50.0)}))
+    return pd.concat(pa, ignore_index=True), pd.concat(pb, ignore_index=True)
+
+
+def test_primary_section_and_exclusion():
+    import pandas as pd, s1f_report
+    best = {"base_A_mean": {"wproc_pom": 3, "wproc_iso": 3}, "rand_A_mean": {"wproc_pom": 3, "wproc_iso": 3}}
+    tables = {"struct_v2": _synth(4.0, seed=1), "namefam_v2": _synth(4.0, seed=2)}
+    md = s1f_report.build(tables, {k: best for k in tables})
+    assert "## 0. Primary family" in md and md.index("## 0.") < md.index("## 1.")
+    body = md.split("## 0.")[1].split("## 1.")[0]
+    assert "other contrast in this file is exploratory" in body
+    rows = [l for l in body.splitlines() if l.startswith("| struct v2 |") or l.startswith("| namefam20")]
+    assert len(rows) == 12, len(rows)
+    assert all(l.rstrip().endswith("| n/a |") for l in rows), rows[:2]       # no exclusion set: robustness is n/a
+    # exclusion removes rows and changes the mean: A wins only on molecules 0..29
+    sp = ["x_s1", "x_s2"]
+    pa, pb = _delta_frames(range(30))
+    full = s1f_report.paired_delta(pa, pb, "top1", sp)
+    assert abs(full["mean"] - 0.5) < 1e-12
+    pa2, pb2 = s1f_report._drop_mols(pa, set(range(30))), s1f_report._drop_mols(pb, set(range(30)))
+    assert len(pa2) == len(pa) - 60 and set(pa2["mol_id"]) == set(range(30, 60))
+    assert abs(s1f_report.paired_delta(pa2, pb2, "top1", sp)["mean"]) < 1e-12
+    # through the report: tables built from synth frames, exclusion given by keyword and via splits["struct"]
+    tab = s1f_report._Table("struct_v2", _synth(4.0, seed=1), best)
+    r_full = s1f_report._contrast(tab, "base_A_mean", "letters_name", "pom", "top1", None)
+    r_ex = s1f_report._contrast(tab, "base_A_mean", "letters_name", "pom", "top1", None, excl=set(range(0, 60, 2)))
+    assert abs(r_full["mean"] - r_ex["mean"]) > 1e-6
+    md2 = s1f_report.build(tables, {k: best for k in tables}, exclude_ids=set(range(0, 30)))
+    body2 = md2.split("## 0.")[1].split("## 1.")[0]
+    srows = [l for l in body2.splitlines() if l.startswith("| struct v2 |")]
+    assert len(srows) == 6 and all(not l.rstrip().endswith("| n/a |") for l in srows), srows
+    sp_df = pd.DataFrame({"mol_id": np.arange(60), "struct_s0": np.where(np.arange(60) < 30, "test", "train")})
+    assert s1f_report.struct_s0_test({"struct": sp_df}) == set(range(30))
+
+
+def _chk_frames():
+    import pandas as pd
+    ids = np.arange(10)
+    mols = pd.DataFrame({"mol_id": ids, "name_type": ["common"] * 5 + [None] * 3 + ["systematic"] * 2,
+                         "name_type_v1": ["systematic"] * 5 + [None] * 3 + ["common"] * 2})
+    spl = pd.DataFrame({"mol_id": ids, "namefam_s1": ["test"] * 4 + ["train"] * 6, "namefam_s2": ["train"] * 6 + ["test"] * 4})
+    rows = []
+    for s, t in (("namefam_s1", ids[:4]), ("namefam_s2", ids[6:])):
+        rows.append(pd.DataFrame(dict(feature_set="f", layer=-1, target="pom", split=s, k=256, method="wproc", mol_id=t,
+                                      name_type=mols.set_index("mol_id").loc[t, "name_type"].to_numpy())))
+    return pd.concat(rows, ignore_index=True), spl, mols
+
+
+def test_check_inputs():
+    import pandas as pd, s1f_report
+    q, spl, mols = _chk_frames()
+    s1f_report.check_inputs({"namefam_v2": q}, {"namefam_v2": spl}, mols)          # consistent, null name_type is fine
+    # stray mol_id: 9 is not in split s1's test set
+    bad = q.copy(); bad.loc[bad.index[0], "mol_id"] = 9
+    assert raises(AssertionError, s1f_report.check_inputs, {"namefam_v2": bad}, {"namefam_v2": spl}, mols)
+    # a test molecule of the config's universe missing from a split (equality check)
+    # (mol 1 is a test molecule of s2 as well, so it is in the config's universe but missing from s1)
+    spl2 = spl.copy(); spl2.loc[1, "namefam_s2"] = "test"
+    q_ok = pd.concat([q, q[q.split == "namefam_s2"].iloc[:1].assign(mol_id=1, name_type="common")], ignore_index=True)
+    s1f_report.check_inputs({"namefam_v2": q_ok}, {"namefam_v2": spl2}, mols.assign(name_type=lambda d: d.name_type))
+    miss = q_ok.drop(q_ok.index[1])
+    assert raises(AssertionError, s1f_report.check_inputs, {"namefam_v2": miss}, {"namefam_v2": spl2}, mols)
+    # wrong name_type
+    wrong = q.copy(); wrong["name_type"] = wrong["name_type"].astype(object); wrong.loc[wrong.index[0], "name_type"] = "systematic"
+    assert raises(AssertionError, s1f_report.check_inputs, {"namefam_v2": wrong}, {"namefam_v2": spl}, mols)
+    # v1 tables compare against name_type_v1
+    assert raises(AssertionError, s1f_report.check_inputs, {"namefam_v1": q}, {"namefam_v1": spl}, mols)
+    # v2-on-v1-splits table: split names namefam_v1_sX map to namefam_sX columns of the v1 split file
+    q2 = q.copy(); q2["split"] = q2["split"].str.replace("namefam_", "namefam_v1_")
+    s1f_report.check_inputs({"namefam_v2_v1splits": q2}, {"namefam_v1": spl}, mols)
+    # missing tables raise FileNotFoundError, naming them
+    try:
+        s1f_report.require_files({"a": "/nonexistent/a.parquet", "b": __file__})
+        assert False
+    except FileNotFoundError as e:
+        assert "a" in str(e) and "/nonexistent/a.parquet" in str(e)
+
+
+def test_wording():
+    import s1f_report
+    md = s1f_report.build({"struct_v2": _synth(4.0, seed=1)}, {"struct_v2": {"base_A_mean": {"wproc_pom": 3, "wproc_iso": 3}, "rand_A_mean": {"wproc_pom": 3, "wproc_iso": 3}}})
+    for t in ("Verdicts require two 95% percentile bootstrap intervals to exclude zero: a split-then-query bootstrap and a molecule-cluster bootstrap",
+              "Intervals are per contrast, not adjusted for the number of contrasts, and conditional on this molecule set.",
+              "cite only the verdict column. Ranks are conditional on each split's candidate set of test molecules.",
+              "CHANGED compares verdict categories and is not a test of a difference between versions"):
+        assert t in md, t
+    assert "\u2014" not in md
 
 
 if __name__ == "__main__":

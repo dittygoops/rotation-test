@@ -35,10 +35,11 @@ for pn, ids_, raws in c_strip:
 c_after = collisions("prompt_name")
 assert not c_after, c_after
 _arch = f"{PROC}/archive_1e/molecules.parquet"
-if os.path.exists(_arch):
-    _old = pd.read_parquet(_arch)
-    assert len(_old) == len(m) and (_old["mol_id"].values == m["mol_id"].values).all()
-    assert (m["prompt_name"].fillna("").values == _old["prompt_name"].fillna("").values).all(), "prompt names changed vs archive_1e"
+if not os.path.exists(_arch):
+    raise FileNotFoundError(f"{_arch}: the prompt-name assert against the archive is mandatory (PROTOCOL A)")
+_old = pd.read_parquet(_arch)
+assert len(_old) == len(m) and (_old["mol_id"].values == m["mol_id"].values).all()
+assert (m["prompt_name"].fillna("").values == _old["prompt_name"].fillna("").values).all(), "prompt names changed vs archive_1e"
 m["name_type_1e"] = [name_type(x) for x in m["prompt_name"]]
 m["name_type"] = [name_type_v2f(x) for x in m["prompt_name"]]
 named = m[m["name"].notna()]
