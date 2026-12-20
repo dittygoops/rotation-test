@@ -37,12 +37,16 @@ def paired_delta(pa: pd.DataFrame, pb: pd.DataFrame, metric: str, splits: list, 
     for s in splits:
         a = pa[pa["split"] == s].sort_values("mol_id").reset_index(drop=True)
         b = pb[pb["split"] == s].sort_values("mol_id").reset_index(drop=True)
+        if a["mol_id"].duplicated().any() or b["mol_id"].duplicated().any():
+            raise ValueError(f"duplicate mol_id within split {s}")
         if len(a) != len(b) or not np.array_equal(a["mol_id"].to_numpy(), b["mol_id"].to_numpy()):
             raise ValueError(f"mol_id sets differ between A and B in split {s}")
         va, vb = perq_values(a, metric), perq_values(b, metric)   # n_test from the full frame
         d = va - vb
         if subset is not None:
             d = d[(a["name_type"] == subset).to_numpy()]
+        if len(d) == 0:
+            raise ValueError(f"subset {subset!r} has zero queries in split {s}")
         deltas.append(d)
     S = len(deltas)
     raw_mean = float(np.mean([d.mean() for d in deltas]))

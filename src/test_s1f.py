@@ -148,6 +148,25 @@ def test_paired_delta():
     pa["name_type"] = pb["name_type"] = np.where(pa["mol_id"] < 100, "named", "other")
     r = paired_delta(pa, pb, "top1", sp, subset="named")
     assert r["n_splits"] == 4
+    # independent recomputation of the subset (mol_id < 100) per-split top1 delta
+    ra = pa[pa.mol_id < 100].groupby("split")["rank"].apply(lambda x: (x <= 1).mean())
+    rb = pb[pb.mol_id < 100].groupby("split")["rank"].apply(lambda x: (x <= 1).mean())
+    assert abs(r["mean"] - (ra - rb).mean()) < 1e-12
+    assert abs(r["mean"] - paired_delta(pa, pb, "top1", sp)["mean"]) > 1e-4
+    # zero-query subset must raise, never yield NaN verdicts
+    assert raises(ValueError, paired_delta, pa, pb, "top1", sp, subset="missing")
+    pa2 = pa.copy(); pb2 = pb.copy()
+    for d in (pa2, pb2):
+        d.loc[d.split == "s1", "name_type"] = "other"
+    assert raises(ValueError, paired_delta, pa2, pb2, "top1", sp, subset="named")
+    # duplicate mol_id within a split
+    pa3 = pa.copy(); pa3.loc[pa3.index[1], "mol_id"] = pa3.loc[pa3.index[0], "mol_id"]
+    assert raises(ValueError, paired_delta, pa3, pb, "top1", sp)
+    # B better (swap roles), for both a higher-is-better and the rank_pct metric
+    pa, pb = _frames(rng, kind="better")
+    for m in ("top1", "rank_pct"):
+        r = paired_delta(pb, pa, m, sp)
+        assert r["verdict"] == "B better", (m, r)
 
 
 def test_rank_pct_uses_full_n_test():
