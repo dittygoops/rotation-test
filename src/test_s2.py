@@ -103,6 +103,78 @@ def test_refuses_existing():
     assert raises(SystemExit, s2_extract.main, ["q7b_4bit_mean"])  # mlx backend is not handled here
 
 
+# ---------------- task 2: per-run evaluator ----------------
+def test_best_layer():
+    import s2_eval
+    assert s2_eval.best_layer({0: .1, 3: .5, 5: .5}) == 3
+    assert s2_eval.best_layer({4: .2, 1: .1}) == 4
+
+
+def test_eval_any_shape():
+    """A fake 3-layer, 8-dim feature set on 300 molecules: the struct_s0 sweep runs and n_layers is taken from the array (2)."""
+    import tempfile, s2_eval
+    ids = s2_eval.NAMED[:300]
+    rng = np.random.default_rng(0)
+    with tempfile.TemporaryDirectory() as d:
+        np.save(f"{d}/fake.npy", rng.normal(size=(300, 3, 8)).astype(np.float16))
+        np.save(f"{d}/fake_mol_ids.npy", ids)
+        old = s2_eval.feat_paths
+        s2_eval.feat_paths = lambda run: (f"{d}/{run}.npy", f"{d}/{run}_mol_ids.npy", f"{d}/{run}_meta.json")
+        try:
+            fs, n_layers = s2_eval.load_run_fs("fake")
+            assert n_layers == 2 and fs.layers == [0, 1, 2], (n_layers, fs.layers)
+            sc = s2_eval.layer_sweep(fs)
+        finally:
+            s2_eval.feat_paths = old
+    assert set(sc) == {"pom", "iso"} and set(sc["pom"]) == {0, 1, 2} and set(sc["iso"]) == {0, 1, 2}, sc
+    assert all(np.isfinite(v) for t in sc.values() for v in t.values())
+    assert 0 <= s2_eval.best_layer(sc["pom"]) <= 2
+
+
+def _srt(df):
+    return df.sort_values(["split", "target", "mol_id"]).reset_index(drop=True)
+
+
+def test_reproduces_stage1():
+    if os.environ.get("S2_SLOW") != "1":
+        print("skip test_reproduces_stage1 (set S2_SLOW=1)"); return
+    import tempfile, json, s2_eval
+    import pandas as pd
+    with tempfile.TemporaryDirectory() as d:
+        os.environ["S2_OUT"] = d
+        try:
+            s2_eval.main(["base_A_mean", "--tag", "repro"])
+            mine = pd.read_parquet(f"{d}/s2/base_A_mean@repro_perquery.parquet")
+            bl = json.load(open(f"{d}/s2_best_layers.json"))["base_A_mean@repro"]
+        finally:
+            del os.environ["S2_OUT"]
+    ref_bl = json.load(open(f"{RES}/s1b_best_layers.json"))["base_A_mean"]
+    assert bl["wproc_pom"] == ref_bl["wproc_pom"] and bl["wproc_iso"] == ref_bl["wproc_iso"] and bl["n_layers"] == 28, (bl, ref_bl)
+    assert "rel_depth" in mine.columns
+    s1c = pd.read_parquet(f"{RES}/s1c_perquery.parquet")
+    s1d = pd.read_parquet(f"{RES}/s1d20_perquery.parquet")
+    report = []
+    def cmp(label, a, b):
+        a, b = _srt(a), _srt(b)
+        ok = len(a) == len(b) and len(a) > 0 and np.array_equal(a[["split", "target", "mol_id"]].values, b[["split", "target", "mol_id"]].values) \
+            and np.array_equal(a["rank"].values, b["rank"].values)
+        nbad = int((a["rank"].values != b["rank"].values).sum()) if len(a) == len(b) else -1
+        report.append(f"REPRO {label}: mine {len(a)} rows, stage1 {len(b)} rows, rank mismatches {nbad}")
+        assert ok, report[-1]
+    for fs_name, method, ref_fs in (("base_A_mean", "wproc", "base_A_mean"), ("letters_name+base_A_mean", "ridge_concat", "letters_name+base_A_mean"),
+                                    ("chem_fp+base_A_mean", "ridge_concat", "chem_fp+base_A_mean")):
+        m = mine[(mine.feature_set == fs_name) & (mine.method == method)]
+        for tag, ref, pref in (("struct", s1c, "struct_"), ("namefam20", s1d, "namefam20_")):
+            a = m[m.split.str.startswith(pref)]
+            b = ref[(ref.feature_set == ref_fs) & (ref.method == method) & ref.split.str.startswith(pref)]
+            if method == "wproc":
+                b = b[b.k == 256]
+            if len(b) == 0:
+                report.append(f"REPRO {fs_name} {tag}: no stage 1 rows, skipped"); continue
+            cmp(f"{fs_name} {method} {tag}", a, b)
+    print("\n".join(report))
+
+
 if __name__ == "__main__":
     for k, f in list(globals().items()):
         if k.startswith("test_"):
