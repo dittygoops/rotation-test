@@ -205,6 +205,71 @@ def test_layer_cosine():
     assert np.allclose(s2_compare.layer_cosine(a, -a), -1.0, atol=1e-6)
 
 
+def _synth(run, fss, layers, seed, splits, n=24):
+    """Small per-query frame: fss is a list of (feature_set, method, k, target)."""
+    rng = np.random.default_rng(seed)
+    rows = []
+    for fs, method, k, tg in fss:
+        for sp in splits:
+            for m in range(n):
+                rows.append(dict(feature_set=fs, run=run, layer=layers.get(tg, -1) if method == "wproc" and fs == run else -1, target=tg, split=sp,
+                                 k=k, method=method, mol_id=m, name_type="common" if m % 2 == 0 else "systematic",
+                                 rank=float(rng.integers(1, n + 1)), top1_id=0, jac_nn=float(rng.random()), jac_top5_mean=0.0,
+                                 max_letters_cos=0.0, rel_depth=0.5))
+    return pd.DataFrame(rows)
+
+
+def _report_inputs():
+    splits = ["struct_s1", "struct_s2", "namefam20_s0", "namefam20_s1"]
+    tables = {"struct_v2": ["struct_s1", "struct_s2"], "namefam20": ["namefam20_s0", "namefam20_s1"]}
+    lay = {"pom": 3, "iso": 4}
+    def wp(r):
+        return [(r, "wproc", 256, "pom"), (r, "wproc", 256, "iso")]
+    def rg(r, b):
+        return [(f"{b}+{r}", "ridge_concat", 512, "pom")]
+    frames = {
+        "base_A_mean": _synth("base_A_mean", wp("base_A_mean") + rg("base_A_mean", "letters_name") + rg("base_A_mean", "chem_fp"), lay, 1, splits),
+        "rand_A_mean": _synth("rand_A_mean", wp("rand_A_mean") + rg("rand_A_mean", "letters_name"), lay, 2, splits),
+        "mB": _synth("mB", wp("mB") + rg("mB", "letters_name") + rg("mB", "chem_fp"), lay, 3, splits),
+        "_bases": _synth("_bases", [("letters_name", "wproc", 256, "pom"), ("letters_name", "wproc", 256, "iso"), ("chem_fp", "wproc", 256, "pom"),
+                                     ("chem_fp", "wproc", 256, "iso"), ("letters_name@named", "ridge_concat", 256, "pom"),
+                                     ("chem_fp@named", "ridge_concat", 256, "pom")], lay, 4, splits),
+    }
+    best = {r: {"wproc_pom": 3, "wproc_iso": 4, "n_layers": 12} for r in ("base_A_mean", "rand_A_mean", "mB")}
+    runs = {"base_A_mean": dict(RUNS["base_A_mean"]), "mB": dict(RUNS["base_A_mean"], size="7B", dtype="4bit", rand=None),
+            "mC": dict(RUNS["base_A_mean"], size="14B", dtype="4bit", rand=None)}
+    bridges = {"q1p5b_bf16_mean": ("EQUIVALENT", None), "q1p5b_4bit_mean": ("pending", None), "q3b_4bit_mean": ("EQUIVALENT", None)}
+    return frames, best, runs, bridges, tables
+
+
+def test_report_build():
+    import s2_report
+    frames, best, runs, bridges, tables = _report_inputs()
+    ladder = ["base_A_mean", "mB", "mC"]
+    txt = s2_report.build(frames, best, bridges, ladder=ladder, runs=runs, tables=tables, exclude_ids={0, 1})
+    for h in ("## 0. Primary family", "## 1. Scaling table", "## 2. Exploratory contrasts", "## 3. Precision bridges"):
+        assert h in txt, h
+    assert chr(0x2014) not in txt
+    assert "f. letters_name+base_A_mean vs letters_name+rand_A_mean" in txt
+    assert "f. letters_name+mB" not in txt and "f skipped for mB" in txt
+    assert "h. mB vs base_A_mean" in txt and "h. base_A_mean vs base_A_mean" not in txt
+    # mB is 4-bit and bridge 2 is pending: exploratory; the fp32 model is not
+    assert "mB (exploratory)" in txt and "base_A_mean (exploratory)" not in txt
+    assert "mC" in txt and "pending" in txt          # no frame for mC
+    # bridge 1 failing marks q3b_bf16_mean exploratory
+    assert s2_report.exploratory("q3b_bf16_mean", {**bridges, "q1p5b_bf16_mean": ("NOT EQUIVALENT", None)}, RUNS)
+    assert not s2_report.exploratory("q3b_bf16_mean", bridges, RUNS)
+    assert s2_report.exploratory("q14b_4bit_mean", bridges, RUNS) and not s2_report.exploratory("q0p5b_mean", bridges, RUNS)
+
+
+def test_report_robustness_drops_molecules():
+    import s2_report
+    frames, best, runs, bridges, tables = _report_inputs()
+    a = s2_report.build(frames, best, bridges, ladder=["base_A_mean", "mB"], runs=runs, tables=tables, exclude_ids=set())
+    b = s2_report.build(frames, best, bridges, ladder=["base_A_mean", "mB"], runs=runs, tables=tables, exclude_ids=set(range(0, 12)))
+    assert a != b
+
+
 if __name__ == "__main__":
     for k, f in list(globals().items()):
         if k.startswith("test_"):

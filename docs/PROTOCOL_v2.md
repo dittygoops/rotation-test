@@ -89,3 +89,35 @@ For each feature set, layer and split (everything fitted on TRAIN rows only):
 
 ## J. Software and determinism
 `.venv-llm` (Python 3.12, torch with MPS, transformers 5.x, scikit-learn, scipy, pandas, pyarrow, rdkit). `HF_HOME=data/hf_cache`, local snapshots only. Run `python -I`. Unit tests: `src/s1_procrustes.py` (Procrustes recovery), `src/test_s1b_auroc.py` (vectorised AUROC vs sklearn), `src/test_s1e.py` (fp32 assert, name-cleaning cases, `sub_fs` composition, train-median imputation), `src/test_s1f.py` (strict reads, leading-stereo name type, stable split, hierarchical and molecule-cluster bootstrap).
+
+## K. Stage 2 (scaling ladder)
+Question: do frozen hidden states of Qwen2.5 base models align with pom and iso beyond the name-spelling shortcut as the model grows. Only the `_mean` feature (mean over the name tokens of "The smell of {prompt_name} is", same as `base_A_mean`) is extracted; base models only.
+
+- **Registry** (`src/common_s2.py` `RUNS`; ladder models in bold). Repos are local snapshots at the pinned revs; random controls use the same config with seed 0.
+
+  | run | repo @ rev | backend / dtype | init |
+  |---|---|---|---|
+  | **`q0p5b_mean`** | Qwen/Qwen2.5-0.5B @ 060db6499f32faf8b98477b0a26969ef7d8b9987 | hf / fp32 | pretrained |
+  | `q0p5b_rand_mean` | same | hf / fp32 | random, seed 0 |
+  | **`base_A_mean`** | Qwen/Qwen2.5-1.5B @ 8faed761d45a263340a0528343f099c05c9a4323 | hf / fp32 | pretrained |
+  | `rand_A_mean` | same | hf / fp32 | random, seed 0 |
+  | `q1p5b_bf16_mean` | same | hf / bf16 | pretrained |
+  | **`q3b_bf16_mean`** | Qwen/Qwen2.5-3B @ 3aab1f1954e9cc14eb9509a215f9e5ca08227a9b | hf / bf16 | pretrained |
+  | `q3b_rand_bf16_mean` | same | hf / bf16 | random, seed 0 |
+  | `q1p5b_4bit_mean` | mlx-community/Qwen2.5-1.5B-4bit @ df5d0cfe2b3cab6481bc34dd4474be883bfec031 | mlx / 4-bit | pretrained |
+  | `q3b_4bit_mean` | mlx-community/Qwen2.5-3B-4bit @ 76ae31041917ee0ef78284988aca339694acb7e9 | mlx / 4-bit | pretrained |
+  | **`q7b_4bit_mean`** | mlx-community/Qwen2.5-7B-4bit @ fd815ff0a73b38d0fb29c00a57cca80fe778462c | mlx / 4-bit | pretrained |
+  | **`q14b_4bit_mean`** | mlx-community/Qwen2.5-14B-4bit @ 0f1738aed0547c024ae7bde3e017c041a255789f | mlx / 4-bit | pretrained |
+- **Precision rule.** 0.5B and 1.5B in fp32 (as stage 1). 3B in fp32 is about 12 GB and does not fit safely in 16 GB of memory, so 3B runs in bf16. 7B and 14B fit only at 4-bit. `q1p5b_bf16_mean`, `q1p5b_4bit_mean` and `q3b_4bit_mean` are bridge candidates, not ladder models.
+- **Extractors.** `src/s2_extract.py` (torch, MPS): every parameter and buffer must have the registry dtype (the rotary `inv_freq` stays float32 by design); local snapshots only, `use_safetensors=True`, `trust_remote_code=False`. `src/s2_extract_mlx.py` (`.venv-mlx`, mlx_lm): hidden states follow the HF `output_hidden_states` convention for Qwen2 (entry 0 = embeddings, entry i = decoder layer i output, last entry = final norm applied to the last layer output), using the library's own layers, mask helper and norm. The activation dtype (the dtype of the quantised model's activations) is recorded in the meta json as `activation_dtype`, with the mlx and mlx_lm versions. Name span = tokens whose character range overlaps the name (same rule as `s1b_extract_mean.embed_mean`). A run whose files exist is skipped; a stage 1 file is never overwritten.
+- **Layer rule.** Unchanged from stage 1: each run picks its layers on struct_s0 only, among all n_layers+1 hidden_states entries (embeddings included): pom by wproc k=256 top1, iso by wproc k=256 nn_jaccard; highest score wins, ties go to the lower layer. `rel_depth = layer / num_hidden_layers`. Stored in `results/v2/s2_best_layers.json`. Evaluation (`src/s2_eval.py`) is the stage 1 protocol (F and G) on any feature shape, on struct_s0..s4 and namefam20_s0..s19, restricted to named molecules.
+- **Precision bridge rule** (decided before results; `src/s2_compare.py`, `results/v2/s2_precision.md`). Bridges: 1 `q1p5b_bf16_mean` vs `base_A_mean`; 2 `q1p5b_4bit_mean` vs `base_A_mean`; 3 `q3b_4bit_mean` vs `q3b_bf16_mean`. The candidate is evaluated at the reference's best layers. A bridge is EQUIVALENT only if, for pom top1, pom top5 and iso nn_jaccard on both tables (struct s1..s4 and namefam20 s0..s19), both the hierarchical and the molecule-cluster 95% CI of (candidate minus reference) lie inside [-0.02, +0.02]. A missing per-query file means pending, which is treated as not equivalent.
+- **Stage 2 primary family** (fixed before results; `src/s2_report.py`, `results/v2/s2_conclusions.md`). Tables: struct_v2 = struct_s1..s4, namefam20 = namefam20_s0..s19. For each trained ladder model M (0.5B, 1.5B fp32, 3B bf16, 7B 4-bit, 14B 4-bit), target pom, metrics top1 and top5:
+  - (a) M wproc vs `letters_name` wproc, common subset;
+  - (d) `letters_name+M` vs `letters_name@named` (ridge), all;
+  - (f) `letters_name+M` vs `letters_name+rand(M)` (ridge), all, only where `RUNS[M]["rand"]` is set (0.5B, 1.5B, 3B);
+  - (h) M vs `base_A_mean` (wproc), all and common, for M other than 1.5B.
+  The verdict rule is H (both CIs exclude 0 on the same side, nominal, not adjusted for multiplicity). Robustness: rerun the family with the struct_s0 test molecules removed from both sides, as in stage 1f. Exploratory: g (`chem_fp+M` vs `chem_fp@named`), a on all and systematic names, every iso result.
+- **Exploratory marking.** If bridge 1 is NOT EQUIVALENT or pending, `q3b_bf16_mean` rows are exploratory. If bridge 2 or 3 is NOT EQUIVALENT or pending, every 4-bit ladder model (7B, 14B) is exploratory, and the bf16 GPU stage becomes the authority for those sizes. Verdicts are recomputed through `s2_compare` at report time, never read from the markdown. A model without a per-query file appears as pending, so the report is re-run later with no code change.
+- **Storage.** `data/features_v2/<run>.npy`, float16, shape (N_named, n_layers+1, hidden), plus `<run>_mol_ids.npy` and `<run>_meta.json`. After the cast the array is asserted free of inf and NaN and max|value| per layer is logged (meta `max_abs_per_layer`). If the cast overflows, the run is stored as float32 instead and `stored_dtype` in the meta json records it. Per-query outputs: `results/v2/s2/<run>[@tag]_perquery.parquet` and `_bases_perquery.parquet`.
+- **Tests.** `src/test_s2.py` (registry, fp16 check, name span, extractor reproduces `base_A_mean`, stage 1 reproduction, bridge rule, report build) and `src/test_s2_mlx.py`.
