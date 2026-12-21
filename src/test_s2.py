@@ -175,6 +175,36 @@ def test_reproduces_stage1():
     print("\n".join(report))
 
 
+def test_equivalent():
+    import s2_compare
+    row = dict(lo=-0.01, hi=0.019, lo_clu=-0.015, hi_clu=0.01)
+    assert s2_compare.equivalent([row]) is True
+    assert s2_compare.equivalent([dict(row, hi_clu=0.021)]) is False
+    assert s2_compare.equivalent([dict(row, lo=-0.021)]) is False
+    assert s2_compare.equivalent([row, dict(row, hi=0.03)]) is False
+    assert raises(ValueError, s2_compare.equivalent, [])
+
+
+def test_bridge_layers():
+    import json
+    bl = json.load(open(f"{RES}/s2_best_layers.json"))
+    for cand, ref in (("q1p5b_bf16_mean", "base_A_mean"),):
+        df = pd.read_parquet(f"{RES}/s2/{cand}@bridge_perquery.parquet")
+        w = df[df.method == "wproc"]
+        assert len(w) > 0
+        for tgt, key in (("pom", "wproc_pom"), ("iso", "wproc_iso")):
+            ls = set(w[w.target == tgt].layer)
+            assert ls == {bl[ref][key]}, (cand, tgt, ls, bl[ref][key])
+
+
+def test_layer_cosine():
+    import s2_compare
+    a = np.random.default_rng(0).normal(size=(7, 4, 5)).astype(np.float32)
+    assert np.allclose(s2_compare.layer_cosine(a, a), 1.0, atol=1e-6)
+    assert s2_compare.layer_cosine(a, a).shape == (4,)
+    assert np.allclose(s2_compare.layer_cosine(a, -a), -1.0, atol=1e-6)
+
+
 if __name__ == "__main__":
     for k, f in list(globals().items()):
         if k.startswith("test_"):

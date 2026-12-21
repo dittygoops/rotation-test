@@ -1,0 +1,22 @@
+{
+ "base_A_mean": {
+  "wproc_pom": 5,
+  "wproc_iso": 8,
+  "n_layers": 28
+ },
+ "rand_A_mean": {
+  "wproc_pom": 0,
+  "wproc_iso": 0,
+  "n_layers": 28
+ },
+ "q1p5b_bf16_mean": {
+  "wproc_pom": 5,
+  "wproc_iso": 8,
+  "n_layers": 28
+ },
+ "q1p5b_bf16_mean@bridge": {
+  "wproc_pom": 5,
+  "wproc_iso": 8,
+  "n_layers": 28
+ }
+}
