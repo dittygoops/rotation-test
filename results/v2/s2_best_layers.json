@@ -18,5 +18,50 @@
   "wproc_pom": 5,
   "wproc_iso": 8,
   "n_layers": 28
+ },
+ "q0p5b_mean": {
+  "wproc_pom": 1,
+  "wproc_iso": 21,
+  "n_layers": 24
+ },
+ "q0p5b_rand_mean": {
+  "wproc_pom": 0,
+  "wproc_iso": 0,
+  "n_layers": 24
+ },
+ "q3b_bf16_mean": {
+  "wproc_pom": 10,
+  "wproc_iso": 14,
+  "n_layers": 36
+ },
+ "q3b_rand_bf16_mean": {
+  "wproc_pom": 0,
+  "wproc_iso": 0,
+  "n_layers": 36
+ },
+ "q1p5b_4bit_mean": {
+  "wproc_pom": 5,
+  "wproc_iso": 5,
+  "n_layers": 28
+ },
+ "q3b_4bit_mean": {
+  "wproc_pom": 16,
+  "wproc_iso": 10,
+  "n_layers": 36
+ },
+ "q7b_4bit_mean": {
+  "wproc_pom": 11,
+  "wproc_iso": 7,
+  "n_layers": 28
+ },
+ "q1p5b_4bit_mean@bridge": {
+  "wproc_pom": 5,
+  "wproc_iso": 8,
+  "n_layers": 28
+ },
+ "q3b_4bit_mean@bridge": {
+  "wproc_pom": 10,
+  "wproc_iso": 14,
+  "n_layers": 36
  }
 }
