@@ -1,0 +1,110 @@
+"""Stage 2 task 1 tests: registry, fp16 cast check, name span rule, torch extractor reproduces base_A_mean.
+Run: .venv-llm/bin/python -I src/test_s2.py"""
+import os, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import numpy as np
+from common_s1 import *
+import common_s2
+from common_s2 import RUNS, to_fp16_checked, name_span, feat_paths
+
+REVS = {
+    "base_A_mean": ("Qwen/Qwen2.5-1.5B", "8faed761d45a263340a0528343f099c05c9a4323"),
+    "rand_A_mean": ("Qwen/Qwen2.5-1.5B", "8faed761d45a263340a0528343f099c05c9a4323"),
+    "q1p5b_bf16_mean": ("Qwen/Qwen2.5-1.5B", "8faed761d45a263340a0528343f099c05c9a4323"),
+    "q0p5b_mean": ("Qwen/Qwen2.5-0.5B", "060db6499f32faf8b98477b0a26969ef7d8b9987"),
+    "q0p5b_rand_mean": ("Qwen/Qwen2.5-0.5B", "060db6499f32faf8b98477b0a26969ef7d8b9987"),
+    "q3b_bf16_mean": ("Qwen/Qwen2.5-3B", "3aab1f1954e9cc14eb9509a215f9e5ca08227a9b"),
+    "q3b_rand_bf16_mean": ("Qwen/Qwen2.5-3B", "3aab1f1954e9cc14eb9509a215f9e5ca08227a9b"),
+    "q1p5b_4bit_mean": ("mlx-community/Qwen2.5-1.5B-4bit", "df5d0cfe2b3cab6481bc34dd4474be883bfec031"),
+    "q3b_4bit_mean": ("mlx-community/Qwen2.5-3B-4bit", "76ae31041917ee0ef78284988aca339694acb7e9"),
+    "q7b_4bit_mean": ("mlx-community/Qwen2.5-7B-4bit", "fd815ff0a73b38d0fb29c00a57cca80fe778462c"),
+    "q14b_4bit_mean": ("mlx-community/Qwen2.5-14B-4bit", "0f1738aed0547c024ae7bde3e017c041a255789f"),
+}
+KEYS = {"repo", "rev", "backend", "dtype", "init", "size", "ref", "rand"}
+
+
+def raises(exc, f, *a, **k):
+    try:
+        f(*a, **k)
+    except exc:
+        return True
+    return False
+
+
+def test_registry():
+    assert set(RUNS) == set(REVS), set(RUNS) ^ set(REVS)
+    for r, (repo, rev) in REVS.items():
+        assert RUNS[r]["repo"] == repo and RUNS[r]["rev"] == rev, r
+        assert set(RUNS[r]) == KEYS, r
+        for k in ("ref", "rand"):
+            v = RUNS[r][k]
+            assert v is None or v in RUNS, (r, k, v)
+    assert RUNS["q1p5b_bf16_mean"]["ref"] == "base_A_mean"
+    assert RUNS["q1p5b_4bit_mean"]["ref"] == "base_A_mean"
+    assert RUNS["q3b_4bit_mean"]["ref"] == "q3b_bf16_mean"
+    assert RUNS["base_A_mean"]["ref"] is None and RUNS["base_A_mean"]["rand"] == "rand_A_mean"
+    assert RUNS["rand_A_mean"]["init"] == "random" and RUNS["rand_A_mean"]["rand"] is None
+    assert RUNS["q0p5b_mean"]["rand"] == "q0p5b_rand_mean"
+    assert RUNS["q3b_bf16_mean"]["rand"] == "q3b_rand_bf16_mean"
+    assert sum(1 for r in RUNS.values() if r["ref"]) == 3
+    assert all(r["backend"] in ("hf", "mlx") and r["dtype"] in ("fp32", "bf16", "4bit") for r in RUNS.values())
+    assert all(r["init"] in ("pretrained", "random") for r in RUNS.values())
+    assert all(r["size"] in ("0.5B", "1.5B", "3B", "7B", "14B") for r in RUNS.values())
+
+
+def test_fp16_checked():
+    a = np.full((2, 3, 4), 1.5, np.float32)
+    h, mx = to_fp16_checked(a)
+    assert h.dtype == np.float16 and h.shape == a.shape and list(mx) == [1.5, 1.5, 1.5], mx
+    b = a.copy(); b[1, 2, 3] = 7e4
+    assert raises(OverflowError, to_fp16_checked, b)
+    c = a.copy(); c[0, 0, 0] = np.nan
+    assert raises(OverflowError, to_fp16_checked, c)
+
+
+def _tok():
+    from transformers import AutoTokenizer
+    return AutoTokenizer.from_pretrained(snap_path(*REVS["base_A_mean"]), trust_remote_code=False)
+
+
+def test_name_span():
+    tok = _tok()
+    P, S = "The smell of ", " is"
+    for name in ("vanillin", "ethyl butanoate", "(e)-2-hexenal"):
+        text = P + name + S
+        a, b = len(P), len(P) + len(name)
+        offs = tok(text, return_offsets_mapping=True)["offset_mapping"]
+        offs = [tuple(o) for o in offs]
+        ref = [i for i, (s, e) in enumerate(offs) if e > s and s < b and e > a]  # rule of s1b_extract_mean.embed_mean
+        got = name_span(offs, a, b)
+        assert got == ref and len(got) >= 1, (name, got, ref)
+    assert name_span([(0, 3), (3, 3), (3, 6), (6, 9)], 3, 6) == [2]
+
+
+def test_extract_reproduces_base_A_mean():
+    import s2_extract
+    old = np.load(f"{FEAT}/base_A_mean.npy", mmap_mode="r")
+    ids = np.load(f"{FEAT}/base_A_mean_mol_ids.npy")
+    m = load_mols().set_index("mol_id")
+    names = [m.loc[i, "prompt_name"] for i in ids[:20]]
+    model, tok = s2_extract.load_model("base_A_mean", "mps")
+    exp_shape = (20, model.config.num_hidden_layers + 1, model.config.hidden_size)
+    arr, nsel = s2_extract.extract_names(model, tok, names, "mps")
+    assert arr.shape == exp_shape == old[:20].shape, (arr.shape, exp_shape, old[:20].shape)
+    new16, _ = to_fp16_checked(arr)
+    assert np.allclose(new16.astype(np.float32), np.asarray(old[:20], np.float32), rtol=2e-3, atol=2e-3), \
+        float(np.abs(new16.astype(np.float32) - np.asarray(old[:20], np.float32)).max())
+
+
+def test_refuses_existing():
+    import s2_extract
+    assert raises(SystemExit, s2_extract.main, ["base_A_mean"])
+    assert raises(SystemExit, s2_extract.main, ["rand_A_mean"])
+    assert raises(SystemExit, s2_extract.main, ["q7b_4bit_mean"])  # mlx backend is not handled here
+
+
+if __name__ == "__main__":
+    for k, f in list(globals().items()):
+        if k.startswith("test_"):
+            f(); print("ok", k)
+    print("ALL STAGE 2 TESTS PASSED")
