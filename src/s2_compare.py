@@ -110,7 +110,7 @@ def main():
         md += ["### Information only: ridge letters_name+candidate vs letters_name+reference (not part of the verdict)", "", _tbl(ridge_info(cand, ref, fc, fr))]
     md[4:4] = ["## Summary", ""] + summary + [""]
     text = "\n".join(md) + "\n"
-    assert "—" not in text
+    assert chr(0x2014) not in text
     os.makedirs(os.path.dirname(OUT_MD), exist_ok=True)
     open(guard_write(OUT_MD), "w").write(text)
     print(text)
