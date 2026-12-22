@@ -131,13 +131,34 @@ def test_eval_any_shape():
     assert 0 <= s2_eval.best_layer(sc["pom"]) <= 2
 
 
+def test_restrict_keeps_layer_axis():
+    """File ids differ from NAMED (extra id), so _restrict takes the sub_fs path: layers must follow the array for 3, 25, 37 and 49 entries."""
+    import tempfile, s2_eval
+    extra = int(max(s2_eval.NAMED)) + 1
+    assert extra not in set(s2_eval.NAMED)
+    ids = np.array(list(s2_eval.NAMED[:300]) + [extra])
+    rng = np.random.default_rng(1)
+    for L in (3, 25, 37, 49):
+        with tempfile.TemporaryDirectory() as d:
+            np.save(f"{d}/fake.npy", rng.normal(size=(301, L, 4)).astype(np.float16))
+            np.save(f"{d}/fake_mol_ids.npy", ids)
+            old = s2_eval.feat_paths
+            s2_eval.feat_paths = lambda run: (f"{d}/{run}.npy", f"{d}/{run}_mol_ids.npy", f"{d}/{run}_meta.json")
+            try:
+                fs, n_layers = s2_eval.load_run_fs("fake")
+            finally:
+                s2_eval.feat_paths = old
+        assert n_layers == L - 1 and fs.layers == list(range(L)), (L, n_layers, len(fs.layers))
+        assert len(fs.ids) == 300 and extra not in set(fs.ids) and len(fs.pos) == 300
+
+
 def _srt(df):
     return df.sort_values(["split", "target", "mol_id"]).reset_index(drop=True)
 
 
 def test_reproduces_stage1():
     if os.environ.get("S2_SLOW") != "1":
-        print("skip test_reproduces_stage1 (set S2_SLOW=1)"); return
+        return "SKIP test_reproduces_stage1 (set S2_SLOW=1)"
     import tempfile, json, s2_eval
     import pandas as pd
     with tempfile.TemporaryDirectory() as d:
@@ -188,10 +209,13 @@ def test_equivalent():
 def test_bridge_layers():
     import json
     bl = json.load(open(f"{RES}/s2_best_layers.json"))
-    for cand, ref in (("q1p5b_bf16_mean", "base_A_mean"),):
+    import s2_compare
+    for cand, ref in s2_compare.bridges():
         df = pd.read_parquet(f"{RES}/s2/{cand}@bridge_perquery.parquet")
         w = df[df.method == "wproc"]
         assert len(w) > 0
+        rg = df[df.method == "ridge_concat"]
+        assert f"letters_name+{cand}" in set(rg.feature_set), (cand, set(rg.feature_set))
         for tgt, key in (("pom", "wproc_pom"), ("iso", "wproc_iso")):
             ls = set(w[w.target == tgt].layer)
             assert ls == {bl[ref][key]}, (cand, tgt, ls, bl[ref][key])
@@ -273,5 +297,6 @@ def test_report_robustness_drops_molecules():
 if __name__ == "__main__":
     for k, f in list(globals().items()):
         if k.startswith("test_"):
-            f(); print("ok", k)
+            r = f()
+            print(r if isinstance(r, str) and r.startswith("SKIP") else f"ok {k}")
     print("ALL STAGE 2 TESTS PASSED")

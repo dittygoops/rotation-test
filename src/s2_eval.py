@@ -41,9 +41,9 @@ def load_run_fs(run):
     arr = np.load(npy, mmap_mode="r")
     assert arr.ndim == 3, arr.shape
     n_layers = int(arr.shape[1]) - 1
-    fs = s1e.FS(run, run, "llm", np.load(ids_p), arr=arr)
-    fs.layers = list(range(n_layers + 1))
-    return _restrict(fs), n_layers
+    fs = _restrict(s1e.FS(run, run, "llm", np.load(ids_p), arr=arr))
+    fs.layers = list(range(n_layers + 1))          # after _restrict: sub_fs builds a new FS whose constructor resets layers to range(29)
+    return fs, n_layers
 
 
 def layer_sweep(fs, split=SWEEP_SPLIT):
@@ -115,7 +115,10 @@ def merge_json(path, key, val):
     d = json.load(open(path)) if os.path.exists(path) else {}
     d[key] = val
     os.makedirs(os.path.dirname(path), exist_ok=True)
-    json.dump(d, open(guard_write(path), "w"), indent=1)
+    tmp = guard_write(path + ".tmp")
+    with open(tmp, "w") as f:
+        json.dump(d, f, indent=1)
+    os.replace(tmp, path)                          # atomic replace; evals should still run sequentially (read-modify-write)
 
 
 def write_parquet(df, path):
