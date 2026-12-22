@@ -1,4 +1,5 @@
 """Stage 2 shared helpers: model registry and torch-free utilities. Imports only numpy/pandas (via common_s1), no torch or transformers."""
+import os
 import numpy as np
 from common_s1 import FEAT
 
@@ -29,14 +30,16 @@ PREFIX, SUFFIX = "The smell of ", " is"
 
 
 def to_fp16_checked(a):
-    """Cast to float16. Returns (fp16 array, max|value| per layer over axis 1). Raises OverflowError on inf/NaN after the cast."""
+    """Cast to float16. Returns (fp16 array, max|value| per layer over axis 1). Raises OverflowError on inf/NaN after the cast.
+    Peak extra memory is the fp16 copy plus one layer slice (no full float32 copies)."""
     a = np.asarray(a)
     with np.errstate(over="ignore", invalid="ignore"):
         h = a.astype(np.float16)
-    if not np.isfinite(h).all() or np.isnan(a).any():
+    if not np.isfinite(h).all():      # NaN survives the cast, so this also catches NaN in the input
         raise OverflowError("fp16 cast produced inf or NaN")
-    mx = np.abs(a.astype(np.float32)).max(axis=tuple(i for i in range(a.ndim) if i != 1))
-    return h, [float(x) for x in mx]
+    mx = [float(np.abs(a[:, l]).max()) for l in range(a.shape[1])] if a.ndim == 3 else \
+        [float(x) for x in np.abs(a.astype(np.float32)).max(axis=tuple(i for i in range(a.ndim) if i != 1))]
+    return h, mx
 
 
 def name_span(offsets, a, b):
@@ -45,5 +48,6 @@ def name_span(offsets, a, b):
 
 
 def feat_paths(run):
-    """(features npy, mol_ids npy, meta json) paths of a run."""
-    return f"{FEAT}/{run}.npy", f"{FEAT}/{run}_mol_ids.npy", f"{FEAT}/{run}_meta.json"
+    """(features npy, mol_ids npy, meta json) paths of a run. $S2_FEAT overrides the directory (scratch re-extraction checks); default data/features_v2."""
+    d = os.environ.get("S2_FEAT") or FEAT
+    return f"{d}/{run}.npy", f"{d}/{run}_mol_ids.npy", f"{d}/{run}_meta.json"

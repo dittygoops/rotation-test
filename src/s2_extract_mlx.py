@@ -5,7 +5,9 @@ Usage: .venv-mlx/bin/python -I s2_extract_mlx.py RUN [RUN ...]"""
 import os, sys, json, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from common_s1 import *
-from common_s2 import RUNS, PREFIX, SUFFIX, to_fp16_checked, name_span, feat_paths
+from common_s2 import RUNS, PREFIX, SUFFIX, name_span, feat_paths
+
+HF15 = ("Qwen/Qwen2.5-1.5B", "8faed761d45a263340a0528343f099c05c9a4323")      # reference tokenizer (local cache only)
 
 
 def load_mlx(path, fp32=False):
@@ -35,12 +37,18 @@ def hidden_states(model, ids):
     return hs
 
 
-def extract_names(model, tok, names, lg=None):
-    """Returns (float32 array (N, n_layers+1, hidden), list of span token counts). Upcast to float32 before the span mean."""
+def extract_names(model, tok, names, lg=None, out=None):
+    """Pooled name-span hidden states, upcast to float32 before the span mean. Returns (out, span token counts, per-layer max|value|).
+    `out` is a preallocated (N, n_layers+1, hidden) array (float16 or float32, e.g. an open_memmap); each molecule's row is written as it is
+    computed, so the full float32 array is never held. With out=None a float32 array is allocated (small runs and tests).
+    A float16 `out` raises OverflowError on the first row whose cast is not finite (nothing is silently clipped)."""
     import mlx.core as mx
     n_layers, H = model.args.num_hidden_layers, model.args.hidden_size
     L = n_layers + 1
-    arr = np.zeros((len(names), L, H), np.float32)
+    if out is None:
+        out = np.zeros((len(names), L, H), np.float32)
+    assert out.shape == (len(names), L, H), (out.shape, len(names), L, H)
+    mxabs = np.zeros(L, np.float32)
     nsel = []
     t0 = time.time()
     for j, name in enumerate(names):
@@ -55,11 +63,31 @@ def extract_names(model, tok, names, lg=None):
         sidx = mx.array(sel)
         pooled = mx.stack([h[0][sidx].astype(mx.float32).mean(0) for h in hs])
         mx.eval(pooled)
-        arr[j] = np.array(pooled)
+        row = np.array(pooled)
+        with np.errstate(over="ignore", invalid="ignore"):
+            cast = row.astype(out.dtype)
+        if not np.isfinite(cast).all():
+            raise OverflowError(f"{name!r} (row {j}): non-finite after cast to {out.dtype}")
+        out[j] = cast
+        mxabs = np.maximum(mxabs, np.abs(row).max(axis=1))
         nsel.append(len(sel))
         if lg and (j < 5 or j % 1000 == 0):
             lg.info(f"{j}/{len(names)} {time.time()-t0:.0f}s span={tok.decode([enc['input_ids'][i] for i in sel])!r}")
-    return arr, nsel
+    return out, nsel, [float(x) for x in mxabs]
+
+
+def tokenizer_mismatches(ref_tok, tok, names):
+    """Indices of prompts where input_ids or the name-span token indices (from offsets) differ between two tokenizers."""
+    bad = []
+    for i, n in enumerate(names):
+        text = PREFIX + n + SUFFIX
+        a, b = len(PREFIX), len(PREFIX) + len(n)
+        x, y = ref_tok(text, return_offsets_mapping=True), tok(text, return_offsets_mapping=True)
+        sx = name_span([tuple(o) for o in x["offset_mapping"]], a, b)
+        sy = name_span([tuple(o) for o in y["offset_mapping"]], a, b)
+        if x["input_ids"] != y["input_ids"] or sx != sy:
+            bad.append(i)
+    return bad
 
 
 def sanity_tokens(model, tok, k=5):
@@ -82,38 +110,60 @@ def main(argv):
     m = load_mols().set_index("mol_id")
     ids = variant_ids(load_mols(), "named")
     names = [m.loc[i, "prompt_name"] for i in ids]
+    todo = []
     for run in argv:
         npy, idp, metap = feat_paths(run)
         if all(os.path.exists(p) for p in (npy, idp, metap)):
             lg.info(f"{run}: exists, skipping"); continue
         if os.path.exists(npy):
             sys.exit(f"{run}: {npy} exists without mol_ids/meta (a pre-stage-2 file); refusing to overwrite")
+        todo.append(run)
+    # tokenizer gate: ids and name-span indices must equal the 1.5B HF tokenizer's for every prompt, before any model is loaded
+    toks = {}
+    if todo:
+        hf = AutoTokenizer.from_pretrained(snap_path(*HF15), trust_remote_code=False)
+        for run in todo:
+            r = RUNS[run]
+            toks[run] = AutoTokenizer.from_pretrained(snap_path(r["repo"], r["rev"]), trust_remote_code=False)
+            bad = tokenizer_mismatches(hf, toks[run], names)
+            if bad:
+                sys.exit(f"{run}: tokenizer differs from Qwen/Qwen2.5-1.5B (ids or name span) on {len(bad)} prompts, first {bad[:5]}; refusing to run")
+            lg.info(f"{run}: tokenizer gate passed ({len(names)} prompts)")
+    for run in todo:
+        npy, idp, metap = feat_paths(run)
         r = RUNS[run]
         path = snap_path(r["repo"], r["rev"])
         model = load_mlx(path)
-        tok = AutoTokenizer.from_pretrained(path, trust_remote_code=False)
+        tok = toks[run]
         act = str(model.model.embed_tokens.scales.dtype) if hasattr(model.model.embed_tokens, "scales") else str(model.model.embed_tokens.weight.dtype)
         lg.info(f"{run}: loaded {r['repo']}@{r['rev']} dtype {r['dtype']} init {r['init']} activation dtype {act}")
         t0 = time.time()
-        arr, nsel = extract_names(model, tok, names, lg)
+        nl, H = int(model.args.num_hidden_layers) + 1, int(model.args.hidden_size)
+        tmp = npy + ".tmp.npy"
+        # rows are written straight into an on-disk float16 array (peak RAM is the model plus a few MB). If any row overflows float16
+        # the whole extraction is repeated into a float32 array (second pass; same as the old all-or-nothing fp32 fallback).
+        stored = "float16"
+        try:
+            out = np.lib.format.open_memmap(guard_write(tmp), mode="w+", dtype=np.float16, shape=(len(names), nl, H))
+            out, nsel, mx_ = extract_names(model, tok, names, lg, out=out)
+        except OverflowError as e:
+            lg.info(f"{run}: fp16 overflow ({e}), repeating the extraction into float32")
+            del out
+            stored = "float32"
+            out = np.lib.format.open_memmap(guard_write(tmp), mode="w+", dtype=np.float32, shape=(len(names), nl, H))
+            out, nsel, mx_ = extract_names(model, tok, names, lg, out=out)
         wall = time.time() - t0
         sanity = sanity_tokens(model, tok)
-        try:
-            out, mx_ = to_fp16_checked(arr)
-            stored = "float16"
-        except OverflowError:
-            out, mx_ = arr, [float(x) for x in np.abs(arr).max(axis=(0, 2))]
-            stored = "float32"
-            lg.info(f"{run}: fp16 overflow, storing float32")
-        assert np.isfinite(out).all()
+        out.flush()
+        # finite check, one layer at a time (never a full-size temporary)
+        assert all(np.isfinite(out[:, l]).all() for l in range(nl))
         meta = dict(run=run, repo=r["repo"], rev=r["rev"], dtype=r["dtype"], init=r["init"],
                     n_layers=int(model.args.num_hidden_layers), hidden=int(model.args.hidden_size), stored_dtype=stored,
                     max_abs_per_layer=mx_, span_tokens_mean=float(np.mean(nsel)), span_tokens_max=int(max(nsel)),
                     wall_s=wall, sanity_next_tokens=sanity, mlx_version=mx.__version__ if hasattr(mx, "__version__") else None,
                     mlx_lm_version=mlx_lm.__version__, activation_dtype=act)
-        lg.info(f"RUNSTAT {run}: n={len(ids)} shape={out.shape} stored={stored} max={max(mx_):.2f} span mean={np.mean(nsel):.2f} wall={wall:.0f}s sanity={sanity}")
-        tmp = npy + ".tmp.npy"
-        np.save(guard_write(tmp), out)
+        lg.info(f"RUNSTAT {run}: n={len(ids)} shape={(len(names), nl, H)} stored={stored} max={max(mx_):.2f} span mean={np.mean(nsel):.2f} wall={wall:.0f}s sanity={sanity}")
+        del out
         np.save(guard_write(idp), ids)
         with open(guard_write(metap), "w") as f:
             json.dump(meta, f, indent=1)

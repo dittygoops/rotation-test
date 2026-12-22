@@ -31,7 +31,7 @@ def test_matches_hf():
     names30 = names[:N_MATCH]
     model = X.load_mlx(path, fp32=True)
     tok = AutoTokenizer.from_pretrained(path, trust_remote_code=False)
-    arr, nsel = X.extract_names(model, tok, names30)
+    arr, nsel, mx30 = X.extract_names(model, tok, names30)
     assert arr.shape == (N_MATCH, 29, 1536), arr.shape
     for name, n in zip(names30, nsel):
         enc = tok(PREFIX + name + SUFFIX, return_offsets_mapping=True)
@@ -42,13 +42,19 @@ def test_matches_hf():
     print("per-layer min cosine:", " ".join(f"{x:.8f}" for x in per_layer_min))
     print("overall min", per_layer_min.min(), "mean", c.mean())
     assert per_layer_min.min() >= 0.999, per_layer_min
+    # direct fp16 write path: rows equal the cast of the float32 rows, and the running max equals the max of the float32 array
+    out16 = np.zeros((5, 29, 1536), np.float16)
+    o, nsel5, mx5 = X.extract_names(model, tok, names30[:5], out=out16)
+    assert np.array_equal(o, arr[:5].astype(np.float16)) and nsel5 == nsel[:5]
+    assert np.allclose(mx5, np.abs(arr[:5]).max(axis=(0, 2)), rtol=0, atol=0)
 
 
 def test_tokenizer_identical():
+    """input_ids AND name-span token indices (from offsets) equal the 1.5B HF tokenizer's for every mlx run whose snapshot exists.
+    Returns a SKIP string (printed as SKIP, not ok) when a snapshot is missing."""
     from transformers import AutoTokenizer
     _, names = named_names()
     hf = AutoTokenizer.from_pretrained(snap_path(*HF15), trust_remote_code=False)
-    want = [hf(PREFIX + n + SUFFIX)["input_ids"] for n in names]
     skipped = []
     checked = 0
     for run, r in RUNS.items():
@@ -59,20 +65,20 @@ def test_tokenizer_identical():
         except AssertionError:
             skipped.append(run); continue
         tk = AutoTokenizer.from_pretrained(p, trust_remote_code=False)
-        got = [tk(PREFIX + n + SUFFIX)["input_ids"] for n in names]
-        bad = [i for i, (g, w) in enumerate(zip(got, want)) if g != w]
-        print(f"tokenizer {run}: {len(names)} prompts, {len(bad)} differ")
+        bad = X.tokenizer_mismatches(hf, tk, names)
+        print(f"tokenizer {run}: {len(names)} prompts, {len(bad)} differ (ids or name span)")
         assert not bad, (run, bad[:5])
         checked += 1
-    print("tokenizer test skipped (snapshot missing):", skipped)
     assert checked >= 1
+    if skipped:
+        return f"SKIP (snapshot missing, not checked): {skipped}"
 
 
 if __name__ == "__main__":
     fails = 0
     for t in [test_matches_hf, test_tokenizer_identical]:
         try:
-            t(); print("PASS", t.__name__)
+            r = t(); print(r if isinstance(r, str) else "PASS", t.__name__ if not isinstance(r, str) else "")
         except Exception as e:
             import traceback; traceback.print_exc(); print("FAIL", t.__name__); fails += 1
     sys.exit(1 if fails else 0)
