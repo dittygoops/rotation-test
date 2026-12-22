@@ -55,13 +55,23 @@ def cosine_for(cand, ref):
     return layer_cosine(a[pc], b[pr])
 
 
-def delta_rows(cand, ref, fc, fr):
+def _check_layers(df, name, tgt, layer):
+    """Every wproc row of this run and target must sit at `layer`, with k == 256 (guards a stale tag or a wrong rerun)."""
+    assert len(df) > 0, (name, tgt)
+    assert set(df.layer) == {layer}, (name, tgt, set(df.layer), layer)
+    assert set(df.k) == {256}, (name, tgt, set(df.k))
+
+
+def delta_rows(cand, ref, fc, fr, layers=None):
+    """Delta rows (candidate minus reference, wproc). layers = {"pom": L, "iso": L}: when given, both sides are asserted to sit at those layers."""
     pc, pr = pd.read_parquet(fc), pd.read_parquet(fr)
     rows = []
     for tgt, metric in ROWS:
         for tname, splits in TABLES.items():
             a = pc[(pc.method == "wproc") & (pc.feature_set == cand) & (pc.target == tgt)]
             b = pr[(pr.method == "wproc") & (pr.feature_set == ref) & (pr.target == tgt)]
+            if layers is not None:
+                _check_layers(a, cand, tgt, layers[tgt]); _check_layers(b, ref, tgt, layers[tgt])
             rows.append(dict(target=tgt, metric=metric, table=tname, **paired_delta(a, b, metric, splits)))
     return rows
 
@@ -75,6 +85,47 @@ def ridge_info(cand, ref, fc, fr):
             b = pr[(pr.method == "ridge_concat") & (pr.feature_set == f"letters_name+{ref}") & (pr.target == "pom")]
             rows.append(dict(target="pom", metric=metric, table=tname, **paired_delta(a, b, metric, splits)))
     return rows
+
+
+def ref_layers(bl, ref):
+    return {"pom": int(bl[ref]["wproc_pom"]), "iso": int(bl[ref]["wproc_iso"])}
+
+
+def own_files(cand, ref):
+    root = f"{RES}/s2"
+    return f"{root}/{cand}_perquery.parquet", f"{root}/{ref}_perquery.parquet"
+
+
+def own_layer_rows(cand, ref, bl):
+    """INFORMATION ONLY: candidate and reference each at their own struct_s0-chosen layers (the untagged per-query files). None when a file is missing."""
+    fc, fr = own_files(cand, ref)
+    if not (os.path.exists(fc) and os.path.exists(fr)):
+        return None
+    return _own_rows(cand, ref, fc, fr, bl)
+
+
+def _own_rows(cand, ref, fc, fr, bl):
+    pc, pr = pd.read_parquet(fc), pd.read_parquet(fr)
+    for df, name in ((pc, cand), (pr, ref)):
+        for tgt in ("pom", "iso"):
+            w = df[(df.method == "wproc") & (df.feature_set == name) & (df.target == tgt)]
+            _check_layers(w, name, tgt, int(bl[name][f"wproc_{tgt}"]))
+    return delta_rows(cand, ref, fc, fr)
+
+
+def disclosure(bl, act, pairs=None):
+    """One sentence stating that 4-bit can shift the chosen layer (actual shifts from the json), that the 7B/14B rows use 4-bit-chosen layers and the 4-bit activation dtype.
+    bl: s2_best_layers.json dict; act: {run: activation dtype string}."""
+    pairs = pairs or [(c, r) for c, r in bridges() if RUNS[c]["dtype"] == "4bit"]
+    sh = []
+    for cand, ref in pairs:
+        if cand in bl and ref in bl:
+            sh.append(f"{cand} chose pom {bl[cand]['wproc_pom']} and iso {bl[cand]['wproc_iso']} against {ref} pom {bl[ref]['wproc_pom']} and iso {bl[ref]['wproc_iso']}")
+    dt = sorted({v.split(".")[-1] for k, v in act.items() if k in dict(pairs) and v})
+    dts = " and ".join(dt) if dt else "unrecorded"
+    return ("Note on layer choice and precision: 4-bit quantization can shift the layer a model chooses on struct_s0 (" + "; ".join(sh) + "), "
+            "so the 7B and 14B ladder rows use layers chosen by the 4-bit model itself, which the fixed-layer bridges above do not test; "
+            f"the 4-bit MLX activations are {dts} (meta activation_dtype), not the float32 or bfloat16 of the HF runs.")
 
 
 def _tbl(rows):
@@ -94,7 +145,7 @@ def main():
         if not (os.path.exists(fc) and os.path.exists(fr)):
             summary.append(f"- `{cand}` vs `{ref}`: pending (missing per-query files)")
             continue
-        rows = delta_rows(cand, ref, fc, fr)
+        rows = delta_rows(cand, ref, fc, fr, layers=ref_layers(bl, ref))
         eq = equivalent(rows)
         verdict = "EQUIVALENT" if eq else "NOT EQUIVALENT"
         worst = max(max(abs(r[k]) for k in ("lo", "hi", "lo_clu", "hi_clu")) for r in rows)
@@ -108,6 +159,19 @@ def main():
         md += [f"| {l} | {c:.6f} | {best.get(l, '')} |" for l, c in enumerate(cos)]
         md += ["", f"min cosine {cos.min():.6f} at layer {int(cos.argmin())}.", "", "### Delta table (wproc, candidate minus reference)", "", _tbl(rows)]
         md += ["### Information only: ridge letters_name+candidate vs letters_name+reference (not part of the verdict)", "", _tbl(ridge_info(cand, ref, fc, fr))]
+        own = own_layer_rows(cand, ref, bl)
+        md += [f"### Information only: each side at its own chosen layers (not part of the pre-registered verdict)", "",
+               f"Candidate `{cand}` chose pom {bl[cand]['wproc_pom']}, iso {bl[cand]['wproc_iso']}; reference `{ref}` chose pom {bl[ref]['wproc_pom']}, iso {bl[ref]['wproc_iso']}. "
+               "Same delta rows (wproc k=256, candidate minus reference) but each side at the layers it selects for itself on struct_s0, as the ladder rows are evaluated. "
+               "The EQUIVALENT / NOT EQUIVALENT verdict above is unchanged by this table.", "",
+               "pending (missing per-query files)\n" if own is None else _tbl(own)]
+    act = {}
+    for cand, _ in bridges():
+        try:
+            act[cand] = json.load(open(feat_paths(cand)[2]))["activation_dtype"]
+        except (OSError, KeyError):
+            pass
+    md += ["## Layer choice and activation dtype", "", disclosure(bl, act), ""]
     md[4:4] = ["## Summary", ""] + summary + [""]
     text = "\n".join(md) + "\n"
     assert chr(0x2014) not in text

@@ -68,6 +68,19 @@ min cosine 0.999832 at layer 1.
 | pom | top5 | struct | +0.0008 | [-0.0025, +0.0038] | [-0.0020, +0.0035] | 2/4 |
 | pom | top5 | namefam20 | +0.0001 | [-0.0012, +0.0014] | [-0.0008, +0.0012] | 10/20 |
 
+### Information only: each side at its own chosen layers (not part of the pre-registered verdict)
+
+Candidate `q1p5b_bf16_mean` chose pom 5, iso 8; reference `base_A_mean` chose pom 5, iso 8. Same delta rows (wproc k=256, candidate minus reference) but each side at the layers it selects for itself on struct_s0, as the ladder rows are evaluated. The EQUIVALENT / NOT EQUIVALENT verdict above is unchanged by this table.
+
+| target | metric | table | mean | hier CI | cluster CI | n_better/n_splits |
+|---|---|---|---|---|---|---|
+| pom | top1 | struct | -0.0020 | [-0.0075, +0.0033] | [-0.0054, +0.0013] | 1/4 |
+| pom | top1 | namefam20 | -0.0015 | [-0.0030, -0.0000] | [-0.0026, -0.0002] | 3/20 |
+| pom | top5 | struct | +0.0013 | [-0.0035, +0.0063] | [-0.0027, +0.0051] | 2/4 |
+| pom | top5 | namefam20 | -0.0016 | [-0.0034, +0.0004] | [-0.0030, -0.0000] | 4/20 |
+| iso | nn_jaccard | struct | -0.0004 | [-0.0030, +0.0023] | [-0.0024, +0.0014] | 1/4 |
+| iso | nn_jaccard | namefam20 | +0.0006 | [-0.0003, +0.0015] | [-0.0002, +0.0014] | 12/20 |
+
 ## q1p5b_4bit_mean vs base_A_mean: EQUIVALENT
 
 Reference best layers: pom 5, iso 8. Worst absolute CI bound 0.0174.
@@ -127,6 +140,19 @@ min cosine 0.984172 at layer 6.
 | pom | top1 | namefam20 | -0.0010 | [-0.0046, +0.0030] | [-0.0040, +0.0021] | 8/20 |
 | pom | top5 | struct | -0.0081 | [-0.0190, +0.0020] | [-0.0143, -0.0022] | 1/4 |
 | pom | top5 | namefam20 | -0.0008 | [-0.0042, +0.0029] | [-0.0044, +0.0032] | 8/20 |
+
+### Information only: each side at its own chosen layers (not part of the pre-registered verdict)
+
+Candidate `q1p5b_4bit_mean` chose pom 5, iso 5; reference `base_A_mean` chose pom 5, iso 8. Same delta rows (wproc k=256, candidate minus reference) but each side at the layers it selects for itself on struct_s0, as the ladder rows are evaluated. The EQUIVALENT / NOT EQUIVALENT verdict above is unchanged by this table.
+
+| target | metric | table | mean | hier CI | cluster CI | n_better/n_splits |
+|---|---|---|---|---|---|---|
+| pom | top1 | struct | -0.0033 | [-0.0174, +0.0131] | [-0.0112, +0.0047] | 1/4 |
+| pom | top1 | namefam20 | +0.0019 | [-0.0022, +0.0060] | [-0.0033, +0.0070] | 13/20 |
+| pom | top5 | struct | +0.0005 | [-0.0078, +0.0091] | [-0.0078, +0.0090] | 2/4 |
+| pom | top5 | namefam20 | +0.0024 | [-0.0029, +0.0080] | [-0.0040, +0.0089] | 8/20 |
+| iso | nn_jaccard | struct | -0.0011 | [-0.0125, +0.0105] | [-0.0081, +0.0063] | 2/4 |
+| iso | nn_jaccard | namefam20 | +0.0038 | [-0.0000, +0.0080] | [-0.0022, +0.0101] | 16/20 |
 
 ## q3b_4bit_mean vs q3b_bf16_mean: EQUIVALENT
 
@@ -195,4 +221,21 @@ min cosine 0.980967 at layer 36.
 | pom | top1 | namefam20 | -0.0005 | [-0.0040, +0.0030] | [-0.0042, +0.0033] | 9/20 |
 | pom | top5 | struct | +0.0008 | [-0.0058, +0.0071] | [-0.0057, +0.0070] | 2/4 |
 | pom | top5 | namefam20 | -0.0031 | [-0.0071, +0.0009] | [-0.0076, +0.0014] | 7/20 |
+
+### Information only: each side at its own chosen layers (not part of the pre-registered verdict)
+
+Candidate `q3b_4bit_mean` chose pom 16, iso 10; reference `q3b_bf16_mean` chose pom 10, iso 14. Same delta rows (wproc k=256, candidate minus reference) but each side at the layers it selects for itself on struct_s0, as the ladder rows are evaluated. The EQUIVALENT / NOT EQUIVALENT verdict above is unchanged by this table.
+
+| target | metric | table | mean | hier CI | cluster CI | n_better/n_splits |
+|---|---|---|---|---|---|---|
+| pom | top1 | struct | -0.0113 | [-0.0288, +0.0065] | [-0.0251, +0.0026] | 1/4 |
+| pom | top1 | namefam20 | -0.0030 | [-0.0105, +0.0040] | [-0.0135, +0.0076] | 8/20 |
+| pom | top5 | struct | +0.0008 | [-0.0126, +0.0146] | [-0.0128, +0.0138] | 2/4 |
+| pom | top5 | namefam20 | -0.0066 | [-0.0157, +0.0022] | [-0.0198, +0.0078] | 7/20 |
+| iso | nn_jaccard | struct | +0.0059 | [-0.0047, +0.0165] | [-0.0004, +0.0125] | 2/4 |
+| iso | nn_jaccard | namefam20 | -0.0065 | [-0.0105, -0.0022] | [-0.0123, -0.0010] | 2/20 |
+
+## Layer choice and activation dtype
+
+Note on layer choice and precision: 4-bit quantization can shift the layer a model chooses on struct_s0 (q1p5b_4bit_mean chose pom 5 and iso 5 against base_A_mean pom 5 and iso 8; q3b_4bit_mean chose pom 16 and iso 10 against q3b_bf16_mean pom 10 and iso 14), so the 7B and 14B ladder rows use layers chosen by the 4-bit model itself, which the fixed-layer bridges above do not test; the 4-bit MLX activations are float16 (meta activation_dtype), not the float32 or bfloat16 of the HF runs.
 

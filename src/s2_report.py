@@ -34,7 +34,7 @@ def exploratory(run, bridges, runs):
     return runs[run]["dtype"] == "4bit" and not (ok("q1p5b_4bit_mean") and ok("q3b_4bit_mean"))
 
 
-def bridge_status(root=None):
+def bridge_status(root=None, best=None):
     """{candidate: (verdict, rows)} for every bridge, recomputed through s2_compare. verdict: EQUIVALENT, NOT EQUIVALENT or pending."""
     import s2_compare
     out = {}
@@ -45,7 +45,7 @@ def bridge_status(root=None):
         if not (os.path.exists(fc) and os.path.exists(fr)):
             out[cand] = ("pending", None)
             continue
-        rows = s2_compare.delta_rows(cand, ref, fc, fr)
+        rows = s2_compare.delta_rows(cand, ref, fc, fr, layers=s2_compare.ref_layers(best, ref) if best else None)
         out[cand] = ("EQUIVALENT" if s2_compare.equivalent(rows) else "NOT EQUIVALENT", rows)
     return out
 
@@ -132,7 +132,8 @@ def _contrast_lines(models, frames, runs, bridges, tables, specs, excl, robust):
                         r = _delta(pa, pb, m, splits, SUB[sn])
                         rb = _delta(pa, pb, m, splits, SUB[sn], excl=excl) if (robust and excl) else None
                         if r is None:
-                            L.append(f"| {lab} | {TABLE_LABEL[tname]} | {name} | {sn} | {m} | n/a | n/a | n/a | n/a |" + (" n/a |" if robust else ""))
+                            cell = "pending" if (pa is None or pb is None) else "n/a"    # a missing partner frame is pending, no queries is n/a
+                            L.append(f"| {lab} | {TABLE_LABEL[tname]} | {name} | {sn} | {m} | " + " | ".join([cell] * 4) + " |" + (f" {cell} |" if robust else ""))
                         else:
                             rob = "" if not robust else (" n/a |" if rb is None else f" {rb['verdict']} |")
                             L.append(f"| {lab} | {TABLE_LABEL[tname]} | {name} | {sn} | {m} | {_fmt(r['mean'])} | {_ci(r['lo'], r['hi'])} | "
@@ -151,7 +152,7 @@ def _section0(models, frames, runs, bridges, tables, excl):
          "The robustness verdict applies the same rule with the struct_s0 test molecules removed from every split (both sides); it is n/a when "
          "no struct split file is supplied. Ranks are not recomputed after the removal.\n",
          "A model is marked exploratory when its precision bridge is NOT EQUIVALENT or pending: q3b_bf16_mean if bridge 1 fails, every 4-bit model "
-         "(7B, 14B) if bridge 2 or 3 fails (see section 3).\n", NOTE]
+         "(7B, 14B) if bridge 2 or 3 fails (see section 3).\n"]
     return L + _contrast_lines(models, frames, runs, bridges, tables, PRIMARY, excl, True) + [""]
 
 
@@ -204,7 +205,7 @@ def _section2(models, frames, runs, bridges, tables):
     return L + _contrast_lines(models, frames, runs, bridges, tables, EXPLORATORY, None, False) + [""]
 
 
-def _section3(bridges):
+def _section3(bridges, best=None, act=None):
     import s2_compare
     L = ["## 3. Precision bridges\n",
          "Recomputed from the per-query files through s2_compare (not parsed from s2_precision.md). A bridge is EQUIVALENT only if, for pom top1, "
@@ -219,22 +220,25 @@ def _section3(bridges):
         else:
             worst = max(max(abs(r[k]) for k in ("lo", "hi", "lo_clu", "hi_clu")) for r in rows)
             L += [f"Worst absolute CI bound {worst:.4f}.\n", s2_compare._tbl(rows)]
+    if best is not None:
+        L += [s2_compare.disclosure(best, act or {}) + " Each side at its own chosen layers is tabulated for information in s2_precision.md; it is not part of the verdict.\n"]
     return L
 
 
-def build(frames, best, bridges, ladder=None, runs=None, tables=None, exclude_ids=None):
+def build(frames, best, bridges, ladder=None, runs=None, tables=None, exclude_ids=None, act=None):
     from common_s2 import RUNS
     ladder, runs, tables = ladder or LADDER, runs or RUNS, tables or TABLES
     L = ["# Stage 2 conclusions\n", NOTE,
          "Stage 2 scaling ladder: Qwen2.5 base models, mean-pooled name-span hidden states, frozen stage 1 retrieval protocol. "
          "Models without a per-query file are listed as pending; re-run `src/s2_report.py` once their files exist.\n"]
     out = L + _section0(ladder, frames, runs, bridges, tables, exclude_ids) + _section1(ladder, frames, best, runs, bridges, tables) \
-        + _section2(ladder, frames, runs, bridges, tables) + _section3(bridges)
+        + _section2(ladder, frames, runs, bridges, tables) + _section3(bridges, best, act)
     return "\n".join(out)
 
 
 def main():
-    from common_s1 import ROOT, RES, guard_write
+    from common_s1 import ROOT, RES, guard_write, pread
+    from common_s2 import feat_paths
     from common_s2 import RUNS
     root = f"{RES}/s2"
     frames = {}
@@ -243,9 +247,15 @@ def main():
         if os.path.exists(p):
             frames[run] = pd.read_parquet(p)
     best = json.load(open(f"{RES}/s2_best_layers.json"))
-    sp = pd.read_parquet(f"{ROOT}/data/processed/splits.parquet")
+    sp = pd.read_parquet(pread("splits.parquet"))
     excl = struct_s0_test({"struct": sp})
-    text = build(frames, best, bridge_status(), exclude_ids=excl)
+    act = {}
+    for run in RUNS:
+        try:
+            act[run] = json.load(open(feat_paths(run)[2]))["activation_dtype"]
+        except (OSError, KeyError):
+            pass
+    text = build(frames, best, bridge_status(best=best), exclude_ids=excl, act=act)
     assert chr(0x2014) not in text
     out = guard_write(f"{RES}/s2_conclusions.md")
     open(out, "w").write(text)

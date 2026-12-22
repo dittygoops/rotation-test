@@ -12,8 +12,6 @@ The robustness verdict applies the same rule with the struct_s0 test molecules r
 
 A model is marked exploratory when its precision bridge is NOT EQUIVALENT or pending: q3b_bf16_mean if bridge 1 fails, every 4-bit model (7B, 14B) if bridge 2 or 3 fails (see section 3).
 
-Verdicts require two 95% percentile bootstrap intervals to exclude zero: a split-then-query bootstrap and a molecule-cluster bootstrap that resamples molecules shared across overlapping splits with fitted models held fixed. Intervals are per contrast, not adjusted for the number of contrasts, and conditional on this molecule set. On overlapping split sets (namefam20) cite only the verdict column. Ranks are conditional on each split's candidate set of test molecules.
-
 | model | table | contrast | subset | metric | mean | hier CI | cluster CI | verdict | robustness verdict |
 |---|---|---|---|---|---|---|---|---|---|
 | q0p5b_mean | struct v2 (s1..s4) | a. q0p5b_mean vs letters_name | common | top1 | +0.0369 | [+0.0093, +0.0646] | [+0.0121, +0.0623] | A better | no reliable difference |
@@ -238,3 +236,5 @@ Worst absolute CI bound 0.0189.
 | pom | top5 | namefam20 | -0.0036 | [-0.0092, +0.0021] | [-0.0096, +0.0029] | 7/20 |
 | iso | nn_jaccard | struct | +0.0030 | [-0.0041, +0.0094] | [-0.0018, +0.0080] | 3/4 |
 | iso | nn_jaccard | namefam20 | -0.0021 | [-0.0050, +0.0011] | [-0.0059, +0.0015] | 6/20 |
+
+Note on layer choice and precision: 4-bit quantization can shift the layer a model chooses on struct_s0 (q1p5b_4bit_mean chose pom 5 and iso 5 against base_A_mean pom 5 and iso 8; q3b_4bit_mean chose pom 16 and iso 10 against q3b_bf16_mean pom 10 and iso 14), so the 7B and 14B ladder rows use layers chosen by the 4-bit model itself, which the fixed-layer bridges above do not test; the 4-bit MLX activations are float16 (meta activation_dtype), not the float32 or bfloat16 of the HF runs. Each side at its own chosen layers is tabulated for information in s2_precision.md; it is not part of the verdict.
