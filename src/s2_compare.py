@@ -12,6 +12,7 @@ from s1f_stats import paired_delta
 MARGIN = 0.02
 TABLES = {"struct": [f"struct_s{i}" for i in range(1, 5)], "namefam20": [f"namefam20_s{i}" for i in range(20)]}
 ROWS = (("pom", "top1"), ("pom", "top5"), ("iso", "nn_jaccard"))   # (target, metric); wproc only
+DESC_ROWS = (("pom", "rank_pct"), ("pom", "nn_jaccard"), ("iso", "top1"), ("iso", "top5"), ("iso", "rank_pct"))   # information only, never in the verdict
 OUT_MD = f"{RES}/s2_precision.md"
 
 
@@ -62,11 +63,11 @@ def _check_layers(df, name, tgt, layer):
     assert set(df.k) == {256}, (name, tgt, set(df.k))
 
 
-def delta_rows(cand, ref, fc, fr, layers=None):
+def delta_rows(cand, ref, fc, fr, layers=None, rows_spec=ROWS):
     """Delta rows (candidate minus reference, wproc). layers = {"pom": L, "iso": L}: when given, both sides are asserted to sit at those layers."""
     pc, pr = pd.read_parquet(fc), pd.read_parquet(fr)
     rows = []
-    for tgt, metric in ROWS:
+    for tgt, metric in rows_spec:
         for tname, splits in TABLES.items():
             a = pc[(pc.method == "wproc") & (pc.feature_set == cand) & (pc.target == tgt)]
             b = pr[(pr.method == "wproc") & (pr.feature_set == ref) & (pr.target == tgt)]
@@ -99,7 +100,7 @@ def own_files(cand, ref):
 def own_layer_rows(cand, ref, bl):
     """INFORMATION ONLY: candidate and reference each at their own struct_s0-chosen layers (the untagged per-query files). None when a file is missing."""
     fc, fr = own_files(cand, ref)
-    if not (os.path.exists(fc) and os.path.exists(fr)):
+    if not (os.path.exists(fc) and os.path.exists(fr)) or cand not in bl or ref not in bl:
         return None
     return _own_rows(cand, ref, fc, fr, bl)
 
@@ -134,6 +135,41 @@ def _tbl(rows):
                        f"[{r['lo_clu']:+.4f}, {r['hi_clu']:+.4f}] | {r['n_better']}/{r['n_splits']} |\n" for r in rows)
 
 
+def bridge_section(cand, ref, bl, fc, fr, own, cos):
+    """(verdict, worst CI bound, markdown lines) of one bridge. fc, fr: bridge per-query files; own: (candidate, reference) untagged files or None;
+    cos: per-layer cosines or None (skipped). The verdict uses only the 6 ROWS; the DESC_ROWS table and the own-layer table are information only."""
+    layers = ref_layers(bl, ref)
+    rows = delta_rows(cand, ref, fc, fr, layers=layers)
+    eq = equivalent(rows)
+    verdict = "EQUIVALENT" if eq else "NOT EQUIVALENT"
+    worst = max(max(abs(r[k]) for k in ("lo", "hi", "lo_clu", "hi_clu")) for r in rows)
+    md = [f"## {cand} vs {ref}: {verdict}", "", f"Reference best layers: pom {bl[ref]['wproc_pom']}, iso {bl[ref]['wproc_iso']}. Worst absolute CI bound {worst:.4f}.", ""]
+    if cos is not None:
+        best = {bl[ref]["wproc_pom"]: "pom best", bl[ref]["wproc_iso"]: "iso best"}
+        if bl[ref]["wproc_pom"] == bl[ref]["wproc_iso"]:
+            best = {bl[ref]["wproc_pom"]: "pom and iso best"}
+        md += ["### Per-layer cosine (mean over molecules)", "", "| layer | cosine | note |\n|---|---|---|"]
+        md += [f"| {l} | {c:.6f} | {best.get(l, '')} |" for l, c in enumerate(cos)]
+        md += ["", f"min cosine {cos.min():.6f} at layer {int(cos.argmin())}.", ""]
+    md += ["### Delta table (wproc, candidate minus reference)", "", _tbl(rows)]
+    md += ["### Information only: remaining metrics at the reference's layers (not part of the verdict)", "",
+           "Same layers, columns and rule as the delta table above, for the metrics the verdict does not use. Mean is raw candidate minus reference; "
+           "rank_pct: lower is better, so a negative mean favours the candidate.", "",
+           _tbl(delta_rows(cand, ref, fc, fr, layers=layers, rows_spec=DESC_ROWS))]
+    md += ["### Information only: ridge letters_name+candidate vs letters_name+reference (not part of the verdict)", "", _tbl(ridge_info(cand, ref, fc, fr))]
+    own_rows = None
+    if own is not None and os.path.exists(own[0]) and os.path.exists(own[1]) and cand in bl and ref in bl:
+        own_rows = _own_rows(cand, ref, own[0], own[1], bl)
+    pend = "pending (missing per-query files)\n"
+    md += ["### Information only: each side at its own chosen layers (not part of the pre-registered verdict)", "",
+           (f"Candidate `{cand}` chose pom {bl[cand]['wproc_pom']}, iso {bl[cand]['wproc_iso']}; reference `{ref}` chose pom {bl[ref]['wproc_pom']}, iso {bl[ref]['wproc_iso']}. "
+            if own_rows is not None else "")
+           + "Same delta rows (wproc k=256, candidate minus reference) but each side at the layers it selects for itself on struct_s0, as the ladder rows are evaluated. "
+           "The EQUIVALENT / NOT EQUIVALENT verdict above is unchanged by this table.", "",
+           pend if own_rows is None else _tbl(own_rows)]
+    return verdict, worst, md
+
+
 def main():
     bl = json.load(open(f"{RES}/s2_best_layers.json"))
     md = ["# Stage 2 precision equivalence", "",
@@ -145,26 +181,9 @@ def main():
         if not (os.path.exists(fc) and os.path.exists(fr)):
             summary.append(f"- `{cand}` vs `{ref}`: pending (missing per-query files)")
             continue
-        rows = delta_rows(cand, ref, fc, fr, layers=ref_layers(bl, ref))
-        eq = equivalent(rows)
-        verdict = "EQUIVALENT" if eq else "NOT EQUIVALENT"
-        worst = max(max(abs(r[k]) for k in ("lo", "hi", "lo_clu", "hi_clu")) for r in rows)
+        verdict, worst, sec = bridge_section(cand, ref, bl, fc, fr, own_files(cand, ref), cosine_for(cand, ref))
         summary.append(f"- `{cand}` vs `{ref}`: {verdict} (worst CI bound {worst:.4f})")
-        cos = cosine_for(cand, ref)
-        best = {bl[ref]["wproc_pom"]: "pom best", bl[ref]["wproc_iso"]: "iso best"}
-        if bl[ref]["wproc_pom"] == bl[ref]["wproc_iso"]:
-            best = {bl[ref]["wproc_pom"]: "pom and iso best"}
-        md += [f"## {cand} vs {ref}: {verdict}", "", f"Reference best layers: pom {bl[ref]['wproc_pom']}, iso {bl[ref]['wproc_iso']}. "
-               f"Worst absolute CI bound {worst:.4f}.", "", "### Per-layer cosine (mean over molecules)", "", "| layer | cosine | note |\n|---|---|---|"]
-        md += [f"| {l} | {c:.6f} | {best.get(l, '')} |" for l, c in enumerate(cos)]
-        md += ["", f"min cosine {cos.min():.6f} at layer {int(cos.argmin())}.", "", "### Delta table (wproc, candidate minus reference)", "", _tbl(rows)]
-        md += ["### Information only: ridge letters_name+candidate vs letters_name+reference (not part of the verdict)", "", _tbl(ridge_info(cand, ref, fc, fr))]
-        own = own_layer_rows(cand, ref, bl)
-        md += [f"### Information only: each side at its own chosen layers (not part of the pre-registered verdict)", "",
-               f"Candidate `{cand}` chose pom {bl[cand]['wproc_pom']}, iso {bl[cand]['wproc_iso']}; reference `{ref}` chose pom {bl[ref]['wproc_pom']}, iso {bl[ref]['wproc_iso']}. "
-               "Same delta rows (wproc k=256, candidate minus reference) but each side at the layers it selects for itself on struct_s0, as the ladder rows are evaluated. "
-               "The EQUIVALENT / NOT EQUIVALENT verdict above is unchanged by this table.", "",
-               "pending (missing per-query files)\n" if own is None else _tbl(own)]
+        md += sec
     act = {}
     for cand, _ in bridges():
         try:

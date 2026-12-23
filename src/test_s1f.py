@@ -494,6 +494,13 @@ def test_section5_in_build():
     assert "\u2014" not in md
 
 
+def test_section5_missing_res_is_pending():
+    import s1f_report
+    L = s1f_report._section5({"struct_v2": None}, {})
+    grid = [l for l in L if l.startswith("| ") and "pom top1" not in l and "---" not in l]
+    assert grid and all("pending" in l for l in grid)
+
+
 if __name__ == "__main__":
     for k, f in list(globals().items()):
         if k.startswith("test_"):

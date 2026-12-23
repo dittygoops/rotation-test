@@ -340,6 +340,118 @@ def test_pair_target():
     assert set(a["target"]) == {"pom"} and set(b["target"]) == {"pom"}
     a, b, _ = s2_report._pair(frames, "a", "base_A_mean", runs, tg="iso")
     assert set(a["target"]) == {"iso"} and set(b["target"]) == {"iso"}
+    frames["rand_A_mean"] = pd.concat([frames["rand_A_mean"], _synth("rand_A_mean", [("letters_name+rand_A_mean", "ridge_concat", 512, "iso")], {}, 7,
+                                                                    ["struct_s1", "struct_s2", "namefam20_s0", "namefam20_s1"])])
+    frames["base_A_mean"] = pd.concat([frames["base_A_mean"], _synth("base_A_mean", [("chem_fp+base_A_mean", "ridge_concat", 512, "iso")], {}, 6,
+                                                                    ["struct_s1", "struct_s2", "namefam20_s0", "namefam20_s1"])])
+    frames["_bases"] = pd.concat([frames["_bases"], _synth("_bases", [("chem_fp@named", "ridge_concat", 256, "iso")], {}, 5,
+                                                          ["struct_s1", "struct_s2", "namefam20_s0", "namefam20_s1"])])
+    for cid in ("f", "g"):
+        a, b, _ = s2_report._pair(frames, cid, "base_A_mean", runs, tg="iso")
+        assert a is not None and b is not None and set(a["target"]) == {"iso"} and set(b["target"]) == {"iso"}, cid
+
+
+def test_rand_controls_need_frames():
+    import s2_report
+    frames, best, runs, bridges, tables = _report_inputs()
+    assert s2_report._rand_controls(["base_A_mean", "mB"], runs, frames) == ["rand_A_mean"]
+    assert s2_report._rand_controls(["base_A_mean"], runs, {k: v for k, v in frames.items() if k != "rand_A_mean"}) == []
+
+
+def test_2b_missing_partner_is_pending():
+    """A model whose own-frame is present but whose partner frame is absent shows pending (section 0 rule), never n/a."""
+    import s2_report
+    frames, best, runs, bridges, tables = _report_inputs()
+    del frames["_bases"]
+    txt = s2_report.build(frames, best, bridges, ladder=["base_A_mean"], runs=runs, tables=tables, exclude_ids={0})
+    b2 = _sect(txt, "## 2b.", "## 2c.")
+    lines = [l for l in b2.split("\n") if "a. base_A_mean vs letters_name" in l]
+    assert lines and all("pending" in l and "n/a" not in l for l in lines)
+
+
+def _bridge_fixture():
+    """Synthetic bridge cand 'cA' vs ref 'rA': bridge files at the reference's layers (pom 3, iso 4); untagged files at each side's own layers."""
+    import json, s2_compare
+    sp = [f"struct_s{i}" for i in range(1, 5)] + [f"namefam20_s{i}" for i in range(20)]
+    def fr(run, lay, seed):
+        return _synth(run, [(run, "wproc", 256, "pom"), (run, "wproc", 256, "iso"), (f"letters_name+{run}", "ridge_concat", 512, "pom")], lay, seed, sp, n=12)
+    bl = {"rA": {"wproc_pom": 3, "wproc_iso": 4}, "cA": {"wproc_pom": 5, "wproc_iso": 6}}
+    files = dict(bridge_c=fr("cA", {"pom": 3, "iso": 4}, 1), bridge_r=fr("rA", {"pom": 3, "iso": 4}, 2),
+                 own_c=fr("cA", {"pom": 5, "iso": 6}, 3), own_r=fr("rA", {"pom": 3, "iso": 4}, 2))
+    return bl, files
+
+
+def _write(d, files):
+    paths = {}
+    for k, df in files.items():
+        paths[k] = f"{d}/{k}.parquet"
+        df.to_parquet(paths[k])
+    return paths
+
+
+def test_own_layer_rows_and_disclosure():
+    import tempfile, s2_compare
+    bl, files = _bridge_fixture()
+    with tempfile.TemporaryDirectory() as d:
+        p = _write(d, files)
+        rows = s2_compare._own_rows("cA", "rA", p["own_c"], p["own_r"], bl)
+        assert len(rows) == 6 and {(r["target"], r["metric"]) for r in rows} == set(s2_compare.ROWS)
+        wrong = {"rA": bl["rA"], "cA": {"wproc_pom": 3, "wproc_iso": 4}}      # cA's own frame sits at 5 and 6
+        assert raises(AssertionError, s2_compare._own_rows, "cA", "rA", p["own_c"], p["own_r"], wrong)
+    txt = s2_compare.disclosure(bl, {"cA": "mlx.core.float16"}, pairs=[("cA", "rA")])
+    assert "cA chose pom 5 and iso 6 against rA pom 3 and iso 4" in txt and "float16" in txt
+
+
+def test_compare_pending_without_untagged():
+    import tempfile, s2_compare
+    bl, files = _bridge_fixture()
+    with tempfile.TemporaryDirectory() as d:
+        p = _write(d, files)
+        for own in (None, (f"{d}/missing.parquet", p["own_r"])):
+            v, worst, md = s2_compare.bridge_section("cA", "rA", bl, p["bridge_c"], p["bridge_r"], own, None)
+            txt = "\n".join(md)
+            assert "Information only: each side at its own chosen layers" in txt and "pending (missing per-query files)" in txt
+        assert s2_compare.own_layer_rows("cA", "rA", {"rA": bl["rA"]}) is None       # best-layer entry missing for the candidate
+
+
+def test_bridge_all_metrics_descriptive():
+    import tempfile, s2_compare
+    bl, files = _bridge_fixture()
+    seen = []
+    orig = s2_compare.equivalent
+    def spy(rows, *a, **k):
+        seen.append([(r["target"], r["metric"]) for r in rows])
+        return orig(rows, *a, **k)
+    s2_compare.equivalent = spy
+    try:
+        with tempfile.TemporaryDirectory() as d:
+            p = _write(d, files)
+            v, worst, md = s2_compare.bridge_section("cA", "rA", bl, p["bridge_c"], p["bridge_r"], (p["own_c"], p["own_r"]), None)
+    finally:
+        s2_compare.equivalent = orig
+    assert seen == [[(t, m) for t, m in s2_compare.ROWS for _ in s2_compare.TABLES]] and len(seen[0]) == 6, seen
+    txt = "\n".join(md)
+    head = "### Information only: remaining metrics at the reference's layers (not part of the verdict)"
+    assert head in txt
+    blk = txt[txt.index(head):]
+    blk = blk[:blk.index("### ", 5)] if "### " in blk[5:] else blk
+    assert "rank_pct: lower is better" in blk
+    for t, m in (("pom", "rank_pct"), ("pom", "nn_jaccard"), ("iso", "top1"), ("iso", "top5"), ("iso", "rank_pct")):
+        assert f"| {t} | {m} |" in blk, (t, m)
+    assert "| pom | top1 |" not in blk
+    assert chr(0x2014) not in txt
+
+
+def test_section3_descriptive_bridge_rows():
+    import s2_report, s2_compare
+    frames, best, runs, bridges, tables = _report_inputs()
+    rows = [dict(target=t, metric=m, table="struct", mean=0.0, lo=-0.01, hi=0.01, lo_clu=-0.01, hi_clu=0.01, n_better=1, n_splits=4) for t, m in s2_compare.DESC_ROWS]
+    txt = s2_report.build(frames, best, {**bridges, "q1p5b_bf16_mean": ("EQUIVALENT", rows[:3])}, ladder=["base_A_mean"], runs=runs, tables=tables,
+                          exclude_ids={0}, desc={"q1p5b_bf16_mean": rows})
+    s3 = _sect(txt, "## 3.")
+    assert "remaining metrics at the reference's layers (descriptive" in s3 and "rank_pct: lower is better" in s3
+    assert "| iso | rank_pct |" in s3 and "| pom | nn_jaccard |" in s3
+    assert _sect(txt, "## 3.").count("remaining metrics at the reference's layers") == 1
 
 
 def _build_all(ladder):
@@ -364,7 +476,8 @@ def test_report_all_metrics_sections():
     b2 = _sect(txt, "## 2b.", "## 2c.")
     assert any("| iso | rank_pct |" in l for l in b2.split("\n"))
     assert "Mean is raw A minus B; for rank_pct a negative mean favours A." in b2
-    assert "base_A_mean (random weights)" in _sect(txt, "## 1.", "### Combinations") or "rand_A_mean (random weights)" in _sect(txt, "## 1.", "### Combinations")
+    assert "rand_A_mean (random weights)" in _sect(txt, "## 1.", "### Combinations")
+    assert desc in _sect(txt, "### Combinations", "## 2.")
     assert chr(0x2014) not in txt
     # 2c: every grid row has 8 symbol cells
     grid = [l for l in _sect(txt, "## 2c.", "## 3.").split("\n") if l.startswith("| ") and "pom top1" not in l]

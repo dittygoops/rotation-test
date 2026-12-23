@@ -214,6 +214,8 @@ Mean ± sd over the table's splits, wproc k=256, each model at its own struct_s0
 
 ### Combinations (ridge_concat)
 
+Descriptive, not part of the pre-registered primary family; intervals are nominal and not adjusted for the number of comparisons.
+
 Ridge on concatenated train-fit PCA blocks; compare only within this table (the ridge pipeline scores letters_name lower than wproc does). Subset all; mean ± sd over the table's splits. rank_pct: lower is better.
 
 #### struct v2 (s1..s4), target pom
@@ -923,6 +925,25 @@ Worst absolute CI bound 0.0075.
 | iso | nn_jaccard | struct | -0.0004 | [-0.0030, +0.0023] | [-0.0024, +0.0014] | 1/4 |
 | iso | nn_jaccard | namefam20 | +0.0006 | [-0.0003, +0.0015] | [-0.0002, +0.0014] | 12/20 |
 
+#### Bridge 1, remaining metrics at the reference's layers (descriptive, not part of the verdict)
+
+Descriptive, not part of the pre-registered primary family; intervals are nominal and not adjusted for the number of comparisons.
+
+Same layers, columns and rule as the table above. Mean is raw candidate minus reference; rank_pct: lower is better, so a negative mean favours the candidate.
+
+| target | metric | table | mean | hier CI | cluster CI | n_better/n_splits |
+|---|---|---|---|---|---|---|
+| pom | rank_pct | struct | +0.0001 | [-0.0001, +0.0004] | [-0.0000, +0.0003] | 2/4 |
+| pom | rank_pct | namefam20 | +0.0001 | [-0.0001, +0.0002] | [-0.0000, +0.0002] | 6/20 |
+| pom | nn_jaccard | struct | -0.0016 | [-0.0063, +0.0030] | [-0.0047, +0.0013] | 1/4 |
+| pom | nn_jaccard | namefam20 | -0.0008 | [-0.0021, +0.0006] | [-0.0019, +0.0004] | 6/20 |
+| iso | top1 | struct | -0.0003 | [-0.0025, +0.0018] | [-0.0018, +0.0015] | 1/4 |
+| iso | top1 | namefam20 | +0.0004 | [-0.0004, +0.0012] | [-0.0003, +0.0010] | 9/20 |
+| iso | top5 | struct | -0.0005 | [-0.0045, +0.0038] | [-0.0034, +0.0022] | 2/4 |
+| iso | top5 | namefam20 | -0.0000 | [-0.0016, +0.0014] | [-0.0012, +0.0011] | 7/20 |
+| iso | rank_pct | struct | -0.0000 | [-0.0004, +0.0003] | [-0.0003, +0.0002] | 2/4 |
+| iso | rank_pct | namefam20 | +0.0001 | [-0.0001, +0.0003] | [-0.0002, +0.0004] | 9/20 |
+
 ### Bridge 2: q1p5b_4bit_mean vs base_A_mean: EQUIVALENT
 
 Worst absolute CI bound 0.0174.
@@ -936,6 +957,25 @@ Worst absolute CI bound 0.0174.
 | iso | nn_jaccard | struct | -0.0002 | [-0.0059, +0.0052] | [-0.0054, +0.0050] | 3/4 |
 | iso | nn_jaccard | namefam20 | +0.0010 | [-0.0019, +0.0039] | [-0.0026, +0.0048] | 13/20 |
 
+#### Bridge 2, remaining metrics at the reference's layers (descriptive, not part of the verdict)
+
+Descriptive, not part of the pre-registered primary family; intervals are nominal and not adjusted for the number of comparisons.
+
+Same layers, columns and rule as the table above. Mean is raw candidate minus reference; rank_pct: lower is better, so a negative mean favours the candidate.
+
+| target | metric | table | mean | hier CI | cluster CI | n_better/n_splits |
+|---|---|---|---|---|---|---|
+| pom | rank_pct | struct | -0.0002 | [-0.0015, +0.0012] | [-0.0011, +0.0008] | 2/4 |
+| pom | rank_pct | namefam20 | +0.0029 | [+0.0020, +0.0038] | [+0.0017, +0.0042] | 1/20 |
+| pom | nn_jaccard | struct | -0.0033 | [-0.0162, +0.0121] | [-0.0100, +0.0037] | 1/4 |
+| pom | nn_jaccard | namefam20 | -0.0002 | [-0.0042, +0.0036] | [-0.0047, +0.0043] | 11/20 |
+| iso | top1 | struct | +0.0008 | [-0.0043, +0.0060] | [-0.0041, +0.0058] | 2/4 |
+| iso | top1 | namefam20 | -0.0010 | [-0.0029, +0.0012] | [-0.0039, +0.0020] | 7/20 |
+| iso | top5 | struct | -0.0005 | [-0.0091, +0.0076] | [-0.0083, +0.0071] | 1/4 |
+| iso | top5 | namefam20 | -0.0042 | [-0.0074, -0.0007] | [-0.0093, +0.0009] | 4/20 |
+| iso | rank_pct | struct | +0.0004 | [-0.0021, +0.0027] | [-0.0020, +0.0027] | 2/4 |
+| iso | rank_pct | namefam20 | +0.0018 | [+0.0002, +0.0033] | [-0.0011, +0.0046] | 5/20 |
+
 ### Bridge 3: q3b_4bit_mean vs q3b_bf16_mean: EQUIVALENT
 
 Worst absolute CI bound 0.0189.
@@ -948,5 +988,24 @@ Worst absolute CI bound 0.0189.
 | pom | top5 | namefam20 | -0.0036 | [-0.0092, +0.0021] | [-0.0096, +0.0029] | 7/20 |
 | iso | nn_jaccard | struct | +0.0030 | [-0.0041, +0.0094] | [-0.0018, +0.0080] | 3/4 |
 | iso | nn_jaccard | namefam20 | -0.0021 | [-0.0050, +0.0011] | [-0.0059, +0.0015] | 6/20 |
+
+#### Bridge 3, remaining metrics at the reference's layers (descriptive, not part of the verdict)
+
+Descriptive, not part of the pre-registered primary family; intervals are nominal and not adjusted for the number of comparisons.
+
+Same layers, columns and rule as the table above. Mean is raw candidate minus reference; rank_pct: lower is better, so a negative mean favours the candidate.
+
+| target | metric | table | mean | hier CI | cluster CI | n_better/n_splits |
+|---|---|---|---|---|---|---|
+| pom | rank_pct | struct | -0.0001 | [-0.0010, +0.0008] | [-0.0010, +0.0007] | 2/4 |
+| pom | rank_pct | namefam20 | +0.0005 | [-0.0002, +0.0012] | [-0.0008, +0.0018] | 7/20 |
+| pom | nn_jaccard | struct | -0.0055 | [-0.0160, +0.0047] | [-0.0133, +0.0026] | 2/4 |
+| pom | nn_jaccard | namefam20 | +0.0020 | [-0.0028, +0.0067] | [-0.0028, +0.0065] | 12/20 |
+| iso | top1 | struct | +0.0038 | [-0.0018, +0.0088] | [-0.0005, +0.0081] | 3/4 |
+| iso | top1 | namefam20 | +0.0008 | [-0.0015, +0.0035] | [-0.0019, +0.0036] | 10/20 |
+| iso | top5 | struct | -0.0033 | [-0.0136, +0.0063] | [-0.0111, +0.0042] | 1/4 |
+| iso | top5 | namefam20 | -0.0009 | [-0.0045, +0.0027] | [-0.0058, +0.0040] | 9/20 |
+| iso | rank_pct | struct | +0.0005 | [-0.0022, +0.0029] | [-0.0019, +0.0027] | 2/4 |
+| iso | rank_pct | namefam20 | -0.0001 | [-0.0017, +0.0015] | [-0.0031, +0.0029] | 11/20 |
 
 Note on layer choice and precision: 4-bit quantization can shift the layer a model chooses on struct_s0 (q1p5b_4bit_mean chose pom 5 and iso 5 against base_A_mean pom 5 and iso 8; q3b_4bit_mean chose pom 16 and iso 10 against q3b_bf16_mean pom 10 and iso 14), so the 7B and 14B ladder rows use layers chosen by the 4-bit model itself, which the fixed-layer bridges above do not test; the 4-bit MLX activations are float16 (meta activation_dtype), not the float32 or bfloat16 of the HF runs. Each side at its own chosen layers is tabulated for information in s2_precision.md; it is not part of the verdict.

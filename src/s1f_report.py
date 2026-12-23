@@ -306,7 +306,7 @@ def _section5(tabs, res):
     lab = {(cid, sn): f"{cid}. {A} vs {B} ({sn})" for cid, A, B, subs in CONTRASTS for sn in subs}
     for key in tabs:
         L.append(f"### {TABLE_KEYS[key][0]}\n")
-        rows = {((cid, sn), tg, m): res[(key, cid, tg, sn, m)]
+        rows = {((cid, sn), tg, m): res.get((key, cid, tg, sn, m))
                 for cid, sn in keys for tg in ("pom", "iso") for m in METRICS}
         L += agreement_grid(rows, keys, lambda k: lab[k])
         L.append("")

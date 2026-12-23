@@ -53,6 +53,17 @@ def bridge_status(root=None, best=None):
     return out
 
 
+def bridge_descriptive(best):
+    """{candidate: rows of the DESC_ROWS metrics at the reference's layers, or None when a per-query file is missing}. Information only."""
+    import s2_compare
+    out = {}
+    for cand, ref in s2_compare.bridges():
+        fc, fr = s2_compare._files(cand, ref)
+        ok = os.path.exists(fc) and os.path.exists(fr)
+        out[cand] = s2_compare.delta_rows(cand, ref, fc, fr, layers=s2_compare.ref_layers(best, ref), rows_spec=s2_compare.DESC_ROWS) if ok else None
+    return out
+
+
 def _get(frames, run, fs, method, tg, k=None):
     """Per-query frame of one config from run's file, or None. k is not filtered unless given (one k per config in the stage 2 files)."""
     df = frames.get(run)
@@ -184,9 +195,9 @@ def _cells(frames, run, fs, tg, splits, sub, method="wproc"):
     return [_mean_sd(frames, run, fs, tg, m, splits, sub, method) or "n/a" for m in METRICS]
 
 
-def _rand_controls(models, runs):
-    """Random-control runs registered as some ladder model's rand, in ladder order, deduplicated."""
-    return list(dict.fromkeys(runs[M]["rand"] for M in models if runs[M]["rand"]))
+def _rand_controls(models, runs, frames):
+    """Random-control runs registered as some ladder model's rand and having a per-query frame, in ladder order, deduplicated."""
+    return list(dict.fromkeys(runs[M]["rand"] for M in models if runs[M]["rand"] and runs[M]["rand"] in frames))
 
 
 def _run_info(run, runs):
@@ -200,7 +211,7 @@ def _section1(models, frames, best, runs, bridges, tables):
          "(layer, relative depth = layer / num_hidden_layers). Four metrics, one table per target. rank_pct: lower is better. "
          "Reference rows: letters_name (spelling) and chem_fp (structure). Random-control rows are the untrained twins of the ladder models. "
          "Rows with no per-query file yet are pending.\n"]
-    rows = [(M, _label(M, runs, bridges), M) for M in models] + [(R, f"{R} (random weights)", R) for R in _rand_controls(models, runs)]
+    rows = [(M, _label(M, runs, bridges), M) for M in models] + [(R, f"{R} (random weights)", R) for R in _rand_controls(models, runs, frames)]
     for tname, splits in tables.items():
         for sn in ("all", "common"):
             for tg in TARGETS:
@@ -222,7 +233,7 @@ def _section1(models, frames, best, runs, bridges, tables):
 
 
 def _section1b(models, frames, runs, bridges, tables):
-    L = ["### Combinations (ridge_concat)\n",
+    L = ["### Combinations (ridge_concat)\n", DESC + "\n",
          "Ridge on concatenated train-fit PCA blocks; compare only within this table (the ridge pipeline scores letters_name lower than wproc does). "
          "Subset all; mean \u00b1 sd over the table's splits. rank_pct: lower is better.\n"]
     sets = [("letters_name@named", "_bases", "letters_name@named")]
@@ -286,11 +297,13 @@ def _section2b(models, frames, runs, bridges, tables, res):
                     continue
                 for sn in subs:
                     for tg in TARGETS:
+                        pa, pb, _ = _pair(frames, cid, M, runs, tg)
                         for m in METRICS:
                             r = res[(M, tname, cid, sn, tg, m)]
                             pre = f"| {lab} | {TABLE_LABEL[tname]} | {name} | {sn} | {tg} | {m} | "
                             if r is None:
-                                L.append(pre + " | ".join(["pending"] * 4) + " |")
+                                cell = "pending" if (pa is None or pb is None) else "n/a"    # section 0 rule
+                                L.append(pre + " | ".join([cell] * 4) + " |")
                             else:
                                 L.append(pre + f"{_fmt(r['mean'])} | {_ci(r['lo'], r['hi'])} | {_ci(r['lo_clu'], r['hi_clu'])} | {r['verdict']} |")
     for M in dict.fromkeys(skipped):
@@ -323,7 +336,7 @@ def _section2c(models, frames, runs, bridges, tables, res):
     return L
 
 
-def _section3(bridges, best=None, act=None):
+def _section3(bridges, best=None, act=None, desc=None):
     import s2_compare
     L = ["## 3. Precision bridges\n",
          "Recomputed from the per-query files through s2_compare (not parsed from s2_precision.md). A bridge is EQUIVALENT only if, for pom top1, "
@@ -338,12 +351,16 @@ def _section3(bridges, best=None, act=None):
         else:
             worst = max(max(abs(r[k]) for k in ("lo", "hi", "lo_clu", "hi_clu")) for r in rows)
             L += [f"Worst absolute CI bound {worst:.4f}.\n", s2_compare._tbl(rows)]
+            if desc and desc.get(cand):
+                L += [f"#### Bridge {i}, remaining metrics at the reference's layers (descriptive, not part of the verdict)\n", DESC + "\n",
+                      "Same layers, columns and rule as the table above. Mean is raw candidate minus reference; rank_pct: lower is better, "
+                      "so a negative mean favours the candidate.\n", s2_compare._tbl(desc[cand])]
     if best is not None:
         L += [s2_compare.disclosure(best, act or {}) + " Each side at its own chosen layers is tabulated for information in s2_precision.md; it is not part of the verdict.\n"]
     return L
 
 
-def build(frames, best, bridges, ladder=None, runs=None, tables=None, exclude_ids=None, act=None):
+def build(frames, best, bridges, ladder=None, runs=None, tables=None, exclude_ids=None, act=None, desc=None):
     from common_s2 import RUNS
     ladder, runs, tables = ladder or LADDER, runs or RUNS, tables or TABLES
     L = ["# Stage 2 conclusions\n", NOTE,
@@ -352,7 +369,7 @@ def build(frames, best, bridges, ladder=None, runs=None, tables=None, exclude_id
     res = _descriptive_results(ladder, frames, runs, tables)
     out = L + _section0(ladder, frames, runs, bridges, tables, exclude_ids) + _section1(ladder, frames, best, runs, bridges, tables) \
         + _section1b(ladder, frames, runs, bridges, tables) + _section2(ladder, frames, runs, bridges, tables) \
-        + _section2b(ladder, frames, runs, bridges, tables, res) + _section2c(ladder, frames, runs, bridges, tables, res) + _section3(bridges, best, act)
+        + _section2b(ladder, frames, runs, bridges, tables, res) + _section2c(ladder, frames, runs, bridges, tables, res) + _section3(bridges, best, act, desc)
     return "\n".join(out)
 
 
@@ -375,7 +392,7 @@ def main():
             act[run] = json.load(open(feat_paths(run)[2]))["activation_dtype"]
         except (OSError, KeyError):
             pass
-    text = build(frames, best, bridge_status(best=best), exclude_ids=excl, act=act)
+    text = build(frames, best, bridge_status(best=best), exclude_ids=excl, act=act, desc=bridge_descriptive(best))
     assert chr(0x2014) not in text
     out = guard_write(f"{RES}/s2_conclusions.md")
     open(out, "w").write(text)
