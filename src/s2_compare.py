@@ -8,7 +8,7 @@ import pandas as pd
 from common_s1 import *
 from common_s2 import RUNS, feat_paths
 from s1f_stats import paired_delta
-from s1f_report import DESC
+from s1f_report import DESC, _fb
 
 MARGIN = 0.02
 TABLES = {"struct": [f"struct_s{i}" for i in range(1, 5)], "namefam20": [f"namefam20_s{i}" for i in range(20)]}
@@ -130,10 +130,25 @@ def disclosure(bl, act, pairs=None):
             f"the 4-bit MLX activations are {dts} (meta activation_dtype), not the float32 or bfloat16 of the HF runs.")
 
 
+def reliable_sentence(rows):
+    """One sentence listing every row whose two-CI verdict is not "no reliable difference" (target, metric, table, mean), generated from the rows."""
+    who = {"A better": "candidate better", "B better": "reference better"}
+    hit = [r for r in rows if r["verdict"] != "no reliable difference"]
+    if not hit:
+        return "No descriptive row shows a reliable difference."
+    return ("Descriptive rows whose two-CI verdict is not \"no reliable difference\": "
+            + "; ".join(f"{r['target']} {r['metric']} {r['table']} (mean {r['mean']:+.4f}, {who.get(r['verdict'], r['verdict'])})" for r in hit) + ".")
+
+
+DESC_NOTE = (f"No equivalence margin is applied to these rows (the +/-{MARGIN} margin was set for pom top1, pom top5 and iso nn_jaccard only); "
+             "they do not change the verdict. Mean is raw candidate minus reference; rank_pct: lower is better, so a negative mean favours the candidate. "
+             "n_better counts splits where the candidate is better (lower for rank_pct).")
+
+
 def _tbl(rows):
     h = "| target | metric | table | mean | hier CI | cluster CI | n_better/n_splits |\n|---|---|---|---|---|---|---|\n"
-    return h + "".join(f"| {r['target']} | {r['metric']} | {r['table']} | {r['mean']:+.4f} | [{r['lo']:+.4f}, {r['hi']:+.4f}] | "
-                       f"[{r['lo_clu']:+.4f}, {r['hi_clu']:+.4f}] | {r['n_better']}/{r['n_splits']} |\n" for r in rows)
+    return h + "".join(f"| {r['target']} | {r['metric']} | {r['table']} | {r['mean']:+.4f} | [{_fb(r['lo'])}, {_fb(r['hi'])}] | "
+                       f"[{_fb(r['lo_clu'])}, {_fb(r['hi_clu'])}] | {r['n_better']}/{r['n_splits']} |\n" for r in rows)
 
 
 def bridge_section(cand, ref, bl, fc, fr, own, cos):
@@ -153,10 +168,10 @@ def bridge_section(cand, ref, bl, fc, fr, own, cos):
         md += [f"| {l} | {c:.6f} | {best.get(l, '')} |" for l, c in enumerate(cos)]
         md += ["", f"min cosine {cos.min():.6f} at layer {int(cos.argmin())}.", ""]
     md += ["### Delta table (wproc, candidate minus reference)", "", _tbl(rows)]
+    desc_rows = delta_rows(cand, ref, fc, fr, layers=layers, rows_spec=DESC_ROWS)
     md += ["### Information only: remaining metrics at the reference's layers (not part of the verdict)", "", DESC, "",
-           "Same layers, columns and rule as the delta table above, for the metrics the verdict does not use. Mean is raw candidate minus reference; "
-           "rank_pct: lower is better, so a negative mean favours the candidate.", "",
-           _tbl(delta_rows(cand, ref, fc, fr, layers=layers, rows_spec=DESC_ROWS))]
+           "Same layers and columns as the delta table above, for the metrics the verdict does not use. " + DESC_NOTE, "",
+           _tbl(desc_rows), reliable_sentence(desc_rows), ""]
     md += ["### Information only: ridge letters_name+candidate vs letters_name+reference (not part of the verdict)", "", _tbl(ridge_info(cand, ref, fc, fr))]
     own_rows = None
     if own is not None and os.path.exists(own[0]) and os.path.exists(own[1]) and cand in bl and ref in bl:

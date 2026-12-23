@@ -281,6 +281,7 @@ def _section2b(models, frames, runs, bridges, tables, res):
     L = ["## 2b. All-metric contrasts (descriptive)\n", DESC + "\n",
          "Every ladder contrast on all four metrics and both targets, same rule and tables as section 2. "
          "Mean is raw A minus B; for rank_pct a negative mean favours A. rank_pct: lower is better.\n",
+         "The pom top1 and top5 cells of the primary contrasts repeat section 0, which is authoritative and also carries the robustness verdict.\n",
          "| model | table | contrast | subset | target | metric | mean | hier CI | cluster CI | verdict |", "|---|---|---|---|---|---|---|---|---|---|"]
     skipped = []
     for M in models:
@@ -312,7 +313,8 @@ def _section2b(models, frames, runs, bridges, tables, res):
 
 
 def _section2c(models, frames, runs, bridges, tables, res):
-    L = ["## 2c. Agreement grid (descriptive)\n", DESC + "\n", LEGEND + "\n"]
+    L = ["## 2c. Agreement grid (descriptive)\n", DESC + "\n", LEGEND + "\n",
+         "The pom top1 and top5 cells of the primary contrasts repeat section 0, which is authoritative and also carries the robustness verdict.\n"]
     keys, lab, skipped = [], {}, []
     for M in models:
         if not _present(M, frames):
@@ -353,8 +355,8 @@ def _section3(bridges, best=None, act=None, desc=None):
             L += [f"Worst absolute CI bound {worst:.4f}.\n", s2_compare._tbl(rows)]
             if desc and desc.get(cand):
                 L += [f"#### Bridge {i}, remaining metrics at the reference's layers (descriptive, not part of the verdict)\n", DESC + "\n",
-                      "Same layers, columns and rule as the table above. Mean is raw candidate minus reference; rank_pct: lower is better, "
-                      "so a negative mean favours the candidate.\n", s2_compare._tbl(desc[cand])]
+                      "Same layers and columns as the table above. " + s2_compare.DESC_NOTE + "\n", s2_compare._tbl(desc[cand]),
+                      s2_compare.reliable_sentence(desc[cand]) + "\n"]
     if best is not None:
         L += [s2_compare.disclosure(best, act or {}) + " Each side at its own chosen layers is tabulated for information in s2_precision.md; it is not part of the verdict.\n"]
     return L

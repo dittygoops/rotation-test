@@ -447,7 +447,7 @@ def test_bridge_all_metrics_descriptive():
 def test_section3_descriptive_bridge_rows():
     import s2_report, s2_compare
     frames, best, runs, bridges, tables = _report_inputs()
-    rows = [dict(target=t, metric=m, table="struct", mean=0.0, lo=-0.01, hi=0.01, lo_clu=-0.01, hi_clu=0.01, n_better=1, n_splits=4) for t, m in s2_compare.DESC_ROWS]
+    rows = [dict(target=t, metric=m, table="struct", mean=0.0, lo=-0.01, hi=0.01, lo_clu=-0.01, hi_clu=0.01, n_better=1, n_splits=4, verdict="no reliable difference") for t, m in s2_compare.DESC_ROWS]
     txt = s2_report.build(frames, best, {**bridges, "q1p5b_bf16_mean": ("EQUIVALENT", rows[:3])}, ladder=["base_A_mean"], runs=runs, tables=tables,
                           exclude_ids={0}, desc={"q1p5b_bf16_mean": rows})
     s3 = _sect(txt, "## 3.")
@@ -504,6 +504,38 @@ def test_primary_section_unchanged():
     s0 = _sect(txt, "## 0.", "## 1.")
     assert [l for l in s0.split("\n") if l.startswith("| ")] == S0_BASELINE
     assert "Section 2b and the agreement grid in section 2c show every contrast on all four metrics and both targets." in s0
+
+
+def test_reliable_sentence_and_desc_note():
+    import s2_report, s2_compare
+    base = dict(table="struct", mean=0.0, lo=-0.01, hi=0.01, lo_clu=-0.01, hi_clu=0.01, n_better=1, n_splits=4, verdict="no reliable difference")
+    none = [dict(base, target="pom", metric="rank_pct"), dict(base, target="iso", metric="top1")]
+    assert s2_compare.reliable_sentence(none) == "No descriptive row shows a reliable difference."
+    two = none + [dict(base, target="pom", metric="nn_jaccard", table="namefam20", mean=0.0029, verdict="B better"),
+                  dict(base, target="iso", metric="top5", mean=-0.0123, verdict="A better")]
+    t = s2_compare.reliable_sentence(two)
+    assert "pom nn_jaccard namefam20 (mean +0.0029, reference better)" in t and "iso top5 struct (mean -0.0123, candidate better)" in t, t
+    assert "rank_pct" not in t and "iso top1" not in t and t.endswith(".")
+    # the note under the bridge descriptive tables: no margin applied, n_better direction, no "rule" wording
+    assert "No equivalence margin is applied" in s2_compare.DESC_NOTE and "n_better counts splits where the candidate is better" in s2_compare.DESC_NOTE
+    frames, best, runs, bridges, tables = _report_inputs()
+    rows = [dict(base, target=t_, metric=m) for t_, m in s2_compare.DESC_ROWS]
+    txt = s2_report.build(frames, best, {**bridges, "q1p5b_bf16_mean": ("EQUIVALENT", rows[:3])}, ladder=["base_A_mean"], runs=runs, tables=tables,
+                          exclude_ids={0}, desc={"q1p5b_bf16_mean": rows})
+    s3 = _sect(txt, "## 3.")
+    assert "Same layers and columns as the table above. No equivalence margin" in s3 and "and rule" not in s3
+    assert "No descriptive row shows a reliable difference." in s3
+    assert "which is authoritative and also carries the robustness verdict" in _sect(txt, "## 2b.", "## 2c.")
+    assert "which is authoritative and also carries the robustness verdict" in _sect(txt, "## 2c.", "## 3.")
+
+
+def test_bound_formatting_five_decimals_when_tiny():
+    import s1f_report, s2_compare
+    f = s1f_report._fb
+    assert f(-0.00001) == "-0.00001" and f(0.0) == "+0.0000" and f(4.9e-5) == "+0.00005" and f(-0.0011) == "-0.0011" and f(5e-5) == "+0.0001" and f(0.0123) == "+0.0123"
+    assert s1f_report._ci(-0.0011, -0.00001) == "[-0.0011, -0.00001]"
+    r = dict(target="pom", metric="top1", table="struct", mean=-0.0011, lo=-0.0012, hi=-0.00001, lo_clu=-0.0013, hi_clu=0.2, n_better=1, n_splits=4)
+    assert "[-0.0012, -0.00001] | [-0.0013, +0.2000]" in s2_compare._tbl([r])
 
 
 if __name__ == "__main__":

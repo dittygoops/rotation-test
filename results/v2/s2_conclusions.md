@@ -360,6 +360,8 @@ Descriptive, not part of the pre-registered primary family; intervals are nomina
 
 Every ladder contrast on all four metrics and both targets, same rule and tables as section 2. Mean is raw A minus B; for rank_pct a negative mean favours A. rank_pct: lower is better.
 
+The pom top1 and top5 cells of the primary contrasts repeat section 0, which is authoritative and also carries the robustness verdict.
+
 | model | table | contrast | subset | target | metric | mean | hier CI | cluster CI | verdict |
 |---|---|---|---|---|---|---|---|---|---|
 | q0p5b_mean | struct v2 (s1..s4) | a. q0p5b_mean vs letters_name | all | pom | top1 | -0.0224 | [-0.0387, -0.0047] | [-0.0383, -0.0076] | B better |
@@ -532,7 +534,7 @@ Every ladder contrast on all four metrics and both targets, same rule and tables
 | base_A_mean | struct v2 (s1..s4) | f. letters_name+base_A_mean vs letters_name+rand_A_mean | all | iso | nn_jaccard | +0.0085 | [+0.0002, +0.0168] | [+0.0027, +0.0146] | A better |
 | base_A_mean | struct v2 (s1..s4) | g. chem_fp+base_A_mean vs chem_fp@named | all | pom | top1 | +0.0138 | [-0.0008, +0.0281] | [-0.0004, +0.0286] | no reliable difference |
 | base_A_mean | struct v2 (s1..s4) | g. chem_fp+base_A_mean vs chem_fp@named | all | pom | top5 | +0.0063 | [-0.0101, +0.0272] | [-0.0015, +0.0148] | no reliable difference |
-| base_A_mean | struct v2 (s1..s4) | g. chem_fp+base_A_mean vs chem_fp@named | all | pom | rank_pct | -0.0005 | [-0.0011, -0.0000] | [-0.0007, -0.0002] | A better |
+| base_A_mean | struct v2 (s1..s4) | g. chem_fp+base_A_mean vs chem_fp@named | all | pom | rank_pct | -0.0005 | [-0.0011, -0.00004] | [-0.0007, -0.0002] | A better |
 | base_A_mean | struct v2 (s1..s4) | g. chem_fp+base_A_mean vs chem_fp@named | all | pom | nn_jaccard | +0.0126 | [-0.0002, +0.0262] | [+0.0015, +0.0243] | no reliable difference |
 | base_A_mean | struct v2 (s1..s4) | g. chem_fp+base_A_mean vs chem_fp@named | all | iso | top1 | +0.0020 | [-0.0043, +0.0088] | [-0.0041, +0.0082] | no reliable difference |
 | base_A_mean | struct v2 (s1..s4) | g. chem_fp+base_A_mean vs chem_fp@named | all | iso | top5 | +0.0068 | [-0.0038, +0.0175] | [-0.0035, +0.0168] | no reliable difference |
@@ -628,11 +630,11 @@ Every ladder contrast on all four metrics and both targets, same rule and tables
 | q3b_bf16_mean | struct v2 (s1..s4) | f. letters_name+q3b_bf16_mean vs letters_name+q3b_rand_bf16_mean | all | iso | nn_jaccard | +0.0095 | [+0.0026, +0.0163] | [+0.0041, +0.0154] | A better |
 | q3b_bf16_mean | struct v2 (s1..s4) | g. chem_fp+q3b_bf16_mean vs chem_fp@named | all | pom | top1 | +0.0214 | [+0.0040, +0.0371] | [+0.0077, +0.0348] | A better |
 | q3b_bf16_mean | struct v2 (s1..s4) | g. chem_fp+q3b_bf16_mean vs chem_fp@named | all | pom | top5 | +0.0038 | [-0.0116, +0.0202] | [-0.0045, +0.0123] | no reliable difference |
-| q3b_bf16_mean | struct v2 (s1..s4) | g. chem_fp+q3b_bf16_mean vs chem_fp@named | all | pom | rank_pct | -0.0005 | [-0.0012, +0.0000] | [-0.0007, -0.0003] | no reliable difference |
+| q3b_bf16_mean | struct v2 (s1..s4) | g. chem_fp+q3b_bf16_mean vs chem_fp@named | all | pom | rank_pct | -0.0005 | [-0.0012, +0.00004] | [-0.0007, -0.0003] | no reliable difference |
 | q3b_bf16_mean | struct v2 (s1..s4) | g. chem_fp+q3b_bf16_mean vs chem_fp@named | all | pom | nn_jaccard | +0.0177 | [+0.0046, +0.0300] | [+0.0063, +0.0281] | A better |
 | q3b_bf16_mean | struct v2 (s1..s4) | g. chem_fp+q3b_bf16_mean vs chem_fp@named | all | iso | top1 | +0.0083 | [+0.0023, +0.0148] | [+0.0020, +0.0149] | A better |
 | q3b_bf16_mean | struct v2 (s1..s4) | g. chem_fp+q3b_bf16_mean vs chem_fp@named | all | iso | top5 | +0.0131 | [+0.0005, +0.0246] | [+0.0023, +0.0233] | A better |
-| q3b_bf16_mean | struct v2 (s1..s4) | g. chem_fp+q3b_bf16_mean vs chem_fp@named | all | iso | rank_pct | -0.0023 | [-0.0048, -0.0001] | [-0.0047, +0.0000] | no reliable difference |
+| q3b_bf16_mean | struct v2 (s1..s4) | g. chem_fp+q3b_bf16_mean vs chem_fp@named | all | iso | rank_pct | -0.0023 | [-0.0048, -0.0001] | [-0.0047, +0.00002] | no reliable difference |
 | q3b_bf16_mean | struct v2 (s1..s4) | g. chem_fp+q3b_bf16_mean vs chem_fp@named | all | iso | nn_jaccard | +0.0093 | [+0.0012, +0.0176] | [+0.0025, +0.0164] | A better |
 | q3b_bf16_mean | struct v2 (s1..s4) | h. q3b_bf16_mean vs base_A_mean | all | pom | top1 | +0.0187 | [+0.0008, +0.0381] | [+0.0059, +0.0317] | A better |
 | q3b_bf16_mean | struct v2 (s1..s4) | h. q3b_bf16_mean vs base_A_mean | all | pom | top5 | +0.0121 | [-0.0028, +0.0263] | [-0.0006, +0.0242] | no reliable difference |
@@ -804,11 +806,11 @@ Every ladder contrast on all four metrics and both targets, same rule and tables
 | q7b_4bit_mean | namefam20 (s0..s19) | d. letters_name+q7b_4bit_mean vs letters_name@named | all | iso | nn_jaccard | +0.0124 | [+0.0098, +0.0147] | [+0.0082, +0.0164] | A better |
 | q7b_4bit_mean | namefam20 (s0..s19) | g. chem_fp+q7b_4bit_mean vs chem_fp@named | all | pom | top1 | -0.0014 | [-0.0080, +0.0051] | [-0.0130, +0.0101] | no reliable difference |
 | q7b_4bit_mean | namefam20 (s0..s19) | g. chem_fp+q7b_4bit_mean vs chem_fp@named | all | pom | top5 | +0.0089 | [+0.0044, +0.0132] | [-0.0021, +0.0198] | no reliable difference |
-| q7b_4bit_mean | namefam20 (s0..s19) | g. chem_fp+q7b_4bit_mean vs chem_fp@named | all | pom | rank_pct | +0.0006 | [+0.0002, +0.0011] | [+0.0000, +0.0013] | B better |
+| q7b_4bit_mean | namefam20 (s0..s19) | g. chem_fp+q7b_4bit_mean vs chem_fp@named | all | pom | rank_pct | +0.0006 | [+0.0002, +0.0011] | [+0.00002, +0.0013] | B better |
 | q7b_4bit_mean | namefam20 (s0..s19) | g. chem_fp+q7b_4bit_mean vs chem_fp@named | all | pom | nn_jaccard | -0.0012 | [-0.0068, +0.0046] | [-0.0110, +0.0084] | no reliable difference |
 | q7b_4bit_mean | namefam20 (s0..s19) | g. chem_fp+q7b_4bit_mean vs chem_fp@named | all | iso | top1 | -0.0000 | [-0.0032, +0.0032] | [-0.0049, +0.0052] | no reliable difference |
 | q7b_4bit_mean | namefam20 (s0..s19) | g. chem_fp+q7b_4bit_mean vs chem_fp@named | all | iso | top5 | +0.0070 | [+0.0019, +0.0128] | [-0.0003, +0.0147] | no reliable difference |
-| q7b_4bit_mean | namefam20 (s0..s19) | g. chem_fp+q7b_4bit_mean vs chem_fp@named | all | iso | rank_pct | +0.0028 | [+0.0013, +0.0043] | [-0.0000, +0.0057] | no reliable difference |
+| q7b_4bit_mean | namefam20 (s0..s19) | g. chem_fp+q7b_4bit_mean vs chem_fp@named | all | iso | rank_pct | +0.0028 | [+0.0013, +0.0043] | [-0.00003, +0.0057] | no reliable difference |
 | q7b_4bit_mean | namefam20 (s0..s19) | g. chem_fp+q7b_4bit_mean vs chem_fp@named | all | iso | nn_jaccard | +0.0036 | [+0.0002, +0.0072] | [-0.0016, +0.0090] | no reliable difference |
 | q7b_4bit_mean | namefam20 (s0..s19) | h. q7b_4bit_mean vs base_A_mean | all | pom | top1 | +0.0215 | [+0.0148, +0.0283] | [+0.0104, +0.0328] | A better |
 | q7b_4bit_mean | namefam20 (s0..s19) | h. q7b_4bit_mean vs base_A_mean | all | pom | top5 | +0.0458 | [+0.0370, +0.0546] | [+0.0303, +0.0618] | A better |
@@ -835,6 +837,8 @@ f skipped for q7b_4bit_mean: no random control in the registry.
 Descriptive, not part of the pre-registered primary family; intervals are nominal and not adjusted for the number of comparisons.
 
 Each cell is the two-CI verdict for A minus B: + A better, - B better, 0 no reliable difference (rank_pct: lower is better, already accounted for in the symbol).
+
+The pom top1 and top5 cells of the primary contrasts repeat section 0, which is authoritative and also carries the robustness verdict.
 
 ### struct v2 (s1..s4)
 
@@ -919,9 +923,9 @@ Worst absolute CI bound 0.0075.
 | target | metric | table | mean | hier CI | cluster CI | n_better/n_splits |
 |---|---|---|---|---|---|---|
 | pom | top1 | struct | -0.0020 | [-0.0075, +0.0033] | [-0.0054, +0.0013] | 1/4 |
-| pom | top1 | namefam20 | -0.0015 | [-0.0030, -0.0000] | [-0.0026, -0.0002] | 3/20 |
+| pom | top1 | namefam20 | -0.0015 | [-0.0030, -0.00005] | [-0.0026, -0.0002] | 3/20 |
 | pom | top5 | struct | +0.0013 | [-0.0035, +0.0063] | [-0.0027, +0.0051] | 2/4 |
-| pom | top5 | namefam20 | -0.0016 | [-0.0034, +0.0004] | [-0.0030, -0.0000] | 4/20 |
+| pom | top5 | namefam20 | -0.0016 | [-0.0034, +0.0004] | [-0.0030, -0.00003] | 4/20 |
 | iso | nn_jaccard | struct | -0.0004 | [-0.0030, +0.0023] | [-0.0024, +0.0014] | 1/4 |
 | iso | nn_jaccard | namefam20 | +0.0006 | [-0.0003, +0.0015] | [-0.0002, +0.0014] | 12/20 |
 
@@ -929,12 +933,12 @@ Worst absolute CI bound 0.0075.
 
 Descriptive, not part of the pre-registered primary family; intervals are nominal and not adjusted for the number of comparisons.
 
-Same layers, columns and rule as the table above. Mean is raw candidate minus reference; rank_pct: lower is better, so a negative mean favours the candidate.
+Same layers and columns as the table above. No equivalence margin is applied to these rows (the +/-0.02 margin was set for pom top1, pom top5 and iso nn_jaccard only); they do not change the verdict. Mean is raw candidate minus reference; rank_pct: lower is better, so a negative mean favours the candidate. n_better counts splits where the candidate is better (lower for rank_pct).
 
 | target | metric | table | mean | hier CI | cluster CI | n_better/n_splits |
 |---|---|---|---|---|---|---|
-| pom | rank_pct | struct | +0.0001 | [-0.0001, +0.0004] | [-0.0000, +0.0003] | 2/4 |
-| pom | rank_pct | namefam20 | +0.0001 | [-0.0001, +0.0002] | [-0.0000, +0.0002] | 6/20 |
+| pom | rank_pct | struct | +0.0001 | [-0.0001, +0.0004] | [-0.00004, +0.0003] | 2/4 |
+| pom | rank_pct | namefam20 | +0.0001 | [-0.0001, +0.0002] | [-0.00004, +0.0002] | 6/20 |
 | pom | nn_jaccard | struct | -0.0016 | [-0.0063, +0.0030] | [-0.0047, +0.0013] | 1/4 |
 | pom | nn_jaccard | namefam20 | -0.0008 | [-0.0021, +0.0006] | [-0.0019, +0.0004] | 6/20 |
 | iso | top1 | struct | -0.0003 | [-0.0025, +0.0018] | [-0.0018, +0.0015] | 1/4 |
@@ -943,6 +947,8 @@ Same layers, columns and rule as the table above. Mean is raw candidate minus re
 | iso | top5 | namefam20 | -0.0000 | [-0.0016, +0.0014] | [-0.0012, +0.0011] | 7/20 |
 | iso | rank_pct | struct | -0.0000 | [-0.0004, +0.0003] | [-0.0003, +0.0002] | 2/4 |
 | iso | rank_pct | namefam20 | +0.0001 | [-0.0001, +0.0003] | [-0.0002, +0.0004] | 9/20 |
+
+No descriptive row shows a reliable difference.
 
 ### Bridge 2: q1p5b_4bit_mean vs base_A_mean: EQUIVALENT
 
@@ -961,7 +967,7 @@ Worst absolute CI bound 0.0174.
 
 Descriptive, not part of the pre-registered primary family; intervals are nominal and not adjusted for the number of comparisons.
 
-Same layers, columns and rule as the table above. Mean is raw candidate minus reference; rank_pct: lower is better, so a negative mean favours the candidate.
+Same layers and columns as the table above. No equivalence margin is applied to these rows (the +/-0.02 margin was set for pom top1, pom top5 and iso nn_jaccard only); they do not change the verdict. Mean is raw candidate minus reference; rank_pct: lower is better, so a negative mean favours the candidate. n_better counts splits where the candidate is better (lower for rank_pct).
 
 | target | metric | table | mean | hier CI | cluster CI | n_better/n_splits |
 |---|---|---|---|---|---|---|
@@ -975,6 +981,8 @@ Same layers, columns and rule as the table above. Mean is raw candidate minus re
 | iso | top5 | namefam20 | -0.0042 | [-0.0074, -0.0007] | [-0.0093, +0.0009] | 4/20 |
 | iso | rank_pct | struct | +0.0004 | [-0.0021, +0.0027] | [-0.0020, +0.0027] | 2/4 |
 | iso | rank_pct | namefam20 | +0.0018 | [+0.0002, +0.0033] | [-0.0011, +0.0046] | 5/20 |
+
+Descriptive rows whose two-CI verdict is not "no reliable difference": pom rank_pct namefam20 (mean +0.0029, reference better).
 
 ### Bridge 3: q3b_4bit_mean vs q3b_bf16_mean: EQUIVALENT
 
@@ -993,7 +1001,7 @@ Worst absolute CI bound 0.0189.
 
 Descriptive, not part of the pre-registered primary family; intervals are nominal and not adjusted for the number of comparisons.
 
-Same layers, columns and rule as the table above. Mean is raw candidate minus reference; rank_pct: lower is better, so a negative mean favours the candidate.
+Same layers and columns as the table above. No equivalence margin is applied to these rows (the +/-0.02 margin was set for pom top1, pom top5 and iso nn_jaccard only); they do not change the verdict. Mean is raw candidate minus reference; rank_pct: lower is better, so a negative mean favours the candidate. n_better counts splits where the candidate is better (lower for rank_pct).
 
 | target | metric | table | mean | hier CI | cluster CI | n_better/n_splits |
 |---|---|---|---|---|---|---|
@@ -1007,5 +1015,7 @@ Same layers, columns and rule as the table above. Mean is raw candidate minus re
 | iso | top5 | namefam20 | -0.0009 | [-0.0045, +0.0027] | [-0.0058, +0.0040] | 9/20 |
 | iso | rank_pct | struct | +0.0005 | [-0.0022, +0.0029] | [-0.0019, +0.0027] | 2/4 |
 | iso | rank_pct | namefam20 | -0.0001 | [-0.0017, +0.0015] | [-0.0031, +0.0029] | 11/20 |
+
+No descriptive row shows a reliable difference.
 
 Note on layer choice and precision: 4-bit quantization can shift the layer a model chooses on struct_s0 (q1p5b_4bit_mean chose pom 5 and iso 5 against base_A_mean pom 5 and iso 8; q3b_4bit_mean chose pom 16 and iso 10 against q3b_bf16_mean pom 10 and iso 14), so the 7B and 14B ladder rows use layers chosen by the 4-bit model itself, which the fixed-layer bridges above do not test; the 4-bit MLX activations are float16 (meta activation_dtype), not the float32 or bfloat16 of the HF runs. Each side at its own chosen layers is tabulated for information in s2_precision.md; it is not part of the verdict.

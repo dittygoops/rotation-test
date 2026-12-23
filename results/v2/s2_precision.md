@@ -53,9 +53,9 @@ min cosine 0.999832 at layer 1.
 | target | metric | table | mean | hier CI | cluster CI | n_better/n_splits |
 |---|---|---|---|---|---|---|
 | pom | top1 | struct | -0.0020 | [-0.0075, +0.0033] | [-0.0054, +0.0013] | 1/4 |
-| pom | top1 | namefam20 | -0.0015 | [-0.0030, -0.0000] | [-0.0026, -0.0002] | 3/20 |
+| pom | top1 | namefam20 | -0.0015 | [-0.0030, -0.00005] | [-0.0026, -0.0002] | 3/20 |
 | pom | top5 | struct | +0.0013 | [-0.0035, +0.0063] | [-0.0027, +0.0051] | 2/4 |
-| pom | top5 | namefam20 | -0.0016 | [-0.0034, +0.0004] | [-0.0030, -0.0000] | 4/20 |
+| pom | top5 | namefam20 | -0.0016 | [-0.0034, +0.0004] | [-0.0030, -0.00003] | 4/20 |
 | iso | nn_jaccard | struct | -0.0004 | [-0.0030, +0.0023] | [-0.0024, +0.0014] | 1/4 |
 | iso | nn_jaccard | namefam20 | +0.0006 | [-0.0003, +0.0015] | [-0.0002, +0.0014] | 12/20 |
 
@@ -63,12 +63,12 @@ min cosine 0.999832 at layer 1.
 
 Descriptive, not part of the pre-registered primary family; intervals are nominal and not adjusted for the number of comparisons.
 
-Same layers, columns and rule as the delta table above, for the metrics the verdict does not use. Mean is raw candidate minus reference; rank_pct: lower is better, so a negative mean favours the candidate.
+Same layers and columns as the delta table above, for the metrics the verdict does not use. No equivalence margin is applied to these rows (the +/-0.02 margin was set for pom top1, pom top5 and iso nn_jaccard only); they do not change the verdict. Mean is raw candidate minus reference; rank_pct: lower is better, so a negative mean favours the candidate. n_better counts splits where the candidate is better (lower for rank_pct).
 
 | target | metric | table | mean | hier CI | cluster CI | n_better/n_splits |
 |---|---|---|---|---|---|---|
-| pom | rank_pct | struct | +0.0001 | [-0.0001, +0.0004] | [-0.0000, +0.0003] | 2/4 |
-| pom | rank_pct | namefam20 | +0.0001 | [-0.0001, +0.0002] | [-0.0000, +0.0002] | 6/20 |
+| pom | rank_pct | struct | +0.0001 | [-0.0001, +0.0004] | [-0.00004, +0.0003] | 2/4 |
+| pom | rank_pct | namefam20 | +0.0001 | [-0.0001, +0.0002] | [-0.00004, +0.0002] | 6/20 |
 | pom | nn_jaccard | struct | -0.0016 | [-0.0063, +0.0030] | [-0.0047, +0.0013] | 1/4 |
 | pom | nn_jaccard | namefam20 | -0.0008 | [-0.0021, +0.0006] | [-0.0019, +0.0004] | 6/20 |
 | iso | top1 | struct | -0.0003 | [-0.0025, +0.0018] | [-0.0018, +0.0015] | 1/4 |
@@ -77,6 +77,8 @@ Same layers, columns and rule as the delta table above, for the metrics the verd
 | iso | top5 | namefam20 | -0.0000 | [-0.0016, +0.0014] | [-0.0012, +0.0011] | 7/20 |
 | iso | rank_pct | struct | -0.0000 | [-0.0004, +0.0003] | [-0.0003, +0.0002] | 2/4 |
 | iso | rank_pct | namefam20 | +0.0001 | [-0.0001, +0.0003] | [-0.0002, +0.0004] | 9/20 |
+
+No descriptive row shows a reliable difference.
 
 ### Information only: ridge letters_name+candidate vs letters_name+reference (not part of the verdict)
 
@@ -94,9 +96,9 @@ Candidate `q1p5b_bf16_mean` chose pom 5, iso 8; reference `base_A_mean` chose po
 | target | metric | table | mean | hier CI | cluster CI | n_better/n_splits |
 |---|---|---|---|---|---|---|
 | pom | top1 | struct | -0.0020 | [-0.0075, +0.0033] | [-0.0054, +0.0013] | 1/4 |
-| pom | top1 | namefam20 | -0.0015 | [-0.0030, -0.0000] | [-0.0026, -0.0002] | 3/20 |
+| pom | top1 | namefam20 | -0.0015 | [-0.0030, -0.00005] | [-0.0026, -0.0002] | 3/20 |
 | pom | top5 | struct | +0.0013 | [-0.0035, +0.0063] | [-0.0027, +0.0051] | 2/4 |
-| pom | top5 | namefam20 | -0.0016 | [-0.0034, +0.0004] | [-0.0030, -0.0000] | 4/20 |
+| pom | top5 | namefam20 | -0.0016 | [-0.0034, +0.0004] | [-0.0030, -0.00003] | 4/20 |
 | iso | nn_jaccard | struct | -0.0004 | [-0.0030, +0.0023] | [-0.0024, +0.0014] | 1/4 |
 | iso | nn_jaccard | namefam20 | +0.0006 | [-0.0003, +0.0015] | [-0.0002, +0.0014] | 12/20 |
 
@@ -155,7 +157,7 @@ min cosine 0.984172 at layer 6.
 
 Descriptive, not part of the pre-registered primary family; intervals are nominal and not adjusted for the number of comparisons.
 
-Same layers, columns and rule as the delta table above, for the metrics the verdict does not use. Mean is raw candidate minus reference; rank_pct: lower is better, so a negative mean favours the candidate.
+Same layers and columns as the delta table above, for the metrics the verdict does not use. No equivalence margin is applied to these rows (the +/-0.02 margin was set for pom top1, pom top5 and iso nn_jaccard only); they do not change the verdict. Mean is raw candidate minus reference; rank_pct: lower is better, so a negative mean favours the candidate. n_better counts splits where the candidate is better (lower for rank_pct).
 
 | target | metric | table | mean | hier CI | cluster CI | n_better/n_splits |
 |---|---|---|---|---|---|---|
@@ -169,6 +171,8 @@ Same layers, columns and rule as the delta table above, for the metrics the verd
 | iso | top5 | namefam20 | -0.0042 | [-0.0074, -0.0007] | [-0.0093, +0.0009] | 4/20 |
 | iso | rank_pct | struct | +0.0004 | [-0.0021, +0.0027] | [-0.0020, +0.0027] | 2/4 |
 | iso | rank_pct | namefam20 | +0.0018 | [+0.0002, +0.0033] | [-0.0011, +0.0046] | 5/20 |
+
+Descriptive rows whose two-CI verdict is not "no reliable difference": pom rank_pct namefam20 (mean +0.0029, reference better).
 
 ### Information only: ridge letters_name+candidate vs letters_name+reference (not part of the verdict)
 
@@ -190,7 +194,7 @@ Candidate `q1p5b_4bit_mean` chose pom 5, iso 5; reference `base_A_mean` chose po
 | pom | top5 | struct | +0.0005 | [-0.0078, +0.0091] | [-0.0078, +0.0090] | 2/4 |
 | pom | top5 | namefam20 | +0.0024 | [-0.0029, +0.0080] | [-0.0040, +0.0089] | 8/20 |
 | iso | nn_jaccard | struct | -0.0011 | [-0.0125, +0.0105] | [-0.0081, +0.0063] | 2/4 |
-| iso | nn_jaccard | namefam20 | +0.0038 | [-0.0000, +0.0080] | [-0.0022, +0.0101] | 16/20 |
+| iso | nn_jaccard | namefam20 | +0.0038 | [-0.00004, +0.0080] | [-0.0022, +0.0101] | 16/20 |
 
 ## q3b_4bit_mean vs q3b_bf16_mean: EQUIVALENT
 
@@ -255,7 +259,7 @@ min cosine 0.980967 at layer 36.
 
 Descriptive, not part of the pre-registered primary family; intervals are nominal and not adjusted for the number of comparisons.
 
-Same layers, columns and rule as the delta table above, for the metrics the verdict does not use. Mean is raw candidate minus reference; rank_pct: lower is better, so a negative mean favours the candidate.
+Same layers and columns as the delta table above, for the metrics the verdict does not use. No equivalence margin is applied to these rows (the +/-0.02 margin was set for pom top1, pom top5 and iso nn_jaccard only); they do not change the verdict. Mean is raw candidate minus reference; rank_pct: lower is better, so a negative mean favours the candidate. n_better counts splits where the candidate is better (lower for rank_pct).
 
 | target | metric | table | mean | hier CI | cluster CI | n_better/n_splits |
 |---|---|---|---|---|---|---|
@@ -269,6 +273,8 @@ Same layers, columns and rule as the delta table above, for the metrics the verd
 | iso | top5 | namefam20 | -0.0009 | [-0.0045, +0.0027] | [-0.0058, +0.0040] | 9/20 |
 | iso | rank_pct | struct | +0.0005 | [-0.0022, +0.0029] | [-0.0019, +0.0027] | 2/4 |
 | iso | rank_pct | namefam20 | -0.0001 | [-0.0017, +0.0015] | [-0.0031, +0.0029] | 11/20 |
+
+No descriptive row shows a reliable difference.
 
 ### Information only: ridge letters_name+candidate vs letters_name+reference (not part of the verdict)
 

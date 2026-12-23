@@ -1,6 +1,6 @@
 #!/bin/zsh
 # Stage 2: the complete run sequence, in run order (extract, eval, bridges with --layers-from, compare, report). Run from anywhere; it cd-s to the repo root.
-# Extractors skip any run whose files already exist, so the script can be re-run. The MLX environment is pinned in requirements-mlx.txt.
+# Extractors skip any run whose files already exist, but every s2_eval.py call has no skip: a re-run re-evaluates all runs and rewrites every per-query parquet and s2_best_layers.json (slow). To add only the 14B, run just its section 6 block. The MLX environment is pinned in requirements-mlx.txt.
 # base_A_mean and rand_A_mean (1.5B fp32) come from stage 1 and are not re-extracted here.
 set -e
 cd "$(dirname "$0")/.."

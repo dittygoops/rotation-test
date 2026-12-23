@@ -66,6 +66,11 @@ def _fmt(x, nd=4):
     return f"{x:+.{nd}f}"
 
 
+def _fb(x):
+    """CI bound: 4 decimals, but 5 when 0 < |x| < 5e-5 so a nonzero bound that would print as +/-0.0000 still shows its sign and size (an exact 0 stays +0.0000)."""
+    return _fmt(x, 5 if 0 < abs(x) < 5e-5 else 4)
+
+
 def _ms(vals):
     v = np.asarray(vals, dtype=float)
     return f"{v.mean():.3f} ± {(v.std(ddof=1) if len(v) > 1 else 0.0):.3f}"
@@ -149,8 +154,8 @@ def _section2(tabs, res):
                         if r is None:
                             L.append(f"| {lab} | {tg} | {sn} | {m} | n/a | n/a | n/a | n/a | n/a | n/a |")
                         else:
-                            L.append(f"| {lab} | {tg} | {sn} | {m} | {_fmt(r['mean'])} | [{_fmt(r['lo'])}, {_fmt(r['hi'])}] | "
-                                     f"[{_fmt(r['lo_mol'])}, {_fmt(r['hi_mol'])}] | [{_fmt(r['lo_clu'])}, {_fmt(r['hi_clu'])}] | {r['n_better']}/{r['n_splits']} | {r['verdict']} |")
+                            L.append(f"| {lab} | {tg} | {sn} | {m} | {_fmt(r['mean'])} | [{_fb(r['lo'])}, {_fb(r['hi'])}] | "
+                                     f"[{_fb(r['lo_mol'])}, {_fb(r['hi_mol'])}] | [{_fb(r['lo_clu'])}, {_fb(r['hi_clu'])}] | {r['n_better']}/{r['n_splits']} | {r['verdict']} |")
         L.append("")
     return L
 
@@ -218,7 +223,7 @@ def struct_s0_test(splits):
 
 
 def _ci(lo, hi):
-    return f"[{_fmt(lo)}, {_fmt(hi)}]"
+    return f"[{_fb(lo)}, {_fb(hi)}]"
 
 
 def _section0(tabs, excl):
@@ -301,7 +306,8 @@ def agreement_grid(rows, row_keys, label):
 
 
 def _section5(tabs, res):
-    L = ["## 5. Agreement grid (descriptive)\n", DESC + "\n", LEGEND + "\n"]
+    L = ["## 5. Agreement grid (descriptive)\n", DESC + "\n", LEGEND + "\n",
+         "The pom top1 and top5 cells of the primary contrasts repeat section 0, which is authoritative and also carries the robustness verdict.\n"]
     keys = [(cid, sn) for cid, A, B, subs in CONTRASTS for sn in subs]
     lab = {(cid, sn): f"{cid}. {A} vs {B} ({sn})" for cid, A, B, subs in CONTRASTS for sn in subs}
     for key in tabs:

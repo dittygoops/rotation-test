@@ -791,13 +791,13 @@ On overlapping split sets (namefam20) the hier CI and mol CI columns are not val
 | d. letters_name+base_A_mean vs letters_name@named | pom | all | top5 | +0.0589 | [+0.0468, +0.0718] | [+0.0488, +0.0687] | [+0.0486, +0.0697] | 4/4 | A better |
 | d. letters_name+base_A_mean vs letters_name@named | pom | all | rank_pct | -0.0062 | [-0.0078, -0.0046] | [-0.0076, -0.0048] | [-0.0078, -0.0046] | 4/4 | A better |
 | d. letters_name+base_A_mean vs letters_name@named | pom | all | nn_jaccard | +0.0461 | [+0.0367, +0.0558] | [+0.0372, +0.0548] | [+0.0365, +0.0555] | 4/4 | A better |
-| d. letters_name+base_A_mean vs letters_name@named | iso | all | top1 | +0.0051 | [-0.0022, +0.0121] | [+0.0003, +0.0101] | [+0.0000, +0.0099] | 3/4 | no reliable difference |
+| d. letters_name+base_A_mean vs letters_name@named | iso | all | top1 | +0.0051 | [-0.0022, +0.0121] | [+0.0003, +0.0101] | [+0.00001, +0.0099] | 3/4 | no reliable difference |
 | d. letters_name+base_A_mean vs letters_name@named | iso | all | top5 | +0.0103 | [+0.0030, +0.0179] | [+0.0033, +0.0174] | [+0.0030, +0.0179] | 4/4 | A better |
 | d. letters_name+base_A_mean vs letters_name@named | iso | all | rank_pct | -0.0087 | [-0.0124, -0.0056] | [-0.0111, -0.0063] | [-0.0114, -0.0061] | 4/4 | A better |
 | d. letters_name+base_A_mean vs letters_name@named | iso | all | nn_jaccard | +0.0133 | [+0.0042, +0.0220] | [+0.0082, +0.0185] | [+0.0078, +0.0188] | 4/4 | A better |
 | e. letters_name+rand_A_mean vs letters_name@named | pom | all | top1 | +0.0199 | [+0.0088, +0.0297] | [+0.0103, +0.0290] | [+0.0101, +0.0297] | 4/4 | A better |
 | e. letters_name+rand_A_mean vs letters_name@named | pom | all | top5 | +0.0287 | [+0.0174, +0.0399] | [+0.0196, +0.0380] | [+0.0191, +0.0383] | 4/4 | A better |
-| e. letters_name+rand_A_mean vs letters_name@named | pom | all | rank_pct | -0.0014 | [-0.0030, +0.0002] | [-0.0028, -0.0000] | [-0.0030, +0.0002] | 4/4 | no reliable difference |
+| e. letters_name+rand_A_mean vs letters_name@named | pom | all | rank_pct | -0.0014 | [-0.0030, +0.0002] | [-0.0028, -0.00002] | [-0.0030, +0.0002] | 4/4 | no reliable difference |
 | e. letters_name+rand_A_mean vs letters_name@named | pom | all | nn_jaccard | +0.0146 | [+0.0050, +0.0236] | [+0.0061, +0.0228] | [+0.0064, +0.0233] | 4/4 | A better |
 | e. letters_name+rand_A_mean vs letters_name@named | iso | all | top1 | +0.0068 | [+0.0008, +0.0129] | [+0.0023, +0.0116] | [+0.0023, +0.0115] | 4/4 | A better |
 | e. letters_name+rand_A_mean vs letters_name@named | iso | all | top5 | +0.0035 | [-0.0055, +0.0126] | [-0.0035, +0.0103] | [-0.0034, +0.0109] | 3/4 | no reliable difference |
@@ -813,7 +813,7 @@ On overlapping split sets (namefam20) the hier CI and mol CI columns are not val
 | f. letters_name+base_A_mean vs letters_name+rand_A_mean | iso | all | nn_jaccard | +0.0053 | [-0.0018, +0.0121] | [-0.0001, +0.0106] | [-0.0004, +0.0108] | 4/4 | no reliable difference |
 | g. chem_fp+base_A_mean vs chem_fp@named | pom | all | top1 | +0.0088 | [-0.0108, +0.0266] | [-0.0040, +0.0211] | [-0.0047, +0.0226] | 3/4 | no reliable difference |
 | g. chem_fp+base_A_mean vs chem_fp@named | pom | all | top5 | +0.0045 | [-0.0095, +0.0237] | [-0.0033, +0.0123] | [-0.0042, +0.0134] | 1/4 | no reliable difference |
-| g. chem_fp+base_A_mean vs chem_fp@named | pom | all | rank_pct | -0.0005 | [-0.0011, -0.0000] | [-0.0007, -0.0003] | [-0.0007, -0.0003] | 4/4 | A better |
+| g. chem_fp+base_A_mean vs chem_fp@named | pom | all | rank_pct | -0.0005 | [-0.0011, -0.00004] | [-0.0007, -0.0003] | [-0.0007, -0.0003] | 4/4 | A better |
 | g. chem_fp+base_A_mean vs chem_fp@named | pom | all | nn_jaccard | +0.0101 | [-0.0084, +0.0274] | [-0.0003, +0.0205] | [-0.0007, +0.0212] | 3/4 | no reliable difference |
 | g. chem_fp+base_A_mean vs chem_fp@named | iso | all | top1 | +0.0020 | [-0.0063, +0.0103] | [-0.0033, +0.0076] | [-0.0039, +0.0078] | 3/4 | no reliable difference |
 | g. chem_fp+base_A_mean vs chem_fp@named | iso | all | top5 | +0.0146 | [+0.0045, +0.0244] | [+0.0053, +0.0244] | [+0.0047, +0.0250] | 4/4 | A better |
@@ -876,13 +876,13 @@ On overlapping split sets (namefam20) the hier CI and mol CI columns are not val
 | d. letters_name+base_A_mean vs letters_name@named | pom | all | top5 | +0.0697 | [+0.0553, +0.0836] | [+0.0594, +0.0805] | [+0.0582, +0.0814] | 4/4 | A better |
 | d. letters_name+base_A_mean vs letters_name@named | pom | all | rank_pct | -0.0066 | [-0.0084, -0.0049] | [-0.0081, -0.0052] | [-0.0083, -0.0049] | 4/4 | A better |
 | d. letters_name+base_A_mean vs letters_name@named | pom | all | nn_jaccard | +0.0451 | [+0.0353, +0.0552] | [+0.0364, +0.0547] | [+0.0354, +0.0550] | 4/4 | A better |
-| d. letters_name+base_A_mean vs letters_name@named | iso | all | top1 | +0.0048 | [-0.0003, +0.0098] | [+0.0000, +0.0098] | [+0.0002, +0.0096] | 4/4 | no reliable difference |
+| d. letters_name+base_A_mean vs letters_name@named | iso | all | top1 | +0.0048 | [-0.0003, +0.0098] | [+0.00001, +0.0098] | [+0.0002, +0.0096] | 4/4 | no reliable difference |
 | d. letters_name+base_A_mean vs letters_name@named | iso | all | top5 | +0.0128 | [+0.0035, +0.0227] | [+0.0058, +0.0201] | [+0.0051, +0.0209] | 4/4 | A better |
 | d. letters_name+base_A_mean vs letters_name@named | iso | all | rank_pct | -0.0092 | [-0.0127, -0.0058] | [-0.0115, -0.0069] | [-0.0118, -0.0066] | 4/4 | A better |
 | d. letters_name+base_A_mean vs letters_name@named | iso | all | nn_jaccard | +0.0139 | [+0.0066, +0.0211] | [+0.0088, +0.0191] | [+0.0087, +0.0193] | 4/4 | A better |
 | e. letters_name+rand_A_mean vs letters_name@named | pom | all | top1 | +0.0164 | [+0.0051, +0.0275] | [+0.0068, +0.0262] | [+0.0066, +0.0271] | 4/4 | A better |
 | e. letters_name+rand_A_mean vs letters_name@named | pom | all | top5 | +0.0357 | [+0.0234, +0.0484] | [+0.0261, +0.0453] | [+0.0252, +0.0464] | 4/4 | A better |
-| e. letters_name+rand_A_mean vs letters_name@named | pom | all | rank_pct | -0.0015 | [-0.0030, +0.0000] | [-0.0029, -0.0001] | [-0.0032, +0.0002] | 4/4 | no reliable difference |
+| e. letters_name+rand_A_mean vs letters_name@named | pom | all | rank_pct | -0.0015 | [-0.0030, +0.00002] | [-0.0029, -0.0001] | [-0.0032, +0.0002] | 4/4 | no reliable difference |
 | e. letters_name+rand_A_mean vs letters_name@named | pom | all | nn_jaccard | +0.0132 | [+0.0037, +0.0229] | [+0.0048, +0.0218] | [+0.0044, +0.0221] | 4/4 | A better |
 | e. letters_name+rand_A_mean vs letters_name@named | iso | all | top1 | +0.0033 | [-0.0023, +0.0088] | [-0.0015, +0.0081] | [-0.0019, +0.0083] | 3/4 | no reliable difference |
 | e. letters_name+rand_A_mean vs letters_name@named | iso | all | top5 | +0.0111 | [-0.0007, +0.0227] | [+0.0038, +0.0179] | [+0.0036, +0.0184] | 3/4 | no reliable difference |
@@ -898,7 +898,7 @@ On overlapping split sets (namefam20) the hier CI and mol CI columns are not val
 | f. letters_name+base_A_mean vs letters_name+rand_A_mean | iso | all | nn_jaccard | +0.0085 | [+0.0002, +0.0168] | [+0.0030, +0.0143] | [+0.0027, +0.0146] | 4/4 | A better |
 | g. chem_fp+base_A_mean vs chem_fp@named | pom | all | top1 | +0.0138 | [-0.0008, +0.0281] | [+0.0007, +0.0267] | [-0.0004, +0.0286] | 4/4 | no reliable difference |
 | g. chem_fp+base_A_mean vs chem_fp@named | pom | all | top5 | +0.0063 | [-0.0101, +0.0272] | [-0.0012, +0.0141] | [-0.0015, +0.0148] | 2/4 | no reliable difference |
-| g. chem_fp+base_A_mean vs chem_fp@named | pom | all | rank_pct | -0.0005 | [-0.0011, -0.0000] | [-0.0006, -0.0003] | [-0.0007, -0.0002] | 4/4 | A better |
+| g. chem_fp+base_A_mean vs chem_fp@named | pom | all | rank_pct | -0.0005 | [-0.0011, -0.00004] | [-0.0006, -0.0003] | [-0.0007, -0.0002] | 4/4 | A better |
 | g. chem_fp+base_A_mean vs chem_fp@named | pom | all | nn_jaccard | +0.0126 | [-0.0002, +0.0262] | [+0.0016, +0.0227] | [+0.0015, +0.0243] | 4/4 | no reliable difference |
 | g. chem_fp+base_A_mean vs chem_fp@named | iso | all | top1 | +0.0020 | [-0.0043, +0.0088] | [-0.0038, +0.0083] | [-0.0041, +0.0082] | 3/4 | no reliable difference |
 | g. chem_fp+base_A_mean vs chem_fp@named | iso | all | top5 | +0.0068 | [-0.0038, +0.0175] | [-0.0028, +0.0166] | [-0.0035, +0.0168] | 3/4 | no reliable difference |
@@ -971,7 +971,7 @@ On overlapping split sets (namefam20) the hier CI and mol CI columns are not val
 | e. letters_name+rand_A_mean vs letters_name@named | pom | all | nn_jaccard | +0.0027 | [-0.0064, +0.0122] | [-0.0048, +0.0107] | [-0.0067, +0.0112] | 2/4 | no reliable difference |
 | e. letters_name+rand_A_mean vs letters_name@named | iso | all | top1 | +0.0013 | [-0.0033, +0.0058] | [-0.0025, +0.0048] | [-0.0025, +0.0050] | 2/4 | no reliable difference |
 | e. letters_name+rand_A_mean vs letters_name@named | iso | all | top5 | -0.0002 | [-0.0068, +0.0068] | [-0.0065, +0.0058] | [-0.0067, +0.0062] | 2/4 | no reliable difference |
-| e. letters_name+rand_A_mean vs letters_name@named | iso | all | rank_pct | +0.0030 | [-0.0005, +0.0064] | [-0.0000, +0.0059] | [-0.0009, +0.0069] | 1/4 | no reliable difference |
+| e. letters_name+rand_A_mean vs letters_name@named | iso | all | rank_pct | +0.0030 | [-0.0005, +0.0064] | [-0.00001, +0.0059] | [-0.0009, +0.0069] | 1/4 | no reliable difference |
 | e. letters_name+rand_A_mean vs letters_name@named | iso | all | nn_jaccard | -0.0003 | [-0.0067, +0.0063] | [-0.0052, +0.0043] | [-0.0057, +0.0048] | 2/4 | no reliable difference |
 | f. letters_name+base_A_mean vs letters_name+rand_A_mean | pom | all | top1 | +0.0191 | [+0.0096, +0.0289] | [+0.0100, +0.0277] | [+0.0095, +0.0292] | 4/4 | A better |
 | f. letters_name+base_A_mean vs letters_name+rand_A_mean | pom | all | top5 | +0.0433 | [+0.0287, +0.0568] | [+0.0322, +0.0543] | [+0.0311, +0.0553] | 4/4 | A better |
@@ -983,7 +983,7 @@ On overlapping split sets (namefam20) the hier CI and mol CI columns are not val
 | f. letters_name+base_A_mean vs letters_name+rand_A_mean | iso | all | nn_jaccard | +0.0087 | [+0.0020, +0.0157] | [+0.0036, +0.0138] | [+0.0026, +0.0149] | 4/4 | A better |
 | g. chem_fp+base_A_mean vs chem_fp@named | pom | all | top1 | -0.0103 | [-0.0249, +0.0030] | [-0.0221, +0.0018] | [-0.0240, +0.0033] | 0/4 | no reliable difference |
 | g. chem_fp+base_A_mean vs chem_fp@named | pom | all | top5 | +0.0015 | [-0.0106, +0.0131] | [-0.0065, +0.0098] | [-0.0075, +0.0108] | 2/4 | no reliable difference |
-| g. chem_fp+base_A_mean vs chem_fp@named | pom | all | rank_pct | +0.0003 | [+0.0000, +0.0008] | [+0.0001, +0.0007] | [+0.0000, +0.0007] | 0/4 | B better |
+| g. chem_fp+base_A_mean vs chem_fp@named | pom | all | rank_pct | +0.0003 | [+0.00001, +0.0008] | [+0.0001, +0.0007] | [+0.00004, +0.0007] | 0/4 | B better |
 | g. chem_fp+base_A_mean vs chem_fp@named | pom | all | nn_jaccard | -0.0084 | [-0.0196, +0.0024] | [-0.0183, +0.0018] | [-0.0196, +0.0031] | 0/4 | no reliable difference |
 | g. chem_fp+base_A_mean vs chem_fp@named | iso | all | top1 | +0.0038 | [-0.0025, +0.0111] | [-0.0015, +0.0093] | [-0.0023, +0.0099] | 3/4 | no reliable difference |
 | g. chem_fp+base_A_mean vs chem_fp@named | iso | all | top5 | +0.0088 | [-0.0005, +0.0174] | [-0.0003, +0.0171] | [-0.0012, +0.0189] | 4/4 | no reliable difference |
@@ -1050,11 +1050,11 @@ On overlapping split sets (namefam20) the hier CI and mol CI columns are not val
 | d. letters_name+base_A_mean vs letters_name@named | iso | all | top5 | +0.0060 | [-0.0048, +0.0181] | [-0.0003, +0.0121] | [-0.0012, +0.0128] | 3/4 | no reliable difference |
 | d. letters_name+base_A_mean vs letters_name@named | iso | all | rank_pct | -0.0110 | [-0.0146, -0.0077] | [-0.0140, -0.0081] | [-0.0150, -0.0073] | 4/4 | A better |
 | d. letters_name+base_A_mean vs letters_name@named | iso | all | nn_jaccard | +0.0096 | [+0.0035, +0.0162] | [+0.0049, +0.0142] | [+0.0041, +0.0148] | 4/4 | A better |
-| e. letters_name+rand_A_mean vs letters_name@named | pom | all | top1 | +0.0078 | [-0.0020, +0.0174] | [-0.0000, +0.0166] | [-0.0017, +0.0169] | 3/4 | no reliable difference |
+| e. letters_name+rand_A_mean vs letters_name@named | pom | all | top1 | +0.0078 | [-0.0020, +0.0174] | [-0.00000, +0.0166] | [-0.0017, +0.0169] | 3/4 | no reliable difference |
 | e. letters_name+rand_A_mean vs letters_name@named | pom | all | top5 | +0.0168 | [+0.0010, +0.0322] | [+0.0073, +0.0267] | [+0.0055, +0.0275] | 3/4 | A better |
 | e. letters_name+rand_A_mean vs letters_name@named | pom | all | rank_pct | -0.0008 | [-0.0030, +0.0014] | [-0.0023, +0.0008] | [-0.0030, +0.0014] | 3/4 | no reliable difference |
 | e. letters_name+rand_A_mean vs letters_name@named | pom | all | nn_jaccard | +0.0053 | [-0.0049, +0.0148] | [-0.0027, +0.0134] | [-0.0043, +0.0140] | 3/4 | no reliable difference |
-| e. letters_name+rand_A_mean vs letters_name@named | iso | all | top1 | +0.0035 | [+0.0000, +0.0075] | [-0.0003, +0.0073] | [-0.0002, +0.0073] | 4/4 | no reliable difference |
+| e. letters_name+rand_A_mean vs letters_name@named | iso | all | top1 | +0.0035 | [+0.00000, +0.0075] | [-0.0003, +0.0073] | [-0.0002, +0.0073] | 4/4 | no reliable difference |
 | e. letters_name+rand_A_mean vs letters_name@named | iso | all | top5 | -0.0008 | [-0.0086, +0.0073] | [-0.0065, +0.0048] | [-0.0069, +0.0050] | 1/4 | no reliable difference |
 | e. letters_name+rand_A_mean vs letters_name@named | iso | all | rank_pct | +0.0026 | [-0.0009, +0.0062] | [-0.0003, +0.0054] | [-0.0011, +0.0062] | 0/4 | no reliable difference |
 | e. letters_name+rand_A_mean vs letters_name@named | iso | all | nn_jaccard | -0.0009 | [-0.0060, +0.0044] | [-0.0059, +0.0040] | [-0.0062, +0.0046] | 1/4 | no reliable difference |
@@ -1068,7 +1068,7 @@ On overlapping split sets (namefam20) the hier CI and mol CI columns are not val
 | f. letters_name+base_A_mean vs letters_name+rand_A_mean | iso | all | nn_jaccard | +0.0104 | [+0.0047, +0.0160] | [+0.0056, +0.0155] | [+0.0050, +0.0158] | 4/4 | A better |
 | g. chem_fp+base_A_mean vs chem_fp@named | pom | all | top1 | -0.0080 | [-0.0274, +0.0098] | [-0.0201, +0.0040] | [-0.0222, +0.0055] | 1/4 | no reliable difference |
 | g. chem_fp+base_A_mean vs chem_fp@named | pom | all | top5 | +0.0050 | [-0.0065, +0.0166] | [-0.0033, +0.0133] | [-0.0042, +0.0143] | 2/4 | no reliable difference |
-| g. chem_fp+base_A_mean vs chem_fp@named | pom | all | rank_pct | +0.0002 | [-0.0001, +0.0006] | [-0.0000, +0.0005] | [-0.0001, +0.0006] | 1/4 | no reliable difference |
+| g. chem_fp+base_A_mean vs chem_fp@named | pom | all | rank_pct | +0.0002 | [-0.0001, +0.0006] | [-0.00003, +0.0005] | [-0.0001, +0.0006] | 1/4 | no reliable difference |
 | g. chem_fp+base_A_mean vs chem_fp@named | pom | all | nn_jaccard | -0.0073 | [-0.0221, +0.0069] | [-0.0174, +0.0028] | [-0.0192, +0.0045] | 1/4 | no reliable difference |
 | g. chem_fp+base_A_mean vs chem_fp@named | iso | all | top1 | +0.0073 | [+0.0020, +0.0128] | [+0.0020, +0.0126] | [+0.0015, +0.0133] | 4/4 | A better |
 | g. chem_fp+base_A_mean vs chem_fp@named | iso | all | top5 | +0.0068 | [-0.0053, +0.0178] | [-0.0018, +0.0151] | [-0.0031, +0.0165] | 3/4 | no reliable difference |
@@ -1153,11 +1153,11 @@ On overlapping split sets (namefam20) the hier CI and mol CI columns are not val
 | f. letters_name+base_A_mean vs letters_name+rand_A_mean | iso | all | nn_jaccard | +0.0119 | [+0.0016, +0.0221] | [+0.0063, +0.0173] | [+0.0060, +0.0180] | 4/4 | A better |
 | g. chem_fp+base_A_mean vs chem_fp@named | pom | all | top1 | -0.0136 | [-0.0282, +0.0010] | [-0.0257, -0.0015] | [-0.0267, -0.0010] | 0/4 | no reliable difference |
 | g. chem_fp+base_A_mean vs chem_fp@named | pom | all | top5 | -0.0060 | [-0.0164, +0.0045] | [-0.0144, +0.0028] | [-0.0160, +0.0040] | 1/4 | no reliable difference |
-| g. chem_fp+base_A_mean vs chem_fp@named | pom | all | rank_pct | +0.0005 | [-0.0000, +0.0012] | [+0.0001, +0.0010] | [-0.0000, +0.0011] | 1/4 | no reliable difference |
+| g. chem_fp+base_A_mean vs chem_fp@named | pom | all | rank_pct | +0.0005 | [-0.00003, +0.0012] | [+0.0001, +0.0010] | [-0.00001, +0.0011] | 1/4 | no reliable difference |
 | g. chem_fp+base_A_mean vs chem_fp@named | pom | all | nn_jaccard | -0.0103 | [-0.0213, +0.0008] | [-0.0207, +0.0003] | [-0.0219, +0.0006] | 0/4 | no reliable difference |
 | g. chem_fp+base_A_mean vs chem_fp@named | iso | all | top1 | -0.0010 | [-0.0083, +0.0063] | [-0.0068, +0.0050] | [-0.0079, +0.0060] | 3/4 | no reliable difference |
 | g. chem_fp+base_A_mean vs chem_fp@named | iso | all | top5 | +0.0050 | [-0.0068, +0.0164] | [-0.0030, +0.0138] | [-0.0054, +0.0153] | 2/4 | no reliable difference |
-| g. chem_fp+base_A_mean vs chem_fp@named | iso | all | rank_pct | +0.0030 | [+0.0000, +0.0060] | [+0.0005, +0.0054] | [-0.0003, +0.0061] | 0/4 | no reliable difference |
+| g. chem_fp+base_A_mean vs chem_fp@named | iso | all | rank_pct | +0.0030 | [+0.00003, +0.0060] | [+0.0005, +0.0054] | [-0.0003, +0.0061] | 0/4 | no reliable difference |
 | g. chem_fp+base_A_mean vs chem_fp@named | iso | all | nn_jaccard | +0.0054 | [-0.0089, +0.0164] | [-0.0011, +0.0119] | [-0.0019, +0.0128] | 3/4 | no reliable difference |
 
 ### namefam20 (all 20)
@@ -1216,7 +1216,7 @@ On overlapping split sets (namefam20) the hier CI and mol CI columns are not val
 | d. letters_name+base_A_mean vs letters_name@named | pom | all | top5 | +0.0530 | [+0.0464, +0.0595] | [+0.0485, +0.0574] | [+0.0433, +0.0634] | 20/20 | A better |
 | d. letters_name+base_A_mean vs letters_name@named | pom | all | rank_pct | -0.0122 | [-0.0133, -0.0112] | [-0.0129, -0.0115] | [-0.0144, -0.0104] | 20/20 | A better |
 | d. letters_name+base_A_mean vs letters_name@named | pom | all | nn_jaccard | +0.0310 | [+0.0269, +0.0350] | [+0.0276, +0.0343] | [+0.0243, +0.0379] | 20/20 | A better |
-| d. letters_name+base_A_mean vs letters_name@named | iso | all | top1 | +0.0017 | [-0.0004, +0.0036] | [+0.0000, +0.0032] | [-0.0009, +0.0044] | 11/20 | no reliable difference |
+| d. letters_name+base_A_mean vs letters_name@named | iso | all | top1 | +0.0017 | [-0.0004, +0.0036] | [+0.00005, +0.0032] | [-0.0009, +0.0044] | 11/20 | no reliable difference |
 | d. letters_name+base_A_mean vs letters_name@named | iso | all | top5 | +0.0076 | [+0.0040, +0.0110] | [+0.0049, +0.0101] | [+0.0023, +0.0131] | 18/20 | A better |
 | d. letters_name+base_A_mean vs letters_name@named | iso | all | rank_pct | -0.0101 | [-0.0117, -0.0086] | [-0.0112, -0.0090] | [-0.0129, -0.0073] | 20/20 | A better |
 | d. letters_name+base_A_mean vs letters_name@named | iso | all | nn_jaccard | +0.0089 | [+0.0066, +0.0111] | [+0.0070, +0.0108] | [+0.0054, +0.0124] | 20/20 | A better |
@@ -1345,6 +1345,8 @@ Attribution on namefam: fix effect = namefam v1 vs v2 code on v1 splits (same mo
 Descriptive, not part of the pre-registered primary family; intervals are nominal and not adjusted for the number of comparisons.
 
 Each cell is the two-CI verdict for A minus B: + A better, - B better, 0 no reliable difference (rank_pct: lower is better, already accounted for in the symbol).
+
+The pom top1 and top5 cells of the primary contrasts repeat section 0, which is authoritative and also carries the robustness verdict.
 
 ### struct v1
 
