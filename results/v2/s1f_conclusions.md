@@ -1339,3 +1339,99 @@ Attribution on namefam: fix effect = namefam v1 vs v2 code on v1 splits (same mo
 - v1 vs v2 namefam test-set Jaccard per seed: s0 0.493, s1 0.498, s2 0.488, s3 0.524, s4 0.485
 - struct_s1..s4 test overlap with struct_s0 test (fraction of each split's test also in struct_s0 test): s1 0.236, s2 0.168, s3 0.195, s4 0.237
 - mean pairwise Jaccard of the 20 namefam20 test sets: 0.478 (min 0.398, max 0.544, 190 pairs)
+
+## 5. Agreement grid (descriptive)
+
+Descriptive, not part of the pre-registered primary family; intervals are nominal and not adjusted for the number of comparisons.
+
+Each cell is the two-CI verdict for A minus B: + A better, - B better, 0 no reliable difference (rank_pct: lower is better, already accounted for in the symbol).
+
+### struct v1
+
+| row | pom top1 | pom top5 | pom rank_pct | pom nn_jaccard | iso top1 | iso top5 | iso rank_pct | iso nn_jaccard |
+|---|---|---|---|---|---|---|---|---|
+| a. base_A_mean vs letters_name (all) | 0 | - | - | 0 | 0 | 0 | 0 | 0 |
+| a. base_A_mean vs letters_name (common) | + | + | 0 | + | 0 | 0 | 0 | 0 |
+| a. base_A_mean vs letters_name (systematic) | 0 | - | - | 0 | 0 | 0 | 0 | 0 |
+| b. inst_A_mean vs letters_name (all) | 0 | - | - | 0 | 0 | - | - | - |
+| b. inst_A_mean vs letters_name (common) | + | + | 0 | + | 0 | 0 | 0 | 0 |
+| c. base_A_mean vs rand_A_mean (all) | + | + | + | + | 0 | + | + | + |
+| d. letters_name+base_A_mean vs letters_name@named (all) | + | + | + | + | 0 | + | + | + |
+| e. letters_name+rand_A_mean vs letters_name@named (all) | + | + | 0 | + | + | 0 | 0 | + |
+| f. letters_name+base_A_mean vs letters_name+rand_A_mean (all) | + | + | + | + | 0 | 0 | + | 0 |
+| g. chem_fp+base_A_mean vs chem_fp@named (all) | 0 | 0 | + | 0 | 0 | + | 0 | 0 |
+
+### struct v2
+
+| row | pom top1 | pom top5 | pom rank_pct | pom nn_jaccard | iso top1 | iso top5 | iso rank_pct | iso nn_jaccard |
+|---|---|---|---|---|---|---|---|---|
+| a. base_A_mean vs letters_name (all) | 0 | - | - | 0 | 0 | - | 0 | 0 |
+| a. base_A_mean vs letters_name (common) | + | + | 0 | + | 0 | 0 | 0 | 0 |
+| a. base_A_mean vs letters_name (systematic) | - | - | - | - | 0 | - | 0 | - |
+| b. inst_A_mean vs letters_name (all) | 0 | - | - | 0 | 0 | - | 0 | 0 |
+| b. inst_A_mean vs letters_name (common) | + | + | 0 | + | 0 | 0 | 0 | 0 |
+| c. base_A_mean vs rand_A_mean (all) | + | + | + | + | 0 | + | + | + |
+| d. letters_name+base_A_mean vs letters_name@named (all) | + | + | + | + | 0 | + | + | + |
+| e. letters_name+rand_A_mean vs letters_name@named (all) | + | + | 0 | + | 0 | 0 | 0 | 0 |
+| f. letters_name+base_A_mean vs letters_name+rand_A_mean (all) | + | + | + | + | 0 | 0 | + | + |
+| g. chem_fp+base_A_mean vs chem_fp@named (all) | 0 | 0 | + | 0 | 0 | 0 | 0 | 0 |
+
+### namefam v1 (v1 code, v1 splits)
+
+| row | pom top1 | pom top5 | pom rank_pct | pom nn_jaccard | iso top1 | iso top5 | iso rank_pct | iso nn_jaccard |
+|---|---|---|---|---|---|---|---|---|
+| a. base_A_mean vs letters_name (all) | 0 | 0 | - | 0 | 0 | 0 | 0 | 0 |
+| a. base_A_mean vs letters_name (common) | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| a. base_A_mean vs letters_name (systematic) | 0 | 0 | - | 0 | 0 | 0 | 0 | 0 |
+| b. inst_A_mean vs letters_name (all) | 0 | 0 | - | 0 | 0 | 0 | - | - |
+| b. inst_A_mean vs letters_name (common) | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| c. base_A_mean vs rand_A_mean (all) | + | + | + | + | + | + | + | + |
+| d. letters_name+base_A_mean vs letters_name@named (all) | + | + | + | + | 0 | + | + | + |
+| e. letters_name+rand_A_mean vs letters_name@named (all) | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| f. letters_name+base_A_mean vs letters_name+rand_A_mean (all) | + | + | + | + | 0 | + | + | + |
+| g. chem_fp+base_A_mean vs chem_fp@named (all) | 0 | 0 | - | 0 | 0 | 0 | 0 | 0 |
+
+### namefam v2 code, v1 splits
+
+| row | pom top1 | pom top5 | pom rank_pct | pom nn_jaccard | iso top1 | iso top5 | iso rank_pct | iso nn_jaccard |
+|---|---|---|---|---|---|---|---|---|
+| a. base_A_mean vs letters_name (all) | 0 | 0 | - | 0 | 0 | 0 | 0 | 0 |
+| a. base_A_mean vs letters_name (common) | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| a. base_A_mean vs letters_name (systematic) | 0 | 0 | - | 0 | 0 | 0 | 0 | 0 |
+| b. inst_A_mean vs letters_name (all) | 0 | 0 | - | 0 | 0 | 0 | 0 | 0 |
+| b. inst_A_mean vs letters_name (common) | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| c. base_A_mean vs rand_A_mean (all) | + | + | + | + | + | + | + | + |
+| d. letters_name+base_A_mean vs letters_name@named (all) | + | + | + | + | 0 | 0 | + | + |
+| e. letters_name+rand_A_mean vs letters_name@named (all) | 0 | + | 0 | 0 | 0 | 0 | 0 | 0 |
+| f. letters_name+base_A_mean vs letters_name+rand_A_mean (all) | + | + | + | + | 0 | 0 | + | + |
+| g. chem_fp+base_A_mean vs chem_fp@named (all) | 0 | 0 | 0 | 0 | + | 0 | 0 | 0 |
+
+### namefam v2 code, v2 splits
+
+| row | pom top1 | pom top5 | pom rank_pct | pom nn_jaccard | iso top1 | iso top5 | iso rank_pct | iso nn_jaccard |
+|---|---|---|---|---|---|---|---|---|
+| a. base_A_mean vs letters_name (all) | 0 | 0 | - | 0 | 0 | 0 | 0 | - |
+| a. base_A_mean vs letters_name (common) | 0 | 0 | - | 0 | 0 | 0 | 0 | - |
+| a. base_A_mean vs letters_name (systematic) | 0 | 0 | - | 0 | 0 | 0 | 0 | - |
+| b. inst_A_mean vs letters_name (all) | 0 | 0 | - | 0 | 0 | 0 | 0 | - |
+| b. inst_A_mean vs letters_name (common) | 0 | + | - | 0 | 0 | 0 | 0 | - |
+| c. base_A_mean vs rand_A_mean (all) | + | + | + | + | 0 | 0 | + | + |
+| d. letters_name+base_A_mean vs letters_name@named (all) | + | + | + | + | 0 | + | + | + |
+| e. letters_name+rand_A_mean vs letters_name@named (all) | + | + | 0 | + | 0 | 0 | 0 | 0 |
+| f. letters_name+base_A_mean vs letters_name+rand_A_mean (all) | + | + | + | + | 0 | 0 | + | + |
+| g. chem_fp+base_A_mean vs chem_fp@named (all) | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+
+### namefam20 (all 20)
+
+| row | pom top1 | pom top5 | pom rank_pct | pom nn_jaccard | iso top1 | iso top5 | iso rank_pct | iso nn_jaccard |
+|---|---|---|---|---|---|---|---|---|
+| a. base_A_mean vs letters_name (all) | 0 | 0 | - | 0 | 0 | 0 | - | - |
+| a. base_A_mean vs letters_name (common) | + | + | 0 | + | 0 | 0 | + | 0 |
+| a. base_A_mean vs letters_name (systematic) | 0 | - | - | - | 0 | 0 | - | - |
+| b. inst_A_mean vs letters_name (all) | 0 | 0 | - | 0 | 0 | 0 | - | - |
+| b. inst_A_mean vs letters_name (common) | + | + | 0 | + | 0 | 0 | 0 | 0 |
+| c. base_A_mean vs rand_A_mean (all) | + | + | + | + | + | + | + | + |
+| d. letters_name+base_A_mean vs letters_name@named (all) | + | + | + | + | 0 | + | + | + |
+| e. letters_name+rand_A_mean vs letters_name@named (all) | + | + | 0 | + | + | + | 0 | 0 |
+| f. letters_name+base_A_mean vs letters_name+rand_A_mean (all) | + | + | + | + | 0 | 0 | + | + |
+| g. chem_fp+base_A_mean vs chem_fp@named (all) | - | 0 | - | - | 0 | 0 | - | + |

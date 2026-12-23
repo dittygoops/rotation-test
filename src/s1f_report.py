@@ -280,6 +280,39 @@ def _section4(splits):
     return L
 
 
+LEGEND = ("Each cell is the two-CI verdict for A minus B: + A better, - B better, 0 no reliable difference "
+          "(rank_pct: lower is better, already accounted for in the symbol).")
+DESC = "Descriptive, not part of the pre-registered primary family; intervals are nominal and not adjusted for the number of comparisons."
+_SYM = {"A better": "+", "B better": "-", "no reliable difference": "0"}
+
+
+def _symbol(r):
+    """Grid symbol of a paired_delta result (None: the table or feature set is absent, shown as pending)."""
+    return "pending" if r is None else _SYM[r["verdict"]]
+
+
+def agreement_grid(rows, row_keys, label):
+    """Markdown table, one row per row key, one column per (target, metric); rows maps (row_key, tg, metric) to a result dict or None."""
+    cols = [(tg, m) for tg in ("pom", "iso") for m in METRICS]
+    L = ["| row | " + " | ".join(f"{tg} {m}" for tg, m in cols) + " |", "|---|" + "---|" * len(cols)]
+    for k in row_keys:
+        L.append(f"| {label(k)} | " + " | ".join(_symbol(rows.get((k, tg, m))) for tg, m in cols) + " |")
+    return L
+
+
+def _section5(tabs, res):
+    L = ["## 5. Agreement grid (descriptive)\n", DESC + "\n", LEGEND + "\n"]
+    keys = [(cid, sn) for cid, A, B, subs in CONTRASTS for sn in subs]
+    lab = {(cid, sn): f"{cid}. {A} vs {B} ({sn})" for cid, A, B, subs in CONTRASTS for sn in subs}
+    for key in tabs:
+        L.append(f"### {TABLE_KEYS[key][0]}\n")
+        rows = {((cid, sn), tg, m): res[(key, cid, tg, sn, m)]
+                for cid, sn in keys for tg in ("pom", "iso") for m in METRICS}
+        L += agreement_grid(rows, keys, lambda k: lab[k])
+        L.append("")
+    return L
+
+
 def build(tables, best, splits=None, exclude_ids=None):
     unknown = set(tables) - set(TABLE_KEYS)
     assert not unknown, f"unknown table keys {unknown}"
@@ -291,7 +324,7 @@ def build(tables, best, splits=None, exclude_ids=None):
          "On overlapping split sets (namefam20) the hier CI and mol CI columns are not valid on their own; cite only the verdict column. Ranks are conditional on each split's candidate set of test molecules.\n",
          "Tables present: " + ", ".join(TABLE_KEYS[k][0] for k in tabs) + "; absent: " +
          (", ".join(TABLE_KEYS[k][0] for k in TABLE_KEYS if k not in tabs) or "none") + " (n/a cells).\n"]
-    return "\n".join(L + _section0(tabs, excl) + _section1(tabs) + _section2(tabs, res) + _section3(tabs, res) + _section4(splits))
+    return "\n".join(L + _section0(tabs, excl) + _section1(tabs) + _section2(tabs, res) + _section3(tabs, res) + _section4(splits) + _section5(tabs, res))
 
 
 # table key -> (split-file key, v1 name type?, equality check against the split's test set?)
@@ -352,7 +385,9 @@ def main():
     splits = {k: pd.read_parquet(p) for k, p in sp.items()}
     check_inputs(tables, splits, pd.read_parquet(f"{ROOT}/data/processed_v2/molecules.parquet"))
     out = guard_write(f"{R2}/s1f_conclusions.md")
-    open(out, "w").write(build(tables, best, splits))
+    text = build(tables, best, splits)
+    assert chr(0x2014) not in text
+    open(out, "w").write(text)
     print("wrote", out)
 
 

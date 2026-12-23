@@ -456,6 +456,44 @@ def test_wording():
     assert "\u2014" not in md
 
 
+def test_symbol():
+    import s1f_report
+    assert s1f_report._symbol(None) == "pending"
+    assert s1f_report._symbol({"verdict": "A better"}) == "+"
+    assert s1f_report._symbol({"verdict": "B better"}) == "-"
+    assert s1f_report._symbol({"verdict": "no reliable difference"}) == "0"
+
+
+def test_agreement_grid_shape_and_rank_direction():
+    import pandas as pd
+    import s1f_report, s1f_stats
+    rows = {}
+    for tg in ("pom", "iso"):
+        for m in ("top1", "top5", "rank_pct", "nn_jaccard"):
+            rows[("x", tg, m)] = {"verdict": "A better"}
+    L = s1f_report.agreement_grid(rows, ["x"], lambda k: "a. A vs B")
+    assert L[0].count("|") == 10 and "pom rank_pct" in L[0] and "iso nn_jaccard" in L[0]
+    assert L[2] == "| a. A vs B | + | + | + | + | + | + | + | + |"
+    # real direction: A ranks all 1, B ranks all 20, so A has the lower rank_pct and must show +
+    splits = ["x_s1", "x_s2"]
+    def fr(rank):
+        return pd.concat([pd.DataFrame(dict(split=sp, mol_id=np.arange(30), name_type="common", rank=float(rank),
+                                            jac_nn=0.5, top1_id=0)) for sp in splits], ignore_index=True)
+    r = s1f_stats.paired_delta(fr(1), fr(20), "rank_pct", splits)
+    assert s1f_report._symbol(r) == "+", r
+    r2 = s1f_stats.paired_delta(fr(20), fr(1), "rank_pct", splits)
+    assert s1f_report._symbol(r2) == "-", r2
+
+
+def test_section5_in_build():
+    import s1f_report
+    best = {"struct_v2": {"base_A_mean": {"wproc_pom": 3, "wproc_iso": 3}, "rand_A_mean": {"wproc_pom": 3, "wproc_iso": 3}}}
+    md = s1f_report.build({"struct_v2": _synth(4.0, seed=1)}, best)
+    assert "## 5. Agreement grid (descriptive)" in md
+    assert s1f_report.DESC in md and s1f_report.LEGEND in md
+    assert "\u2014" not in md
+
+
 if __name__ == "__main__":
     for k, f in list(globals().items()):
         if k.startswith("test_"):
