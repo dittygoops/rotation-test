@@ -8,6 +8,7 @@ import pandas as pd
 from common_s1 import *
 from common_s2 import RUNS, feat_paths
 from s1f_stats import paired_delta
+from s1f_report import DESC
 
 MARGIN = 0.02
 TABLES = {"struct": [f"struct_s{i}" for i in range(1, 5)], "namefam20": [f"namefam20_s{i}" for i in range(20)]}
@@ -152,7 +153,7 @@ def bridge_section(cand, ref, bl, fc, fr, own, cos):
         md += [f"| {l} | {c:.6f} | {best.get(l, '')} |" for l, c in enumerate(cos)]
         md += ["", f"min cosine {cos.min():.6f} at layer {int(cos.argmin())}.", ""]
     md += ["### Delta table (wproc, candidate minus reference)", "", _tbl(rows)]
-    md += ["### Information only: remaining metrics at the reference's layers (not part of the verdict)", "",
+    md += ["### Information only: remaining metrics at the reference's layers (not part of the verdict)", "", DESC, "",
            "Same layers, columns and rule as the delta table above, for the metrics the verdict does not use. Mean is raw candidate minus reference; "
            "rank_pct: lower is better, so a negative mean favours the candidate.", "",
            _tbl(delta_rows(cand, ref, fc, fr, layers=layers, rows_spec=DESC_ROWS))]

@@ -17,6 +17,6 @@ Status: stage 1 (Qwen2.5 1.5B pilot) is done. Stage 2 (scaling ladder) is done f
 
 ## Running
 
-Python 3 with two virtual environments: `.venv-llm` (torch, transformers, scikit-learn, pandas, pyarrow) and `.venv-pom` (OpenPOM targets). Run the scripts with `-I`, e.g. `.venv-llm/bin/python -I src/test_s1f.py`.
+Python 3 with three virtual environments: `.venv-llm` (torch, transformers, scikit-learn, pandas, pyarrow), `.venv-pom` (OpenPOM targets) and `.venv-mlx` (MLX 4-bit extraction, stage 2 only). Run the scripts with `-I`, e.g. `.venv-llm/bin/python -I src/test_s1f.py`.
 
 Stage 2 (the scaling ladder) is run end to end by `scripts/s2_ladder.sh`; its MLX environment (`.venv-mlx`) is pinned in `requirements-mlx.txt`.

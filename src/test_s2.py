@@ -436,6 +436,8 @@ def test_bridge_all_metrics_descriptive():
     blk = txt[txt.index(head):]
     blk = blk[:blk.index("### ", 5)] if "### " in blk[5:] else blk
     assert "rank_pct: lower is better" in blk
+    from s1f_report import DESC
+    assert DESC in blk
     for t, m in (("pom", "rank_pct"), ("pom", "nn_jaccard"), ("iso", "top1"), ("iso", "top5"), ("iso", "rank_pct")):
         assert f"| {t} | {m} |" in blk, (t, m)
     assert "| pom | top1 |" not in blk

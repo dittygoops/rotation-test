@@ -61,6 +61,8 @@ min cosine 0.999832 at layer 1.
 
 ### Information only: remaining metrics at the reference's layers (not part of the verdict)
 
+Descriptive, not part of the pre-registered primary family; intervals are nominal and not adjusted for the number of comparisons.
+
 Same layers, columns and rule as the delta table above, for the metrics the verdict does not use. Mean is raw candidate minus reference; rank_pct: lower is better, so a negative mean favours the candidate.
 
 | target | metric | table | mean | hier CI | cluster CI | n_better/n_splits |
@@ -150,6 +152,8 @@ min cosine 0.984172 at layer 6.
 | iso | nn_jaccard | namefam20 | +0.0010 | [-0.0019, +0.0039] | [-0.0026, +0.0048] | 13/20 |
 
 ### Information only: remaining metrics at the reference's layers (not part of the verdict)
+
+Descriptive, not part of the pre-registered primary family; intervals are nominal and not adjusted for the number of comparisons.
 
 Same layers, columns and rule as the delta table above, for the metrics the verdict does not use. Mean is raw candidate minus reference; rank_pct: lower is better, so a negative mean favours the candidate.
 
@@ -248,6 +252,8 @@ min cosine 0.980967 at layer 36.
 | iso | nn_jaccard | namefam20 | -0.0021 | [-0.0050, +0.0011] | [-0.0059, +0.0015] | 6/20 |
 
 ### Information only: remaining metrics at the reference's layers (not part of the verdict)
+
+Descriptive, not part of the pre-registered primary family; intervals are nominal and not adjusted for the number of comparisons.
 
 Same layers, columns and rule as the delta table above, for the metrics the verdict does not use. Mean is raw candidate minus reference; rank_pct: lower is better, so a negative mean favours the candidate.
 

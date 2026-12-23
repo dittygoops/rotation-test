@@ -97,6 +97,37 @@ def extract_names(model, tok, names, lg=None, out=None):
     return out, nsel, [float(x) for x in mxabs]
 
 
+def extract_to_file(model, tok, names, nl, H, tmp, lg, run):
+    """Extract into an on-disk float16 array at `tmp` (peak RAM is the model plus a few MB). If a row overflows float16 the float16 file is dropped
+    and removed, and the whole extraction is repeated into a float32 array. Returns (out, nsel, max_abs, stored dtype name). Each allocation is
+    preceded by a free-disk check. Any failure removes the partial temp file."""
+    def alloc(dtype):
+        need = len(names) * nl * H * np.dtype(dtype).itemsize
+        free = shutil.disk_usage(os.path.dirname(os.path.abspath(tmp))).free
+        if not disk_ok(need, free):
+            sys.exit(f"{run}: not enough free disk for the {np.dtype(dtype).name} features: need {need} bytes (plus 10% and a 2 GiB reserve), free {free} bytes")
+        return np.lib.format.open_memmap(guard_write(tmp), mode="w+", dtype=dtype, shape=(len(names), nl, H))
+    out = None
+    try:
+        retry = None
+        try:
+            out = alloc(np.float16)
+            return (*extract_names(model, tok, names, lg, out=out), "float16")
+        except OverflowError as e:
+            retry = str(e)            # only record it here: inside this block the exception traceback keeps the float16 memmap alive
+        if lg:
+            lg.info(f"{run}: fp16 overflow ({retry}), repeating the extraction into float32")
+        out = None                    # the memmap is now unreferenced, so unlinking the file really frees its blocks
+        os.remove(tmp)
+        out = alloc(np.float32)
+        return (*extract_names(model, tok, names, lg, out=out), "float32")
+    except BaseException:
+        out = None
+        if os.path.exists(tmp):
+            os.remove(tmp)            # never leave a partial multi-GB temp file behind
+        raise
+
+
 def tokenizer_mismatches(ref_tok, tok, names):
     """Indices of prompts where input_ids or the name-span token indices (from offsets) differ between two tokenizers."""
     bad = []
@@ -167,30 +198,7 @@ def main(argv):
         tmp = npy + ".tmp.npy"
         # rows are written straight into an on-disk float16 array (peak RAM is the model plus a few MB). If any row overflows float16
         # the whole extraction is repeated into a float32 array (second pass; same as the old all-or-nothing fp32 fallback).
-        stored = "float16"
-
-        def alloc(dtype):
-            need = len(names) * nl * H * np.dtype(dtype).itemsize
-            free = shutil.disk_usage(os.path.dirname(os.path.abspath(tmp))).free
-            if not disk_ok(need, free):
-                sys.exit(f"{run}: not enough free disk for the {np.dtype(dtype).name} features: need {need} bytes (plus 10% and a 2 GiB reserve), free {free} bytes")
-            return np.lib.format.open_memmap(guard_write(tmp), mode="w+", dtype=dtype, shape=(len(names), nl, H))
-        try:
-            try:
-                out = alloc(np.float16)
-                out, nsel, mx_ = extract_names(model, tok, names, lg, out=out)
-            except OverflowError as e:
-                lg.info(f"{run}: fp16 overflow ({e}), repeating the extraction into float32")
-                out = None
-                os.remove(tmp)            # free the float16 file before the float32 one is allocated
-                stored = "float32"
-                out = alloc(np.float32)
-                out, nsel, mx_ = extract_names(model, tok, names, lg, out=out)
-        except BaseException:
-            out = None
-            if os.path.exists(tmp):
-                os.remove(tmp)            # never leave a partial multi-GB temp file behind
-            raise
+        out, nsel, mx_, stored = extract_to_file(model, tok, names, nl, H, tmp, lg, run)
         wall = time.time() - t0
         sanity = sanity_tokens(model, tok)
         out.flush()

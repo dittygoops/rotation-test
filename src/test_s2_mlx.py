@@ -89,7 +89,7 @@ def test_disk_ok():
     assert X.disk_ok(10, 12, reserve_bytes=0) is True and X.disk_ok(10, 10, reserve_bytes=0) is False
 
 
-def _fake(nan_at=None, big_at=None):
+def _fake(nan_at=None, big_at=None, period=10**9):
     """Fake model and tokenizer (no weights): one token per character, hidden states are constants, optionally NaN / 7e4 for molecule index j at layer 1."""
     import mlx.core as mx
     from types import SimpleNamespace
@@ -101,11 +101,12 @@ def _fake(nan_at=None, big_at=None):
 
     def hs(model, ids):
         out = []
+        jj = state["j"] % period
         for l in range(3):
             v = 1.0
-            if l == 1 and state["j"] == nan_at:
+            if l == 1 and jj == nan_at:
                 v = float("nan")
-            if l == 1 and state["j"] == big_at:
+            if l == 1 and jj == big_at:
                 v = 7e4
             out.append(mx.full((1, len(ids), 4), v))
         return out
@@ -144,9 +145,42 @@ def test_extract_overflow_only_fp16():
         X.hidden_states = old
 
 
+def test_fp16_memmap_released_before_float32_alloc():
+    import tempfile, weakref
+    old_h, old_open = X.hidden_states, np.lib.format.open_memmap
+    refs, alive_at_alloc = [], []
+
+    def spy(path, mode="r", dtype=None, shape=None, **k):
+        if np.dtype(dtype) == np.float32:
+            alive_at_alloc.append(refs[0]() is not None)
+            assert not os.path.exists(path), "float16 temp file still present at the float32 allocation"
+        m = old_open(path, mode=mode, dtype=dtype, shape=shape, **k)
+        if np.dtype(dtype) == np.float16:
+            refs.append(weakref.ref(m))
+        return m
+    np.lib.format.open_memmap = spy
+    try:
+        model, tok, X.hidden_states = _fake(big_at=1, period=3)
+        with tempfile.TemporaryDirectory() as d:
+            out, nsel, mx_, stored = X.extract_to_file(model, tok, ["a", "b", "c"], 3, 4, f"{d}/t.tmp.npy", None, "fake")
+            assert stored == "float32" and out.dtype == np.float32 and out[:, 1, 0].max() == np.float32(7e4), (stored, out.dtype, out[:, 1, 0])
+            assert alive_at_alloc == [False], alive_at_alloc
+            del out
+        with tempfile.TemporaryDirectory() as d:        # a non-finite row leaves no temp file behind
+            model, tok, X.hidden_states = _fake(nan_at=1)
+            try:
+                X.extract_to_file(model, tok, ["a", "b", "c"], 3, 4, f"{d}/t.tmp.npy", None, "fake")
+                assert False
+            except RuntimeError:
+                pass
+            assert not os.path.exists(f"{d}/t.tmp.npy")
+    finally:
+        np.lib.format.open_memmap, X.hidden_states = old_open, old_h
+
+
 if __name__ == "__main__":
     fails = 0
-    for t in [test_row_status, test_disk_ok, test_extract_nonfinite_raises_runtime_error, test_extract_overflow_only_fp16, test_matches_hf, test_tokenizer_identical]:
+    for t in [test_fp16_memmap_released_before_float32_alloc, test_row_status, test_disk_ok, test_extract_nonfinite_raises_runtime_error, test_extract_overflow_only_fp16, test_matches_hf, test_tokenizer_identical]:
         try:
             r = t(); print(r if isinstance(r, str) else "PASS", t.__name__ if not isinstance(r, str) else "")
         except Exception as e:
