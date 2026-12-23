@@ -293,6 +293,103 @@ def test_report_robustness_drops_molecules():
     b = s2_report.build(frames, best, bridges, ladder=["base_A_mean", "mB"], runs=runs, tables=tables, exclude_ids=set(range(0, 12)))
     assert a != b
 
+S0_BASELINE = [
+    '| model | table | contrast | subset | metric | mean | hier CI | cluster CI | verdict | robustness verdict |',
+    '| base_A_mean | struct v2 (s1..s4) | a. base_A_mean vs letters_name | common | top1 | -0.0417 | [-0.1667, +0.0000] | [-0.1250, +0.0000] | no reliable difference | no reliable difference |',
+    '| base_A_mean | struct v2 (s1..s4) | a. base_A_mean vs letters_name | common | top5 | -0.1250 | [-0.5417, +0.2917] | [-0.3333, +0.0833] | no reliable difference | no reliable difference |',
+    '| base_A_mean | struct v2 (s1..s4) | d. letters_name+base_A_mean vs letters_name@named | all | top1 | +0.0000 | [-0.0833, +0.1042] | [-0.0833, +0.0833] | no reliable difference | no reliable difference |',
+    '| base_A_mean | struct v2 (s1..s4) | d. letters_name+base_A_mean vs letters_name@named | all | top5 | +0.0208 | [-0.1667, +0.1667] | [-0.1250, +0.1875] | no reliable difference | no reliable difference |',
+    '| base_A_mean | struct v2 (s1..s4) | f. letters_name+base_A_mean vs letters_name+rand_A_mean | all | top1 | -0.0208 | [-0.1042, +0.0833] | [-0.1042, +0.0625] | no reliable difference | no reliable difference |',
+    '| base_A_mean | struct v2 (s1..s4) | f. letters_name+base_A_mean vs letters_name+rand_A_mean | all | top5 | -0.0833 | [-0.2917, +0.1255] | [-0.2708, +0.1250] | no reliable difference | no reliable difference |',
+    '| base_A_mean | namefam20 (s0..s19) | a. base_A_mean vs letters_name | common | top1 | +0.0000 | [-0.1667, +0.1667] | [-0.1667, +0.1667] | no reliable difference | no reliable difference |',
+    '| base_A_mean | namefam20 (s0..s19) | a. base_A_mean vs letters_name | common | top5 | +0.1250 | [-0.3333, +0.5833] | [-0.0844, +0.3750] | no reliable difference | no reliable difference |',
+    '| base_A_mean | namefam20 (s0..s19) | d. letters_name+base_A_mean vs letters_name@named | all | top1 | -0.0833 | [-0.1667, -0.0208] | [-0.1667, -0.0208] | B better | B better |',
+    '| base_A_mean | namefam20 (s0..s19) | d. letters_name+base_A_mean vs letters_name@named | all | top5 | -0.0833 | [-0.2708, +0.1042] | [-0.2917, +0.1042] | no reliable difference | no reliable difference |',
+    '| base_A_mean | namefam20 (s0..s19) | f. letters_name+base_A_mean vs letters_name+rand_A_mean | all | top1 | -0.0417 | [-0.1042, +0.0000] | [-0.1042, +0.0000] | no reliable difference | no reliable difference |',
+    '| base_A_mean | namefam20 (s0..s19) | f. letters_name+base_A_mean vs letters_name+rand_A_mean | all | top5 | +0.0625 | [-0.0833, +0.2083] | [-0.0833, +0.2083] | no reliable difference | no reliable difference |',
+    '| mB (exploratory) | struct v2 (s1..s4) | a. mB vs letters_name | common | top1 | +0.0417 | [-0.1250, +0.1667] | [-0.0833, +0.1667] | no reliable difference | no reliable difference |',
+    '| mB (exploratory) | struct v2 (s1..s4) | a. mB vs letters_name | common | top5 | -0.0833 | [-0.6250, +0.4167] | [-0.3333, +0.1667] | no reliable difference | no reliable difference |',
+    '| mB (exploratory) | struct v2 (s1..s4) | d. letters_name+mB vs letters_name@named | all | top1 | -0.0417 | [-0.1042, +0.0000] | [-0.1042, +0.0000] | no reliable difference | no reliable difference |',
+    '| mB (exploratory) | struct v2 (s1..s4) | d. letters_name+mB vs letters_name@named | all | top5 | -0.1667 | [-0.3542, +0.0000] | [-0.2708, -0.0417] | no reliable difference | B better |',
+    '| mB (exploratory) | struct v2 (s1..s4) | h. mB vs base_A_mean | all | top1 | +0.0000 | [-0.0833, +0.0833] | [-0.0833, +0.0833] | no reliable difference | no reliable difference |',
+    '| mB (exploratory) | struct v2 (s1..s4) | h. mB vs base_A_mean | all | top5 | -0.0208 | [-0.1875, +0.1458] | [-0.1667, +0.1250] | no reliable difference | no reliable difference |',
+    '| mB (exploratory) | struct v2 (s1..s4) | h. mB vs base_A_mean | common | top1 | +0.0833 | [+0.0000, +0.2083] | [+0.0000, +0.2083] | no reliable difference | no reliable difference |',
+    '| mB (exploratory) | struct v2 (s1..s4) | h. mB vs base_A_mean | common | top5 | +0.0417 | [-0.1667, +0.2500] | [-0.1250, +0.2083] | no reliable difference | no reliable difference |',
+    '| mB (exploratory) | namefam20 (s0..s19) | a. mB vs letters_name | common | top1 | -0.0417 | [-0.2500, +0.1667] | [-0.1667, +0.0833] | no reliable difference | no reliable difference |',
+    '| mB (exploratory) | namefam20 (s0..s19) | a. mB vs letters_name | common | top5 | +0.1250 | [-0.2500, +0.5417] | [-0.0833, +0.3333] | no reliable difference | no reliable difference |',
+    '| mB (exploratory) | namefam20 (s0..s19) | d. letters_name+mB vs letters_name@named | all | top1 | -0.0417 | [-0.1458, +0.0625] | [-0.1458, +0.0833] | no reliable difference | no reliable difference |',
+    '| mB (exploratory) | namefam20 (s0..s19) | d. letters_name+mB vs letters_name@named | all | top5 | -0.1458 | [-0.3333, +0.0417] | [-0.3542, +0.0417] | no reliable difference | no reliable difference |',
+    '| mB (exploratory) | namefam20 (s0..s19) | h. mB vs base_A_mean | all | top1 | -0.0625 | [-0.2292, +0.0833] | [-0.1458, +0.0208] | no reliable difference | no reliable difference |',
+    '| mB (exploratory) | namefam20 (s0..s19) | h. mB vs base_A_mean | all | top5 | -0.0833 | [-0.2708, +0.1042] | [-0.2500, +0.1042] | no reliable difference | no reliable difference |',
+    '| mB (exploratory) | namefam20 (s0..s19) | h. mB vs base_A_mean | common | top1 | -0.0417 | [-0.2500, +0.1667] | [-0.1667, +0.0833] | no reliable difference | no reliable difference |',
+    '| mB (exploratory) | namefam20 (s0..s19) | h. mB vs base_A_mean | common | top5 | +0.0000 | [-0.2917, +0.2917] | [-0.2917, +0.2500] | no reliable difference | no reliable difference |',
+    '| mC (exploratory) | pending (no per-query file) | | | | | | | | |',
+]
+
+
+def test_pair_target():
+    import s2_report
+    frames, best, runs, bridges, tables = _report_inputs()
+    frames["base_A_mean"] = pd.concat([frames["base_A_mean"], _synth("base_A_mean", [("letters_name+base_A_mean", "ridge_concat", 512, "iso")], {}, 9,
+                                                                    ["struct_s1", "struct_s2", "namefam20_s0", "namefam20_s1"])])
+    frames["_bases"] = pd.concat([frames["_bases"], _synth("_bases", [("letters_name@named", "ridge_concat", 256, "iso")], {}, 8,
+                                                          ["struct_s1", "struct_s2", "namefam20_s0", "namefam20_s1"])])
+    a, b, _ = s2_report._pair(frames, "d", "base_A_mean", runs, tg="iso")
+    assert a is not None and b is not None and set(a["target"]) == {"iso"} and set(b["target"]) == {"iso"}
+    a, b, _ = s2_report._pair(frames, "d", "base_A_mean", runs)
+    assert set(a["target"]) == {"pom"} and set(b["target"]) == {"pom"}
+    a, b, _ = s2_report._pair(frames, "a", "base_A_mean", runs, tg="iso")
+    assert set(a["target"]) == {"iso"} and set(b["target"]) == {"iso"}
+
+
+def _build_all(ladder):
+    import s2_report
+    frames, best, runs, bridges, tables = _report_inputs()
+    return s2_report.build(frames, best, bridges, ladder=ladder, runs=runs, tables=tables, exclude_ids={0, 1})
+
+
+def _sect(txt, a, b=None):
+    i = txt.index(a)
+    return txt[i:txt.index(b, i)] if b else txt[i:]
+
+
+def test_report_all_metrics_sections():
+    import s2_report
+    txt = _build_all(["base_A_mean", "mB", "mC"])
+    desc = "Descriptive, not part of the pre-registered primary family; intervals are nominal and not adjusted for the number of comparisons."
+    for h in ("## 2b. All-metric contrasts (descriptive)", "## 2c. Agreement grid (descriptive)", "### Combinations (ridge_concat)"):
+        assert h in txt, h
+    assert desc in txt and "rank_pct: lower is better" in txt
+    assert any(l.startswith("| model | size | precision | layer (rel) |") and "| top1 | top5 | rank_pct | nn_jaccard |" in l for l in txt.split("\n"))
+    b2 = _sect(txt, "## 2b.", "## 2c.")
+    assert any("| iso | rank_pct |" in l for l in b2.split("\n"))
+    assert "Mean is raw A minus B; for rank_pct a negative mean favours A." in b2
+    assert "base_A_mean (random weights)" in _sect(txt, "## 1.", "### Combinations") or "rand_A_mean (random weights)" in _sect(txt, "## 1.", "### Combinations")
+    assert chr(0x2014) not in txt
+    # 2c: every grid row has 8 symbol cells
+    grid = [l for l in _sect(txt, "## 2c.", "## 3.").split("\n") if l.startswith("| ") and "pom top1" not in l]
+    assert grid and all(len(l.split("|")) == 11 for l in grid), grid[:2]
+    assert any("a. base_A_mean vs letters_name (systematic)" in l for l in grid)
+    assert any("f. letters_name+base_A_mean vs letters_name+rand_A_mean" in l for l in grid)
+    assert "f. letters_name+mB" not in txt
+    # iso d/f/g use iso ridge frames; the synthetic ones have none, so those cells are pending, never n/a
+    assert any("| iso | top1 | pending" in l for l in b2.split("\n") if "d. letters_name+base_A_mean" in l)
+
+
+def test_report_pending_model_all_sections():
+    txt = _build_all(["base_A_mean", "mC"])
+    for a, b in (("## 1. ", "### Combinations"), ("### Combinations", "## 2. "), ("## 2b.", "## 2c."), ("## 2c.", "## 3.")):
+        s = _sect(txt, a, b)
+        assert any("mC" in l and "pending" in l for l in s.split("\n")), a
+        assert not any("mC" in l and "n/a" in l for l in s.split("\n")), a
+
+
+def test_primary_section_unchanged():
+    txt = _build_all(["base_A_mean", "mB", "mC"])
+    s0 = _sect(txt, "## 0.", "## 1.")
+    assert [l for l in s0.split("\n") if l.startswith("| ")] == S0_BASELINE
+    assert "Section 2b and the agreement grid in section 2c show every contrast on all four metrics and both targets." in s0
+
 
 if __name__ == "__main__":
     for k, f in list(globals().items()):

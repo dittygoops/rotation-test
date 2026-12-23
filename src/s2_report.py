@@ -7,8 +7,8 @@ import os, sys, json
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np
 import pandas as pd
-from s1f_stats import paired_delta, perq_values
-from s1f_report import struct_s0_test, _drop_mols, _fmt, _ms, _ci
+from s1f_stats import paired_delta, perq_values, METRICS
+from s1f_report import struct_s0_test, _drop_mols, _fmt, _ms, _ci, _symbol, agreement_grid, LEGEND, DESC
 
 LADDER = ["q0p5b_mean", "base_A_mean", "q3b_bf16_mean", "q7b_4bit_mean", "q14b_4bit_mean"]
 TABLES = {"struct_v2": [f"struct_s{i}" for i in range(1, 5)], "namefam20": [f"namefam20_s{i}" for i in range(20)]}
@@ -19,6 +19,9 @@ DTYPE_LABEL = {"fp32": "fp32", "bf16": "bf16", "4bit": "4-bit"}
 # (id, subsets) per trained model M; A and B are defined in _pair
 PRIMARY = [("a", ("common",)), ("d", ("all",)), ("f", ("all",)), ("h", ("all", "common"))]
 EXPLORATORY = [("g", ("all",)), ("a", ("all", "systematic"))]
+# descriptive contrasts of sections 2b and 2c: every contrast on all four metrics and both targets
+DESCRIPTIVE = [("a", ("all", "common", "systematic")), ("d", ("all",)), ("f", ("all",)), ("g", ("all",)), ("h", ("all", "common"))]
+TARGETS = ("pom", "iso")
 SUB = {"all": None, "common": "common", "systematic": "systematic"}
 NOTE = ("Verdicts require two 95% percentile bootstrap intervals to exclude zero: a split-then-query bootstrap and a molecule-cluster bootstrap "
         "that resamples molecules shared across overlapping splits with fitted models held fixed. Intervals are per contrast, not adjusted for the "
@@ -66,26 +69,26 @@ def _wproc(frames, run, fs, tg):
     return _get(frames, run, fs, "wproc", tg, 256)
 
 
-def _pair(frames, cid, M, runs):
-    """(A frame, B frame, label) of contrast cid for trained model M, or (None, None, label) when a side is missing; label None when not defined for M."""
+def _pair(frames, cid, M, runs, tg="pom"):
+    """(A frame, B frame, label) of contrast cid for trained model M on target tg, or (None, None, label) when a side is missing; label None when not defined for M."""
     rand = runs[M]["rand"]
     if cid == "a":
-        return _wproc(frames, M, M, "pom"), _wproc(frames, "_bases", "letters_name", "pom"), f"a. {M} vs letters_name"
+        return _wproc(frames, M, M, tg), _wproc(frames, "_bases", "letters_name", tg), f"a. {M} vs letters_name"
     if cid == "d":
-        return (_get(frames, M, f"letters_name+{M}", "ridge_concat", "pom"), _get(frames, "_bases", "letters_name@named", "ridge_concat", "pom"),
+        return (_get(frames, M, f"letters_name+{M}", "ridge_concat", tg), _get(frames, "_bases", "letters_name@named", "ridge_concat", tg),
                 f"d. letters_name+{M} vs letters_name@named")
     if cid == "f":
         if not rand:
             return None, None, None
-        return (_get(frames, M, f"letters_name+{M}", "ridge_concat", "pom"), _get(frames, rand, f"letters_name+{rand}", "ridge_concat", "pom"),
+        return (_get(frames, M, f"letters_name+{M}", "ridge_concat", tg), _get(frames, rand, f"letters_name+{rand}", "ridge_concat", tg),
                 f"f. letters_name+{M} vs letters_name+{rand}")
     if cid == "g":
-        return (_get(frames, M, f"chem_fp+{M}", "ridge_concat", "pom"), _get(frames, "_bases", "chem_fp@named", "ridge_concat", "pom"),
+        return (_get(frames, M, f"chem_fp+{M}", "ridge_concat", tg), _get(frames, "_bases", "chem_fp@named", "ridge_concat", tg),
                 f"g. chem_fp+{M} vs chem_fp@named")
     if cid == "h":
         if M == HREF:
             return None, None, None
-        return _wproc(frames, M, M, "pom"), _wproc(frames, HREF, HREF, "pom"), f"h. {M} vs {HREF}"
+        return _wproc(frames, M, M, tg), _wproc(frames, HREF, HREF, tg), f"h. {M} vs {HREF}"
     raise ValueError(cid)
 
 
@@ -153,11 +156,13 @@ def _section0(models, frames, runs, bridges, tables, excl):
          "no struct split file is supplied. Ranks are not recomputed after the removal.\n",
          "A model is marked exploratory when its precision bridge is NOT EQUIVALENT or pending: q3b_bf16_mean if bridge 1 fails, every 4-bit model "
          "(7B, 14B) if bridge 2 or 3 fails (see section 3).\n"]
-    return L + _contrast_lines(models, frames, runs, bridges, tables, PRIMARY, excl, True) + [""]
+    return L + _contrast_lines(models, frames, runs, bridges, tables, PRIMARY, excl, True) + [
+        "", "Section 2b and the agreement grid in section 2c show every contrast on all four metrics and both targets.\n"]
 
 
-def _mean_sd(frames, run, fs, tg, metric, splits, sub):
-    g = _wproc(frames, run, fs, tg)
+def _mean_sd(frames, run, fs, tg, metric, splits, sub, method="wproc"):
+    """mean +- sd over splits of a config's metric; wproc rows are filtered to k=256, ridge_concat rows are not filtered by k."""
+    g = _wproc(frames, run, fs, tg) if method == "wproc" else _get(frames, run, fs, method, tg)
     if g is None:
         return None
     vals = []
@@ -171,29 +176,67 @@ def _mean_sd(frames, run, fs, tg, metric, splits, sub):
     return _ms(vals) if vals else None
 
 
+def _cells(frames, run, fs, tg, splits, sub, method="wproc"):
+    """The four metric cells of one config, n/a where a metric has no data, pending when the frame is absent."""
+    g = _wproc(frames, run, fs, tg) if method == "wproc" else _get(frames, run, fs, method, tg)
+    if g is None:
+        return ["pending"] * len(METRICS)
+    return [_mean_sd(frames, run, fs, tg, m, splits, sub, method) or "n/a" for m in METRICS]
+
+
+def _rand_controls(models, runs):
+    """Random-control runs registered as some ladder model's rand, in ladder order, deduplicated."""
+    return list(dict.fromkeys(runs[M]["rand"] for M in models if runs[M]["rand"]))
+
+
+def _run_info(run, runs):
+    from common_s2 import RUNS
+    return runs.get(run) or RUNS[run]
+
+
 def _section1(models, frames, best, runs, bridges, tables):
     L = ["## 1. Scaling table\n",
-         "Mean ± sd over the table's splits, wproc k=256, each model at its own struct_s0-chosen layers (layer, relative depth = layer / num_hidden_layers). "
-         "Pom top1 and top5, iso nn_jaccard. Reference rows: letters_name (spelling) and chem_fp (structure). Rows with no per-query file yet are pending.\n"]
+         "Mean \u00b1 sd over the table's splits, wproc k=256, each model at its own struct_s0-chosen layers for the target shown "
+         "(layer, relative depth = layer / num_hidden_layers). Four metrics, one table per target. rank_pct: lower is better. "
+         "Reference rows: letters_name (spelling) and chem_fp (structure). Random-control rows are the untrained twins of the ladder models. "
+         "Rows with no per-query file yet are pending.\n"]
+    rows = [(M, _label(M, runs, bridges), M) for M in models] + [(R, f"{R} (random weights)", R) for R in _rand_controls(models, runs)]
     for tname, splits in tables.items():
         for sn in ("all", "common"):
-            L += [f"### {TABLE_LABEL[tname]}, {sn} test names\n",
-                  "| model | size | precision | pom layer (rel) | iso layer (rel) | pom top1 | pom top5 | iso nn_jaccard |", "|---|---|---|---|---|---|---|---|"]
-            for M in models:
-                r = runs[M]
-                head = f"| {_label(M, runs, bridges)} | {r['size']} | {DTYPE_LABEL[r['dtype']]} |"
-                if not _present(M, frames) or M not in best:
-                    L.append(head + " pending | pending | pending | pending | pending |")
-                    continue
-                b = best[M]
-                lay = lambda t: f"{b[f'wproc_{t}']} ({b[f'wproc_{t}'] / b['n_layers']:.2f})"
-                cells = [_mean_sd(frames, M, M, "pom", "top1", splits, SUB[sn]), _mean_sd(frames, M, M, "pom", "top5", splits, SUB[sn]),
-                         _mean_sd(frames, M, M, "iso", "nn_jaccard", splits, SUB[sn])]
-                L.append(head + f" {lay('pom')} | {lay('iso')} | " + " | ".join(c or "n/a" for c in cells) + " |")
-            for fs in ("letters_name", "chem_fp"):
-                cells = [_mean_sd(frames, "_bases", fs, "pom", "top1", splits, SUB[sn]), _mean_sd(frames, "_bases", fs, "pom", "top5", splits, SUB[sn]),
-                         _mean_sd(frames, "_bases", fs, "iso", "nn_jaccard", splits, SUB[sn])]
-                L.append(f"| {fs} | reference | n/a | n/a | n/a | " + " | ".join(c or "n/a" for c in cells) + " |")
+            for tg in TARGETS:
+                L += [f"### {TABLE_LABEL[tname]}, {sn} test names, target {tg}\n",
+                      "| model | size | precision | layer (rel) | top1 | top5 | rank_pct | nn_jaccard |", "|---|---|---|---|---|---|---|---|"]
+                for M, lab, run in rows:
+                    r = _run_info(run, runs)
+                    head = f"| {lab} | {r['size']} | {DTYPE_LABEL[r['dtype']]} |"
+                    if not _present(run, frames) or run not in best:
+                        L.append(head + " pending | " + " | ".join(["pending"] * len(METRICS)) + " |")
+                        continue
+                    b = best[run]
+                    lay = f"{b[f'wproc_{tg}']} ({b[f'wproc_{tg}'] / b['n_layers']:.2f})"
+                    L.append(head + f" {lay} | " + " | ".join(_cells(frames, run, run, tg, splits, SUB[sn])) + " |")
+                for fs in ("letters_name", "chem_fp"):
+                    L.append(f"| {fs} | reference | n/a | n/a | " + " | ".join(_cells(frames, "_bases", fs, tg, splits, SUB[sn])) + " |")
+                L.append("")
+    return L
+
+
+def _section1b(models, frames, runs, bridges, tables):
+    L = ["### Combinations (ridge_concat)\n",
+         "Ridge on concatenated train-fit PCA blocks; compare only within this table (the ridge pipeline scores letters_name lower than wproc does). "
+         "Subset all; mean \u00b1 sd over the table's splits. rank_pct: lower is better.\n"]
+    sets = [("letters_name@named", "_bases", "letters_name@named")]
+    for M in models:
+        sets.append((f"letters_name+{M}", M, f"letters_name+{M}"))
+        if runs[M]["rand"]:
+            sets.append((f"letters_name+rand({M})", runs[M]["rand"], f"letters_name+{runs[M]['rand']}"))
+    sets.append(("chem_fp@named", "_bases", "chem_fp@named"))
+    sets += [(f"chem_fp+{M}", M, f"chem_fp+{M}") for M in models]
+    for tname, splits in tables.items():
+        for tg in TARGETS:
+            L += [f"#### {TABLE_LABEL[tname]}, target {tg}\n", "| feature set | top1 | top5 | rank_pct | nn_jaccard |", "|---|---|---|---|---|"]
+            for name, run, fs in sets:
+                L.append(f"| {name} | " + " | ".join(_cells(frames, run, fs, tg, splits, None, "ridge_concat")) + " |")
             L.append("")
     return L
 
@@ -203,6 +246,81 @@ def _section2(models, frames, runs, bridges, tables):
          "Not part of the primary family. g: chem_fp+M vs chem_fp@named (all). a on all and systematic test names (the primary a is on common). "
          "Target pom; same rule, same tables.\n"]
     return L + _contrast_lines(models, frames, runs, bridges, tables, EXPLORATORY, None, False) + [""]
+
+
+def _descriptive_results(models, frames, runs, tables):
+    """{(M, table, cid, subset, tg, metric): paired_delta result or None}, computed once for sections 2b and 2c."""
+    res = {}
+    for M in models:
+        if not _present(M, frames):
+            continue
+        for tname, splits in tables.items():
+            for cid, subs in DESCRIPTIVE:
+                for tg in TARGETS:
+                    pa, pb, name = _pair(frames, cid, M, runs, tg)
+                    if name is None:
+                        continue
+                    for sn in subs:
+                        for m in METRICS:
+                            res[(M, tname, cid, sn, tg, m)] = _delta(pa, pb, m, splits, SUB[sn])
+    return res
+
+
+def _section2b(models, frames, runs, bridges, tables, res):
+    L = ["## 2b. All-metric contrasts (descriptive)\n", DESC + "\n",
+         "Every ladder contrast on all four metrics and both targets, same rule and tables as section 2. "
+         "Mean is raw A minus B; for rank_pct a negative mean favours A. rank_pct: lower is better.\n",
+         "| model | table | contrast | subset | target | metric | mean | hier CI | cluster CI | verdict |", "|---|---|---|---|---|---|---|---|---|---|"]
+    skipped = []
+    for M in models:
+        lab = _label(M, runs, bridges)
+        if not _present(M, frames):
+            L.append(f"| {lab} | pending (no per-query file) |" + " |" * 8)
+            continue
+        for tname in tables:
+            for cid, subs in DESCRIPTIVE:
+                name = _pair(frames, cid, M, runs)[2]
+                if name is None:
+                    if cid == "f":
+                        skipped.append(M)
+                    continue
+                for sn in subs:
+                    for tg in TARGETS:
+                        for m in METRICS:
+                            r = res[(M, tname, cid, sn, tg, m)]
+                            pre = f"| {lab} | {TABLE_LABEL[tname]} | {name} | {sn} | {tg} | {m} | "
+                            if r is None:
+                                L.append(pre + " | ".join(["pending"] * 4) + " |")
+                            else:
+                                L.append(pre + f"{_fmt(r['mean'])} | {_ci(r['lo'], r['hi'])} | {_ci(r['lo_clu'], r['hi_clu'])} | {r['verdict']} |")
+    for M in dict.fromkeys(skipped):
+        L.append(f"\nf skipped for {M}: no random control in the registry.")
+    return L + [""]
+
+
+def _section2c(models, frames, runs, bridges, tables, res):
+    L = ["## 2c. Agreement grid (descriptive)\n", DESC + "\n", LEGEND + "\n"]
+    keys, lab, skipped = [], {}, []
+    for M in models:
+        if not _present(M, frames):
+            keys.append((M, None, None))
+            lab[(M, None, None)] = f"{_label(M, runs, bridges)}: pending (no per-query file)"
+            continue
+        for cid, subs in DESCRIPTIVE:
+            name = _pair(frames, cid, M, runs)[2]
+            if name is None:
+                if cid == "f":
+                    skipped.append(M)
+                continue
+            for sn in subs:
+                keys.append((M, cid, sn))
+                lab[(M, cid, sn)] = f"{_label(M, runs, bridges)}: {name} ({sn})"
+    for tname in tables:
+        rows = {(k, tg, m): res.get((k[0], tname, k[1], k[2], tg, m)) for k in keys for tg in TARGETS for m in METRICS}
+        L += [f"### {TABLE_LABEL[tname]}\n"] + agreement_grid(rows, keys, lambda k: lab[k]) + [""]
+    for M in dict.fromkeys(skipped):
+        L.append(f"f skipped for {M}: no random control in the registry.\n")
+    return L
 
 
 def _section3(bridges, best=None, act=None):
@@ -231,8 +349,10 @@ def build(frames, best, bridges, ladder=None, runs=None, tables=None, exclude_id
     L = ["# Stage 2 conclusions\n", NOTE,
          "Stage 2 scaling ladder: Qwen2.5 base models, mean-pooled name-span hidden states, frozen stage 1 retrieval protocol. "
          "Models without a per-query file are listed as pending; re-run `src/s2_report.py` once their files exist.\n"]
+    res = _descriptive_results(ladder, frames, runs, tables)
     out = L + _section0(ladder, frames, runs, bridges, tables, exclude_ids) + _section1(ladder, frames, best, runs, bridges, tables) \
-        + _section2(ladder, frames, runs, bridges, tables) + _section3(bridges, best, act)
+        + _section1b(ladder, frames, runs, bridges, tables) + _section2(ladder, frames, runs, bridges, tables) \
+        + _section2b(ladder, frames, runs, bridges, tables, res) + _section2c(ladder, frames, runs, bridges, tables, res) + _section3(bridges, best, act)
     return "\n".join(out)
 
 
