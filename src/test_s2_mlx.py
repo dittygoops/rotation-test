@@ -178,9 +178,98 @@ def test_fp16_memmap_released_before_float32_alloc():
         np.lib.format.open_memmap, X.hidden_states = old_open, old_h
 
 
+def test_prealloc_allocates_blocks_and_keeps_data():
+    import tempfile
+    with tempfile.TemporaryDirectory() as d:
+        f = f"{d}/a.npy"
+        mm = np.lib.format.open_memmap(f, mode="w+", dtype=np.float16, shape=(40, 3, 4096))      # about 1 MB
+        size = 40 * 3 * 4096 * 2
+        sparse = os.stat(f).st_blocks * 512
+        X.prealloc(mm, block_bytes=100_000)
+        assert os.stat(f).st_blocks * 512 >= size, (sparse, os.stat(f).st_blocks * 512, size)
+        assert not mm.any()
+        mm[:] = 3.0; mm.flush(); del mm
+        assert (np.load(f) == 3.0).all()
+
+
+def test_extraction_bit_identical_with_prealloc_and_stale_tmp_removed():
+    import tempfile
+    old_h, old_du = X.hidden_states, X.shutil.disk_usage
+    seen = []
+    try:
+        model, tok, X.hidden_states = _fake()
+        ref = X.extract_names(model, tok, ["a", "bb", "ccc"], out=np.zeros((3, 3, 4), np.float16))[0]
+        model, tok, X.hidden_states = _fake()
+        with tempfile.TemporaryDirectory() as d:
+            tmp = f"{d}/t.tmp.npy"
+            open(tmp, "wb").write(b"stale" * 1000)
+
+            def du(p):
+                seen.append(os.path.exists(tmp))
+                return old_du(p)
+            X.shutil.disk_usage = du
+            out, nsel, mx_, stored = X.extract_to_file(model, tok, ["a", "bb", "ccc"], 3, 4, tmp, None, "fake")
+            assert seen == [False], seen              # the stale temp file was gone before free space was measured
+            assert stored == "float16" and np.array_equal(np.asarray(out), ref)
+            del out
+    finally:
+        X.hidden_states, X.shutil.disk_usage = old_h, old_du
+
+
+def test_post_failure_removes_tmp():
+    import tempfile
+    old = X.hidden_states
+    try:
+        for exc in (AssertionError("boom"), KeyboardInterrupt()):
+            model, tok, X.hidden_states = _fake()
+            with tempfile.TemporaryDirectory() as d:
+                def post(arr):
+                    raise exc
+                try:
+                    X.extract_to_file(model, tok, ["a", "b"], 3, 4, f"{d}/t.tmp.npy", None, "fake", post=post)
+                    assert False
+                except type(exc):
+                    pass
+                assert not os.path.exists(f"{d}/t.tmp.npy")
+    finally:
+        X.hidden_states = old
+
+
+def test_preflight_checks_before_load():
+    import tempfile, json as _j
+    old_du = X.shutil.disk_usage
+    class Lg:
+        def __init__(self): self.w = []
+        def warning(self, m): self.w.append(m)
+    try:
+        with tempfile.TemporaryDirectory() as d:
+            _j.dump({"num_hidden_layers": 27, "hidden_size": 3584}, open(f"{d}/config.json", "w"))
+            tmp = f"{d}/x.npy.tmp.npy"
+            open(tmp, "wb").write(b"stale")
+            n = 4963
+            need16, need32 = n * 28 * 3584 * 2, n * 28 * 3584 * 4
+            gib2 = 2 * 1024**3
+            X.shutil.disk_usage = lambda p: type("U", (), {"free": int(1.1 * need16 + gib2 - 1)})()
+            try:
+                X.preflight("r", d, n, tmp); assert False
+            except SystemExit as e:
+                assert "float16" in str(e) and "nothing was loaded" in str(e)
+            assert not os.path.exists(tmp)
+            lg = Lg()
+            X.shutil.disk_usage = lambda p: type("U", (), {"free": int(1.1 * need16 + gib2 + 1)})()
+            X.preflight("r", d, n, tmp, lg)
+            assert len(lg.w) == 1 and "float32 retry" in lg.w[0]
+            lg = Lg()
+            X.shutil.disk_usage = lambda p: type("U", (), {"free": int(1.1 * need32 + gib2 + 1)})()
+            X.preflight("r", d, n, tmp, lg)
+            assert lg.w == []
+    finally:
+        X.shutil.disk_usage = old_du
+
+
 if __name__ == "__main__":
     fails = 0
-    for t in [test_fp16_memmap_released_before_float32_alloc, test_row_status, test_disk_ok, test_extract_nonfinite_raises_runtime_error, test_extract_overflow_only_fp16, test_matches_hf, test_tokenizer_identical]:
+    for t in [test_prealloc_allocates_blocks_and_keeps_data, test_extraction_bit_identical_with_prealloc_and_stale_tmp_removed, test_post_failure_removes_tmp, test_preflight_checks_before_load, test_fp16_memmap_released_before_float32_alloc, test_row_status, test_disk_ok, test_extract_nonfinite_raises_runtime_error, test_extract_overflow_only_fp16, test_matches_hf, test_tokenizer_identical]:
         try:
             r = t(); print(r if isinstance(r, str) else "PASS", t.__name__ if not isinstance(r, str) else "")
         except Exception as e:

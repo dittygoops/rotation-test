@@ -28,6 +28,40 @@ def disk_ok(need_bytes, free_bytes, reserve_bytes=2 * 1024**3):
     return free_bytes >= 1.1 * need_bytes + reserve_bytes
 
 
+PREALLOC_BLOCK = 64 * 1024**2     # bytes written per step when preallocating the temp file
+
+
+def prealloc(mm, block_bytes=PREALLOC_BLOCK):
+    """Force real disk blocks for a freshly created (sparse) memmap by writing zeros in blocks, so a disk shortage fails here with an ordinary
+    OSError instead of a SIGBUS later while rows are written. Every row is overwritten afterwards, so the final bytes are unchanged."""
+    n = mm.shape[0]
+    step = max(1, block_bytes // max(1, mm[0].nbytes))
+    for a in range(0, n, step):
+        mm[a:a + step] = 0
+        mm.flush()
+
+
+def remove_stale(tmp):
+    """Remove a leftover temp file of a killed run, so it is not counted against (or mistaken for) free space."""
+    if os.path.exists(tmp):
+        os.remove(tmp)
+
+
+def preflight(run, path, n_mols, tmp, lg=None):
+    """Disk check before the model is loaded, from the snapshot's config.json. Exits if the float16 array cannot fit; warns up front if a float32
+    retry (only reachable on a float16 overflow) would not fit."""
+    with open(os.path.join(path, "config.json")) as f:
+        cfg = json.load(f)
+    shape_elems = n_mols * (int(cfg["num_hidden_layers"]) + 1) * int(cfg["hidden_size"])
+    remove_stale(tmp)
+    free = shutil.disk_usage(os.path.dirname(os.path.abspath(tmp))).free
+    need16, need32 = shape_elems * 2, shape_elems * 4
+    if not disk_ok(need16, free):
+        sys.exit(f"{run}: not enough free disk for the float16 features: need {need16} bytes (plus 10% and a 2 GiB reserve), free {free} bytes; nothing was loaded")
+    if not disk_ok(need32, free) and lg:
+        lg.warning(f"{run}: free disk ({free} bytes) would not fit a float32 retry ({need32} bytes plus reserve); a float16 overflow would abort the run")
+
+
 def load_mlx(path, fp32=False):
     """Load a local snapshot with mlx_lm (local path, no network). fp32=True casts every parameter to float32 (used for the HF match test)."""
     import mlx.core as mx
@@ -97,30 +131,38 @@ def extract_names(model, tok, names, lg=None, out=None):
     return out, nsel, [float(x) for x in mxabs]
 
 
-def extract_to_file(model, tok, names, nl, H, tmp, lg, run):
+def extract_to_file(model, tok, names, nl, H, tmp, lg, run, post=None):
     """Extract into an on-disk float16 array at `tmp` (peak RAM is the model plus a few MB). If a row overflows float16 the float16 file is dropped
     and removed, and the whole extraction is repeated into a float32 array. Returns (out, nsel, max_abs, stored dtype name). Each allocation is
-    preceded by a free-disk check. Any failure removes the partial temp file."""
+    preceded by a free-disk check and preallocated on disk. `post(out)`, if given, runs on the finished array inside the cleanup (e.g. sanity
+    checks), so its failure also removes the temp file. Any failure removes the partial temp file."""
     def alloc(dtype):
+        remove_stale(tmp)
         need = len(names) * nl * H * np.dtype(dtype).itemsize
         free = shutil.disk_usage(os.path.dirname(os.path.abspath(tmp))).free
         if not disk_ok(need, free):
             sys.exit(f"{run}: not enough free disk for the {np.dtype(dtype).name} features: need {need} bytes (plus 10% and a 2 GiB reserve), free {free} bytes")
-        return np.lib.format.open_memmap(guard_write(tmp), mode="w+", dtype=dtype, shape=(len(names), nl, H))
+        mm = np.lib.format.open_memmap(guard_write(tmp), mode="w+", dtype=dtype, shape=(len(names), nl, H))
+        prealloc(mm)
+        return mm
     out = None
     try:
-        retry = None
+        retry, res, stored = None, None, None
         try:
             out = alloc(np.float16)
-            return (*extract_names(model, tok, names, lg, out=out), "float16")
+            res, stored = extract_names(model, tok, names, lg, out=out), "float16"
         except OverflowError as e:
             retry = str(e)            # only record it here: inside this block the exception traceback keeps the float16 memmap alive
-        if lg:
-            lg.info(f"{run}: fp16 overflow ({retry}), repeating the extraction into float32")
-        out = None                    # the memmap is now unreferenced, so unlinking the file really frees its blocks
-        os.remove(tmp)
-        out = alloc(np.float32)
-        return (*extract_names(model, tok, names, lg, out=out), "float32")
+        if retry is not None:
+            if lg:
+                lg.info(f"{run}: fp16 overflow ({retry}), repeating the extraction into float32")
+            out = None                # the memmap is now unreferenced, so unlinking the file really frees its blocks
+            os.remove(tmp)
+            out = alloc(np.float32)
+            res, stored = extract_names(model, tok, names, lg, out=out), "float32"
+        if post is not None:
+            post(out)
+        return (*res, stored)
     except BaseException:
         out = None
         if os.path.exists(tmp):
@@ -189,21 +231,26 @@ def main(argv):
         npy, idp, metap = feat_paths(run)
         r = RUNS[run]
         path = snap_path(r["repo"], r["rev"])
+        tmp = npy + ".tmp.npy"
+        preflight(run, path, len(names), tmp, lg)
         model = load_mlx(path)
         tok = toks[run]
         act = str(model.model.embed_tokens.scales.dtype) if hasattr(model.model.embed_tokens, "scales") else str(model.model.embed_tokens.weight.dtype)
         lg.info(f"{run}: loaded {r['repo']}@{r['rev']} dtype {r['dtype']} init {r['init']} activation dtype {act}")
         t0 = time.time()
         nl, H = int(model.args.num_hidden_layers) + 1, int(model.args.hidden_size)
-        tmp = npy + ".tmp.npy"
         # rows are written straight into an on-disk float16 array (peak RAM is the model plus a few MB). If any row overflows float16
         # the whole extraction is repeated into a float32 array (second pass; same as the old all-or-nothing fp32 fallback).
-        out, nsel, mx_, stored = extract_to_file(model, tok, names, nl, H, tmp, lg, run)
+        sanity_box = []
+
+        def post(arr):
+            sanity_box.append(sanity_tokens(model, tok))
+            arr.flush()
+            # finite check, one layer at a time (never a full-size temporary)
+            assert all(np.isfinite(arr[:, l]).all() for l in range(nl))
+        out, nsel, mx_, stored = extract_to_file(model, tok, names, nl, H, tmp, lg, run, post=post)
         wall = time.time() - t0
-        sanity = sanity_tokens(model, tok)
-        out.flush()
-        # finite check, one layer at a time (never a full-size temporary)
-        assert all(np.isfinite(out[:, l]).all() for l in range(nl))
+        sanity = sanity_box[0]
         meta = dict(run=run, repo=r["repo"], rev=r["rev"], dtype=r["dtype"], init=r["init"],
                     n_layers=int(model.args.num_hidden_layers), hidden=int(model.args.hidden_size), stored_dtype=stored,
                     max_abs_per_layer=mx_, span_tokens_mean=float(np.mean(nsel)), span_tokens_max=int(max(nsel)),
