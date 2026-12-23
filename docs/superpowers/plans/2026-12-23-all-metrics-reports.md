@@ -99,3 +99,30 @@ New report layout (sections 0 and 3 unchanged apart from one pointer sentence at
 - [ ] **Step 4: Run** `.venv-llm/bin/python -I src/test_s2.py`; expected `ALL STAGE 2 TESTS PASSED`. Also run `src/test_s1f.py`.
 - [ ] **Step 5: Regenerate** with `.venv-llm/bin/python -I src/s2_report.py`. Verify: (1) `git diff results/v2/s2_conclusions.md` removes no line from sections 0, 2 and 3 apart from the old section-1 table lines; (2) the old section-1 numbers (pom top1, pom top5, iso nn_jaccard per model and reference) all reappear verbatim in the new section-1 tables (write a 10-line throwaway check in the scratchpad, not in the repo, and paste its output in the report).
 - [ ] **Step 6: Commit** `src/s2_report.py src/test_s2.py results/v2/s2_conclusions.md` with message "s2 report: all four metrics on both targets, combinations table, descriptive contrasts and agreement grid".
+
+### Task 3: Stage 2 leftovers and review carry-overs
+
+Added 2026-12-23 after Tasks 1 and 2 (user asked what item 15 of the stage 2 rulings needs; controller folded it in here).
+
+**Files:**
+- Modify: `src/s2_extract_mlx.py`, `src/s2_compare.py`, `src/s2_report.py`, `src/s1f_report.py`, `scripts/s2_ladder.sh`, `docs/PROTOCOL_v2.md` (section K), `README.md`
+- Test: `src/test_s2.py`, `src/test_s2_mlx.py`, `src/test_s1f.py`
+
+**Interfaces:**
+- Produces in `src/s2_extract_mlx.py`: `row_status(row_f32: np.ndarray) -> str` returning `"ok"` (finite and finite after fp16 cast), `"fp16_overflow"` (finite in float32 but not after the fp16 cast), or `"nonfinite_input"` (not finite in float32); and `disk_ok(need_bytes: int, free_bytes: int, reserve_bytes: int = 2 * 1024**3) -> bool` (True iff `free_bytes >= 1.1 * need_bytes + reserve_bytes`).
+
+- [ ] **Step 1: Write failing tests**
+  - `src/test_s2_mlx.py` (must run without model weights): `row_status(np.ones((3,4),np.float32)) == "ok"`; `row_status(np.full((3,4),7e4,np.float32)) == "fp16_overflow"`; a row containing `np.nan` and a row containing `np.inf` both give `"nonfinite_input"`; `disk_ok(10, 10 + 2*1024**3) is False`; `disk_ok(10, 12 + 2*1024**3) is True`.
+  - `src/test_s2.py`: `test_own_layer_rows_and_disclosure` on synthetic per-query frames (reuse the existing builder) asserting the own-layer rows use each side's own best layer and the disclosure sentence names each shifted layer; `test_compare_pending_without_untagged` asserting the own-layer block renders `pending` (no KeyError) when the candidate's untagged frame is missing; `test_pair_target` extended with f and g on iso (every returned frame has `target == "iso"`); fix the dead `or` alternative in the random-weights label assert (assert `"rand_A_mean (random weights)"` alone); `test_bridge_all_metrics_descriptive` asserting each bridge's markdown has a descriptive block with rows for pom rank_pct, pom nn_jaccard, iso top1, iso top5, iso rank_pct, and that `equivalent()` is still called on exactly the original 6 rows.
+  - `src/test_s1f.py`: section 5 with a missing `res` key renders `pending` (no KeyError).
+- [ ] **Step 2: Run** the three test files; expected: the new tests fail.
+- [ ] **Step 3: Implement**
+  - `s2_extract_mlx.py`: per row, `row_status`; `"nonfinite_input"` raises `RuntimeError` naming the molecule index and layer immediately (no float32 retry); only `"fp16_overflow"` triggers the existing float32 fallback. Before each `open_memmap`, compute need = rows x entries x dim x itemsize and `sys.exit` with a clear message (free, need) if `not disk_ok(need, shutil.disk_usage(dir).free)`. If `mlx.core` has `set_cache_limit`, call it with 2 GiB at start and record the value in the meta json as `mlx_cache_limit_bytes` (numerics are unchanged; verify by re-extracting q1p5b_4bit_mean into a scratch S2_FEAT dir and checking `np.array_equal` with the existing file, then delete the scratch copy).
+  - `s2_compare.py`: own-layer block renders `pending` when either untagged frame or best-layer entry is missing. Add a descriptive per-bridge table "Information only: remaining metrics at the reference's layers (not part of the verdict)" with pom rank_pct, pom nn_jaccard, iso top1, iso top5, iso rank_pct, same columns as the verdict table; the verdict still uses only the 6 original rows. Mention "rank_pct: lower is better".
+  - `s2_report.py`: 2b `r is None` cell uses the section-0 rule (`pending` if a partner frame is missing, else `n/a`); `_rand_controls` keeps only controls whose frame exists; section 3 includes the new descriptive bridge rows.
+  - `s1f_report.py`: section 5 uses `res.get(...)`.
+  - `scripts/s2_ladder.sh`: make it the complete stage 2 sequence in run order: 0.5B and 0.5B-rand extraction, 1.5B bf16 extraction, 3B bf16 and 3B rand, MLX 1.5B/3B/7B, `s2_eval.py --bases`, every per-run eval, all three bridge evals with `--layers-from ... --tag bridge`, `s2_compare.py`, `s2_report.py`; then a commented-out 14B block (download step as a comment only, `test_s2_mlx.py`, extract, eval, compare, report). Read flags from each script's argparse; do not invent flags. No absolute paths.
+  - `docs/PROTOCOL_v2.md` section K and `README.md`: one line each pointing to `scripts/s2_ladder.sh` and `requirements-mlx.txt`. Update README's stale status lines to match the current state (stage 2 done for 0.5B to 7B, 14B pending), without adding result numbers.
+- [ ] **Step 4: Run** all test files: `src/test_s2.py`, `src/test_s1f.py`, `src/test_s1e.py`, `src/test_s1b_auroc.py`, `src/s1_procrustes.py` with `.venv-llm/bin/python -I`; `src/test_s2_mlx.py` with `.venv-mlx/bin/python -I`.
+- [ ] **Step 5: Regenerate** `s2_compare.py`, `s2_report.py`, `s1f_report.py`. Verify: no existing number in any of the three md files changes (diff removes only lines that are re-emitted identically or the pending/n/a wording), bridge verdicts and worst bounds unchanged (0.0075, 0.0174, 0.0189).
+- [ ] **Step 6: Commit** in logical commits (extractor hardening; compare/report/s1f fixes and regenerated md; ladder script and docs).
