@@ -2,12 +2,30 @@
 Hidden states follow HF output_hidden_states for Qwen2: entry 0 = embeddings, entry i = decoder layer i output (i < n_layers),
 last entry = final norm applied to the last layer output. The library's own layers, mask helper and norm are used.
 Usage: .venv-mlx/bin/python -I s2_extract_mlx.py RUN [RUN ...]"""
-import os, sys, json, time
+import os, sys, json, time, shutil
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from common_s1 import *
 from common_s2 import RUNS, PREFIX, SUFFIX, name_span, feat_paths
 
 HF15 = ("Qwen/Qwen2.5-1.5B", "8faed761d45a263340a0528343f099c05c9a4323")      # reference tokenizer (local cache only)
+
+
+CACHE_LIMIT = 2 * 1024**3      # MLX buffer cache cap (bytes); numerics are unchanged, it only bounds retained freed buffers
+
+
+def row_status(row_f32):
+    """"ok" (finite, and finite after the float16 cast), "fp16_overflow" (finite in float32, not after the cast) or "nonfinite_input" (not finite in float32)."""
+    row = np.asarray(row_f32, np.float32)
+    if not np.isfinite(row).all():
+        return "nonfinite_input"
+    with np.errstate(over="ignore", invalid="ignore"):
+        cast = row.astype(np.float16)
+    return "ok" if np.isfinite(cast).all() else "fp16_overflow"
+
+
+def disk_ok(need_bytes, free_bytes, reserve_bytes=2 * 1024**3):
+    """True iff the free space covers the array plus 10% plus a reserve."""
+    return free_bytes >= 1.1 * need_bytes + reserve_bytes
 
 
 def load_mlx(path, fp32=False):
@@ -41,7 +59,8 @@ def extract_names(model, tok, names, lg=None, out=None):
     """Pooled name-span hidden states, upcast to float32 before the span mean. Returns (out, span token counts, per-layer max|value|).
     `out` is a preallocated (N, n_layers+1, hidden) array (float16 or float32, e.g. an open_memmap); each molecule's row is written as it is
     computed, so the full float32 array is never held. With out=None a float32 array is allocated (small runs and tests).
-    A float16 `out` raises OverflowError on the first row whose cast is not finite (nothing is silently clipped)."""
+    A float16 `out` raises OverflowError on the first row that is finite in float32 but not after the cast (nothing is silently clipped).
+    A row that is not finite in float32 raises RuntimeError at once (naming molecule and layer): a float32 retry cannot fix it."""
     import mlx.core as mx
     n_layers, H = model.args.num_hidden_layers, model.args.hidden_size
     L = n_layers + 1
@@ -64,11 +83,13 @@ def extract_names(model, tok, names, lg=None, out=None):
         pooled = mx.stack([h[0][sidx].astype(mx.float32).mean(0) for h in hs])
         mx.eval(pooled)
         row = np.array(pooled)
-        with np.errstate(over="ignore", invalid="ignore"):
-            cast = row.astype(out.dtype)
-        if not np.isfinite(cast).all():
+        st = row_status(row)
+        if st == "nonfinite_input":
+            bad = int(np.where(~np.isfinite(row).all(axis=1))[0][0])
+            raise RuntimeError(f"molecule {j} ({name!r}): non-finite hidden state in float32 at layer {bad}; not retrying")
+        if st == "fp16_overflow" and out.dtype == np.float16:
             raise OverflowError(f"{name!r} (row {j}): non-finite after cast to {out.dtype}")
-        out[j] = cast
+        out[j] = row.astype(out.dtype)
         mxabs = np.maximum(mxabs, np.abs(row).max(axis=1))
         nsel.append(len(sel))
         if lg and (j < 5 or j % 1000 == 0):
@@ -102,6 +123,10 @@ def main(argv):
     import mlx.core as mx, mlx_lm
     from transformers import AutoTokenizer
     lg = get_logger("s2_extract_mlx")
+    cache_limit = None
+    if hasattr(mx, "set_cache_limit"):
+        mx.set_cache_limit(CACHE_LIMIT)
+        cache_limit = CACHE_LIMIT
     for run in argv:
         if run not in RUNS:
             sys.exit(f"unknown run {run}")
@@ -143,15 +168,29 @@ def main(argv):
         # rows are written straight into an on-disk float16 array (peak RAM is the model plus a few MB). If any row overflows float16
         # the whole extraction is repeated into a float32 array (second pass; same as the old all-or-nothing fp32 fallback).
         stored = "float16"
+
+        def alloc(dtype):
+            need = len(names) * nl * H * np.dtype(dtype).itemsize
+            free = shutil.disk_usage(os.path.dirname(os.path.abspath(tmp))).free
+            if not disk_ok(need, free):
+                sys.exit(f"{run}: not enough free disk for the {np.dtype(dtype).name} features: need {need} bytes (plus 10% and a 2 GiB reserve), free {free} bytes")
+            return np.lib.format.open_memmap(guard_write(tmp), mode="w+", dtype=dtype, shape=(len(names), nl, H))
         try:
-            out = np.lib.format.open_memmap(guard_write(tmp), mode="w+", dtype=np.float16, shape=(len(names), nl, H))
-            out, nsel, mx_ = extract_names(model, tok, names, lg, out=out)
-        except OverflowError as e:
-            lg.info(f"{run}: fp16 overflow ({e}), repeating the extraction into float32")
-            del out
-            stored = "float32"
-            out = np.lib.format.open_memmap(guard_write(tmp), mode="w+", dtype=np.float32, shape=(len(names), nl, H))
-            out, nsel, mx_ = extract_names(model, tok, names, lg, out=out)
+            try:
+                out = alloc(np.float16)
+                out, nsel, mx_ = extract_names(model, tok, names, lg, out=out)
+            except OverflowError as e:
+                lg.info(f"{run}: fp16 overflow ({e}), repeating the extraction into float32")
+                out = None
+                os.remove(tmp)            # free the float16 file before the float32 one is allocated
+                stored = "float32"
+                out = alloc(np.float32)
+                out, nsel, mx_ = extract_names(model, tok, names, lg, out=out)
+        except BaseException:
+            out = None
+            if os.path.exists(tmp):
+                os.remove(tmp)            # never leave a partial multi-GB temp file behind
+            raise
         wall = time.time() - t0
         sanity = sanity_tokens(model, tok)
         out.flush()
@@ -161,7 +200,7 @@ def main(argv):
                     n_layers=int(model.args.num_hidden_layers), hidden=int(model.args.hidden_size), stored_dtype=stored,
                     max_abs_per_layer=mx_, span_tokens_mean=float(np.mean(nsel)), span_tokens_max=int(max(nsel)),
                     wall_s=wall, sanity_next_tokens=sanity, mlx_version=mx.__version__ if hasattr(mx, "__version__") else None,
-                    mlx_lm_version=mlx_lm.__version__, activation_dtype=act)
+                    mlx_lm_version=mlx_lm.__version__, activation_dtype=act, mlx_cache_limit_bytes=cache_limit)
         lg.info(f"RUNSTAT {run}: n={len(ids)} shape={(len(names), nl, H)} stored={stored} max={max(mx_):.2f} span mean={np.mean(nsel):.2f} wall={wall:.0f}s sanity={sanity}")
         del out
         np.save(guard_write(idp), ids)

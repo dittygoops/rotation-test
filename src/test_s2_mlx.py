@@ -74,9 +74,79 @@ def test_tokenizer_identical():
         return f"SKIP (snapshot missing, not checked): {skipped}"
 
 
+def test_row_status():
+    assert X.row_status(np.ones((3, 4), np.float32)) == "ok"
+    assert X.row_status(np.full((3, 4), 7e4, np.float32)) == "fp16_overflow"
+    nan = np.ones((3, 4), np.float32); nan[1, 2] = np.nan
+    inf = np.ones((3, 4), np.float32); inf[2, 0] = np.inf
+    assert X.row_status(nan) == "nonfinite_input" and X.row_status(inf) == "nonfinite_input"
+
+
+def test_disk_ok():
+    gib2 = 2 * 1024**3
+    assert X.disk_ok(10, 10 + gib2) is False
+    assert X.disk_ok(10, 12 + gib2) is True
+    assert X.disk_ok(10, 12, reserve_bytes=0) is True and X.disk_ok(10, 10, reserve_bytes=0) is False
+
+
+def _fake(nan_at=None, big_at=None):
+    """Fake model and tokenizer (no weights): one token per character, hidden states are constants, optionally NaN / 7e4 for molecule index j at layer 1."""
+    import mlx.core as mx
+    from types import SimpleNamespace
+    state = {"j": -1}
+
+    def tok(text, return_offsets_mapping=False):
+        state["j"] += 1
+        return {"input_ids": list(range(len(text))), "offset_mapping": [(i, i + 1) for i in range(len(text))]}
+
+    def hs(model, ids):
+        out = []
+        for l in range(3):
+            v = 1.0
+            if l == 1 and state["j"] == nan_at:
+                v = float("nan")
+            if l == 1 and state["j"] == big_at:
+                v = 7e4
+            out.append(mx.full((1, len(ids), 4), v))
+        return out
+    model = SimpleNamespace(args=SimpleNamespace(num_hidden_layers=2, hidden_size=4))
+    return model, tok, hs
+
+
+def test_extract_nonfinite_raises_runtime_error():
+    old = X.hidden_states
+    try:
+        for out in (np.zeros((3, 3, 4), np.float16), np.zeros((3, 3, 4), np.float32)):
+            model, tok, X.hidden_states = _fake(nan_at=1)
+            try:
+                X.extract_names(model, tok, ["a", "b", "c"], out=out)
+                assert False, "expected RuntimeError"
+            except RuntimeError as e:
+                assert "molecule 1" in str(e) and "layer 1" in str(e), str(e)
+                assert not isinstance(e, OverflowError)
+    finally:
+        X.hidden_states = old
+
+
+def test_extract_overflow_only_fp16():
+    old = X.hidden_states
+    try:
+        model, tok, X.hidden_states = _fake(big_at=0)
+        try:
+            X.extract_names(model, tok, ["a", "b"], out=np.zeros((2, 3, 4), np.float16))
+            assert False, "expected OverflowError"
+        except OverflowError:
+            pass
+        model, tok, X.hidden_states = _fake(big_at=0)
+        arr, _, mxabs = X.extract_names(model, tok, ["a", "b"], out=np.zeros((2, 3, 4), np.float32))
+        assert arr[0, 1, 0] == np.float32(7e4) and mxabs[1] == np.float32(7e4)
+    finally:
+        X.hidden_states = old
+
+
 if __name__ == "__main__":
     fails = 0
-    for t in [test_matches_hf, test_tokenizer_identical]:
+    for t in [test_row_status, test_disk_ok, test_extract_nonfinite_raises_runtime_error, test_extract_overflow_only_fp16, test_matches_hf, test_tokenizer_identical]:
         try:
             r = t(); print(r if isinstance(r, str) else "PASS", t.__name__ if not isinstance(r, str) else "")
         except Exception as e:
